@@ -18,10 +18,10 @@
         </Grid.RowDefinitions>
 
         <TextBlock Text="Correo electrónico:" Grid.Row="0" Margin="0,0,0,4"/>
-        <TextBox x:Name="TxtEmail" Grid.Row="1" Margin="0,0,0,12" Height="25"/>
+        <TextBox VerticalContentAlignment="Center" x:Name="TxtEmail" Grid.Row="1" Text="test@example.com" Padding="6,0" Margin="0,0,0,12" Height="25"/>
 
         <TextBlock Text="Contraseña:" Grid.Row="2" Margin="0,0,0,4"/>
-        <PasswordBox x:Name="TxtPassword" Grid.Row="3" Margin="0,0,0,12" Height="25"/>
+        <PasswordBox Padding="6,0" Password="42684627" VerticalContentAlignment="Center" x:Name="TxtPassword" Grid.Row="3" Margin="0,0,0,12" Height="25"/>
 
         <StackPanel Grid.Row="4" Orientation="Vertical">
             <TextBlock x:Name="TxtError" Foreground="Red" Margin="0,0,0,8" 

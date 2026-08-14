@@ -2,6 +2,7 @@
 using Aconcagua.Services;
 using Aconcagua.Views;
 using Aconcagua.Views.Controls;
+using Aconcagua.Views.Dock;
 using GMap.NET;
 using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
@@ -31,6 +32,25 @@ namespace Aconcagua {
         public MainWindow(IDockService dockService) {
             InitializeComponent();
             _dockService = dockService;
+        }
+
+        private PointLatLng _rightClickPosition { get; set; }
+
+        private void MapContextMenu_Opened(object sender, RoutedEventArgs e) {
+            var mousePosition = Mouse.GetPosition(MapControl);
+            _rightClickPosition = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
+
+        }
+
+        private async void MenuNewDock_Click(object sender, RoutedEventArgs e) {
+            //MessageBox.Show($"Posición inicial #newdockclick: Lat: {_rightClickPosition.Lat}, Lng: {_rightClickPosition.Lng}", "Información", MessageBoxButton.OK, MessageBoxImage.Information);
+            var editWindow = new DockCreateWindow(_rightClickPosition, _dockService) {
+                Owner = this
+            };
+            bool? result = editWindow.ShowDialog();
+            if (result == true) {
+                await RefreshMapMarkersAsync();
+            }
         }
 
         private void OpenLoginModal() {
@@ -86,11 +106,28 @@ namespace Aconcagua {
             MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
         }
 
+        private async Task RefreshMapMarkersAsync() {
+            MapControl.Markers.Clear();
+            var docks = await _dockService.GetDocksAsync();
+            foreach (var dock in docks) {
+                AddMarkerToMap(dock);
+            }
+        }
+
         private void AddMarkerToMap(Models.Dock dock) {
             var markerControl = new DockMarker(dock);
 
-            markerControl.OnEditRequested += (s, selectedDock) => {
-                MessageBox.Show($"Editar dock: {selectedDock.Name} (ID: {selectedDock.Id})", "PENDIENTE");
+            markerControl.OnEditRequested += async (s, selectedDock) =>
+            {
+                var editWindow = new DockEditWindow(selectedDock.Id, _dockService) {
+                    Owner = this
+                };
+
+                bool? result = editWindow.ShowDialog();
+
+                if (result == true) {
+                    await RefreshMapMarkersAsync();
+                }
             };
 
             var marker = new GMapMarker(dock.Position) {

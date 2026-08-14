@@ -3,7 +3,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Aconcagua.Views.Controls">
+             xmlns:local="clr-namespace:Aconcagua.Views.Controls"
+             Background="Transparent"
+             Cursor="Hand"
+             MouseEnter="UserControl_MouseEnter"
+             MouseLeave="UserControl_MouseLeave"
+             MouseDown="UserControl_MouseDown"
+             
+             >
+    <!-- Menú Contextual (Clic Derecho) -->
+    <UserControl.ContextMenu>
+        <ContextMenu>
+            <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Eliminar" Click="MenuDelete_Click">
+            </MenuItem>
+        </ContextMenu>
+    </UserControl.ContextMenu>
     <UserControl.Resources>
         <Storyboard x:Key="ExpandAnimation">
             <DoubleAnimation Storyboard.TargetName="MarkerScale" Storyboard.TargetProperty="ScaleX" To="1.2" Duration="0:0:0.15"/>

@@ -7,16 +7,24 @@
         xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
         mc:Ignorable="d"
         Title="TestWindow" Height="450" Width="800">
-    <StackPanel Margin="20" VerticalAlignment="Center">
-        <TextBlock Text="Latitud:" Margin="0,0,0,8" FontWeight="Bold"/>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <!-- Tu UserControl -->
-        <controls:PositionControl x:Name="MyPositionControl" />
+        <!-- Control de Posición -->
+        <controls:PositionControl x:Name="MyPositionControl" Grid.Row="0" />
 
-        <Separator Margin="0,15"/>
+        <!-- Panel de Pruebas en la fila inferior -->
+        <Border Grid.Row="1" Padding="10" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="Setear Tigre (-34.4258, -58.5796)" Click="BtnSetTigre_Click" Padding="10,5" Margin="0,0,10,0"/>
+                <Button Content="Setear Obelisco (-34.6037, -58.3816)" Click="BtnSetObelisco_Click" Padding="10,5" Margin="0,0,15,0"/>
 
-        <!-- Botón para inspeccionar el valor double generado -->
-        <Button Content="Ver valor DecimalValue" Click="BtnCheck_Click" Height="28"/>
-        <TextBlock x:Name="TxtResult" Margin="0,10,0,0" Foreground="Blue" HorizontalAlignment="Center"/>
-    </StackPanel>
+                <Button Content="Ver Coordenada Actual" Click="BtnCheck_Click" Padding="10,5" Margin="0,0,10,0"/>
+                <TextBlock x:Name="TxtResult" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>

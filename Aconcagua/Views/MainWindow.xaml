@@ -13,7 +13,14 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- El evento Loaded disparará la llamada a la API -->
-        <gmap:GMapControl Grid.Row="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged" />
+        <gmap:GMapControl Grid.Row="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
+            <gmap:GMapControl.ContextMenu>
+                <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
+                    <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
+                    </MenuItem>
+                </ContextMenu>
+            </gmap:GMapControl.ContextMenu>
+        </gmap:GMapControl>
 
         <StatusBar Grid.Row="1">
             <StatusBarItem>

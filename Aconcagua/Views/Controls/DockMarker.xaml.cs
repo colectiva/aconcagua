@@ -22,6 +22,7 @@ namespace Aconcagua.Views.Controls {
 
         // Evento personalizado que se dispara al hacer clic
         public event EventHandler<Models.Dock> OnEditRequested;
+        public event EventHandler<Models.Dock> OnDeleteRequested;
 
         public DockMarker(Models.Dock dock) {
             InitializeComponent();
@@ -42,8 +43,16 @@ namespace Aconcagua.Views.Controls {
         private void UserControl_MouseDown(object sender, MouseButtonEventArgs e) {
             // Disparar evento de edición si se hace clic con el botón izquierdo
             if (e.LeftButton == MouseButtonState.Pressed) {
-                OnEditRequested?.Invoke(this, DockData);
+                // OnEditRequested?.Invoke(this, DockData);
             }
+        }
+
+        private void MenuEdit_Click(object sender, RoutedEventArgs e) {
+            OnEditRequested?.Invoke(this, DockData);
+        }
+
+        private void MenuDelete_Click(object sender, RoutedEventArgs e) {
+            OnDeleteRequested?.Invoke(this, DockData);
         }
     }
 }

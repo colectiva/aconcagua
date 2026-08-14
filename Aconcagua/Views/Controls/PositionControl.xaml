@@ -4,17 +4,31 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Controls" 
-             mc:Ignorable="d" d:DesignWidth="190">
-    <Border BorderBrush="#CCCCCC" BorderThickness="1" CornerRadius="4" Background="White" Padding="4,2">
-        <TextBox x:Name="TxtDms" 
-                 BorderThickness="0" 
-                 VerticalContentAlignment="Center" 
-                 HorizontalContentAlignment="Center"
-                 FontFamily="Consolas"
-                 FontSize="13"
-                 PreviewTextInput="TxtDms_PreviewTextInput"
-                 PreviewKeyDown="TxtDms_PreviewKeyDown"
-                 GotFocus="TxtDms_GotFocus"
-                 LostFocus="TxtDms_LostFocus"/>
-    </Border>
+             mc:Ignorable="d" x:Name="Root">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TabControl>
+            <TabItem Header="Mapa">
+                <!-- Enlace de SelectedLatitude/Longitude del mapa con el PositionControl -->
+                <local:MapCoordinateSelector x:Name="MapSelector"
+                    SelectedLatitude="{Binding SelectedLatitude, ElementName=Root, Mode=TwoWay}"
+                    SelectedLongitude="{Binding SelectedLongitude, ElementName=Root, Mode=TwoWay}" />
+            </TabItem>
+            <TabItem Header="Coordenadas">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Latitud:" Margin="0,0,0,4"/>
+                    <!-- Binding con UpdateSourceTrigger=PropertyChanged para actualizar al escribir -->
+                    <TextBox Padding="6,0" VerticalContentAlignment="Center" Text="{Binding SelectedLatitude, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" 
+                             Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Longitud:" Margin="0,0,0,4"/>
+                    <TextBox Padding="6,0" VerticalContentAlignment="Center" Text="{Binding SelectedLongitude, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </Grid>
+
 </UserControl>

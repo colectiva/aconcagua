@@ -1,0 +1,45 @@
+﻿<UserControl x:Class="Aconcagua.Views.Controls.MapCoordinateSelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
+             mc:Ignorable="d" HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch"
+             d:Width="400" d:Height="400"
+             >
+    <Grid>
+        <gmap:GMapControl x:Name="MapCn" 
+                          Loaded="MapControl_Loaded" 
+                          OnPositionChanged="MapControl_OnPositionChanged"/>
+
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+            <!-- Línea horizontal centrada -->
+            <Line X1="0" Y1="12" X2="24" Y2="12" 
+          Stroke="#E53935" StrokeThickness="2" 
+          SnapsToDevicePixels="True"/>
+
+            <!-- Línea vertical centrada -->
+            <Line X1="12" Y1="0" X2="12" Y2="24" 
+          Stroke="#E53935" StrokeThickness="2" 
+          SnapsToDevicePixels="True"/>
+
+            <!-- Punto/Círculo del centro -->
+            <Ellipse Width="8" Height="8" 
+             Fill="#E53935" Stroke="White" StrokeThickness="1.5" 
+             Margin="8,8,0,0"
+             HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        </Grid>
+
+        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" 
+                Margin="12" Padding="8,4" CornerRadius="4"
+                Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+            <TextBlock FontSize="12" Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
+                <Run Text="Lat: "/>
+                <Run Text="{Binding SelectedLatitude, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0:F6}}"/>
+                <Run Text=" | Lng: "/>
+                <Run Text="{Binding SelectedLongitude, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0:F6}}"/>
+            </TextBlock>
+        </Border>
+    </Grid>
+</UserControl>

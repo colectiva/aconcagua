@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GMap.NET;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -18,93 +19,90 @@ namespace Aconcagua.Views.Controls {
     /// Interaction logic for PositionControl.xaml
     /// </summary>
     public partial class PositionControl : UserControl {
-        public static readonly DependencyProperty DecimalValueProperty =
-            DependencyProperty.Register(nameof(DecimalValue), typeof(double?), typeof(PositionControl),
-                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnDecimalValueChanged));
 
-        public double? DecimalValue {
-            get => (double?)GetValue(DecimalValueProperty);
-            set => SetValue(DecimalValueProperty, value);
+        private bool _isUpdatingFromCoordinate;
+
+        #region Dependency Properties
+
+        public static readonly DependencyProperty CoordinateProperty =
+            DependencyProperty.Register(
+                nameof(Coordinate),
+                typeof(PointLatLng?),
+                typeof(PositionControl),
+                new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCoordinateChanged));
+
+        public static readonly DependencyProperty SelectedLatitudeProperty =
+            DependencyProperty.Register(
+                nameof(SelectedLatitude),
+                typeof(double),
+                typeof(PositionControl),
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSubCoordinateChanged));
+
+        public static readonly DependencyProperty SelectedLongitudeProperty =
+            DependencyProperty.Register(
+                nameof(SelectedLongitude),
+                typeof(double),
+                typeof(PositionControl),
+                new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSubCoordinateChanged));
+
+        public PointLatLng? Coordinate {
+            get => (PointLatLng?)GetValue(CoordinateProperty);
+            set => SetValue(CoordinateProperty, value);
         }
+
+        public double SelectedLatitude {
+            get => (double)GetValue(SelectedLatitudeProperty);
+            set => SetValue(SelectedLatitudeProperty, value);
+        }
+
+        public double SelectedLongitude {
+            get => (double)GetValue(SelectedLongitudeProperty);
+            set => SetValue(SelectedLongitudeProperty, value);
+        }
+
+        #endregion
 
         public PositionControl() {
             InitializeComponent();
-            DataObject.AddPastingHandler(TxtDms, TxtDms_Pasting);
-            UpdateTextFromDecimal();
         }
 
-        private static void OnDecimalValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
-            if (d is PositionControl control && !control.TxtDms.IsFocused) {
-                control.UpdateTextFromDecimal();
+        private static void OnCoordinateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+            var control = (PositionControl)d;
+            if (control._isUpdatingFromCoordinate) return;
+
+            control._isUpdatingFromCoordinate = true;
+            if (e.NewValue is PointLatLng point) {
+                control.SelectedLatitude = point.Lat;
+                control.SelectedLongitude = point.Lng;
+            } else {
+                control.SelectedLatitude = 0.0;
+                control.SelectedLongitude = 0.0;
             }
+            control._isUpdatingFromCoordinate = false;
         }
 
-        private void UpdateTextFromDecimal() {
-            if (!DecimalValue.HasValue) {
-                TxtDms.Text = "00°00'00.00\" N";
-                return;
+        private static void OnSubCoordinateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
+            var control = (PositionControl)d;
+            if (control._isUpdatingFromCoordinate) return;
+
+            control._isUpdatingFromCoordinate = true;
+            control.Coordinate = new PointLatLng(control.SelectedLatitude, control.SelectedLongitude);
+            control._isUpdatingFromCoordinate = false;
+        }
+
+    }
+    public class PointLatLngToDoubleConverter : IValueConverter {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
+            if (value is PointLatLng point) {
+                var param = parameter?.ToString();
+                if (param == "Lat") return point.Lat;
+                if (param == "Lng") return point.Lng;
             }
-
-            double val = DecimalValue.Value;
-            char cardinal = val < 0 ? 'S' : 'N';
-            val = Math.Abs(val);
-
-            int degrees = (int)Math.Floor(val);
-            double remainderMinutes = (val - degrees) * 60;
-            int minutes = (int)Math.Floor(remainderMinutes);
-            double seconds = (remainderMinutes - minutes) * 60;
-
-            TxtDms.Text = string.Format(CultureInfo.InvariantCulture, "{0:00}°{1:00}'{2:00.00}\" {3}",
-                degrees, minutes, seconds, cardinal);
+            return 0.0;
         }
 
-        private void UpdateDecimalFromText() {
-            string text = TxtDms.Text.Trim();
-            var match = Regex.Match(text, @"^(\d{1,2})°(\d{1,2})'(\d{1,2}(?:\.\d{1,2})?)\""\s*([NSns])$");
-
-            if (match.Success) {
-                int deg = int.Parse(match.Groups[1].Value);
-                int min = int.Parse(match.Groups[2].Value);
-                double sec = double.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture);
-                char cardinal = char.ToUpper(match.Groups[4].Value[0]);
-
-                if (min < 60 && sec < 60 && deg <= 90) {
-                    double decimalVal = deg + (min / 60.0) + (sec / 3600.0);
-                    if (cardinal == 'S') decimalVal = -decimalVal;
-
-                    DecimalValue = decimalVal;
-                    return;
-                }
-            }
-
-            UpdateTextFromDecimal();
-        }
-
-        private void TxtDms_PreviewTextInput(object sender, TextCompositionEventArgs e) {
-            if (!Regex.IsMatch(e.Text, @"^[0-9\.\'\°\""\sNSns]$")) {
-                e.Handled = true;
-            }
-        }
-
-        private void TxtDms_PreviewKeyDown(object sender, KeyEventArgs e) {
-            if (e.Key == Key.Enter) {
-                UpdateDecimalFromText();
-                Keyboard.ClearFocus();
-            }
-        }
-
-        private void TxtDms_LostFocus(object sender, RoutedEventArgs e) {
-            UpdateDecimalFromText();
-        }
-
-        private void TxtDms_GotFocus(object sender, RoutedEventArgs e) {
-            TxtDms.SelectAll();
-        }
-
-        private void TxtDms_Pasting(object sender, DataObjectPastingEventArgs e) {
-            if (!e.DataObject.GetDataPresent(DataFormats.Text)) {
-                e.CancelCommand();
-            }
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
+            return Binding.DoNothing;
         }
     }
 }
