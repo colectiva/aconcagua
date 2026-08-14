@@ -1,0 +1,39 @@
+﻿using Aconcagua.Helpers;
+using GMap.NET;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Aconcagua.Models {
+    public class DockDto {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Latitude { get; set; }
+        public string Longitude { get; set; }
+    }
+
+    public class Dock {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+
+        public PointLatLng Position {
+            get {
+                return new PointLatLng(Latitude, Longitude);
+            }
+        }
+        public Dock() { }
+
+        public static Dock Create(DockDto raw) {
+            return new Dock {
+                Id = raw.Id,
+                Name = raw.Name,
+                Latitude = Culture.from(raw.Latitude),
+                Longitude = Culture.from(raw.Longitude)
+            };
+        }
+    }
+
+}

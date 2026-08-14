@@ -1,0 +1,46 @@
+## Visual Studio / C#
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Directores de compilación
+[Bb]in/
+[Oo]bj/
+[Lls]og/
+[Lls]ogs/
+
+# Visual Studio 2015/2017/2019/2022 cache y configuraciones
+.vs/
+.vscode/
+
+# Archivos de usuario y cache de paquetes
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# NuGet
+packages/
+*.nuget.props
+*.nuget.targets
+
+# ReSharper / JetBrains (si se utiliza)
+_ReSharper*/
+*.resharper
+*.DotSettings.user
+
+# Archivos de publicación / ClickOnce
+publish/
+*.azurePubxml
+
+# Pruebas y cobertura de código
+TestResults/
+*.coverage
+*.coveragexml
+
+# Archivos temporales de Windows / Sistema
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

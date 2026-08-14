@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="Aconcagua.Views.Controls.DockEditForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Controls" 
+             xmlns:viewmodels="clr-namespace:Aconcagua.ViewModels" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" Width="605">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Título -->
+        <TextBlock Text="Editar Muelle" FontSize="16" FontWeight="Bold" Grid.Row="0" Margin="0,0,0,12"/>
+
+        <!-- Nombre -->
+        <TextBlock Text="Nombre:" Grid.Row="1" Margin="0,0,0,4"/>
+        <TextBox x:Name="TxtName" Grid.Row="2" Margin="0,0,0,12" Height="26"/>
+
+        <!-- Latitud y Longitud en dos columnas -->
+        <Grid Grid.Row="3" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Latitud:" Margin="0,0,0,4"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Longitud:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtLng" Height="26"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Mensaje de Error / Estado -->
+        <TextBlock x:Name="TxtError" Grid.Row="4" Foreground="Red" FontSize="11" 
+                       TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+
+        <Separator Grid.Row="5" Margin="0,0,0,12"/>
+
+        <!-- Botones -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancelar" Width="75" Height="28" Margin="0,0,8,0" />
+            <Button x:Name="BtnSave" Content="Guardar" Width="75" Height="28" IsDefault="True" />
+        </StackPanel>
+    </Grid>
+</UserControl>
