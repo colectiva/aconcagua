@@ -4,6 +4,7 @@ using Aconcagua.Services;
 using Aconcagua.Views;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
+using Aconcagua.Views.Itinerary;
 using GMap.NET;
 using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
@@ -30,14 +31,16 @@ namespace Aconcagua {
     public partial class MainWindow : Window, LoggableWindow {
         TextBlock LoggableWindow.LogText => this.LogText;
         private readonly IDockService _dockService;
+        private readonly IItineraryService _itineraryService;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
         private readonly StatusLogger s;
 
 
-        public MainWindow(IDockService dockService) {
+        public MainWindow(IDockService dockService, IItineraryService itineraryService) {
             InitializeComponent();
             _dockService = dockService;
+            _itineraryService = itineraryService;
             s = new StatusLogger(this);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
             _mos = new MapOverlayService(MapControl);
@@ -119,7 +122,7 @@ namespace Aconcagua {
 
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
             ConfigureMap();
-            OpenLoginModal();
+            // OpenLoginModal();
 
             await _markerRepository.RefreshDocks();
         }
@@ -178,6 +181,15 @@ namespace Aconcagua {
             s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
         }
 
+        private void LoginMenuItem_Click(object sender, RoutedEventArgs e) {
+            OpenLoginModal();
+        }
+
+        private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
+            var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s);
+            window.Owner = this;
+            window.Show();
+        }
     }
 
 

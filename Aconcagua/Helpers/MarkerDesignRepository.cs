@@ -29,6 +29,13 @@ namespace Aconcagua.Helpers {
             s.Log("Carga completa.");
         }
 
+        public DockMarker? GetById(int dockId) {
+            if (_activeMarkers.TryGetValue(dockId, out var marker)) {
+                return marker.Shape as DockMarker;
+            }
+            return null;
+        }
+
 
         public DockMarker? AddOrUpdate(Models.Dock dock) {
             if (!NeedsUpdate(dock)) return null;

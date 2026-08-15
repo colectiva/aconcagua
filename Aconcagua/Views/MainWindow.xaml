@@ -22,7 +22,13 @@
                 <MenuItem x:Name="MenuCapas" Header="_Capas">
                     <MenuItem Header="(Sin capas activas)" IsEnabled="False" />
                 </MenuItem>
+                <Separator />
+                <MenuItem Header="_Itinerarios" x:Name="ItinerariesListMenuItem" Click="ItinerariesListMenuItem_Click" />
             </MenuItem>
+            <MenuItem Header="_Cuenta">
+                <MenuItem Header="_Iniciar sesión" x:Name="LoginMenuItem" Click="LoginMenuItem_Click" />
+            </MenuItem>
+            
         </Menu>
         <gmap:GMapControl Grid.Row="1" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
             <gmap:GMapControl.ContextMenu>

@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Services;
 using Aconcagua.Views;
+using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Test;
 using Microsoft.Extensions.DependencyInjection;
 using System.Configuration;
@@ -26,6 +27,9 @@ namespace Aconcagua {
             services.AddHttpClient<IDockService, DockService>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
+            services.AddHttpClient<IItineraryService, ItineraryService>(client => {
+                client.BaseAddress = new Uri("http://localhost:8000/");
+            });
             services.AddHttpClient<IAuthService, AuthService>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
@@ -35,6 +39,7 @@ namespace Aconcagua {
             services.AddTransient<MainWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<TestWindow>();
+            // services.AddTransient<ItineraryListWindow>();
 
             ServiceProvider = services.BuildServiceProvider();
 
