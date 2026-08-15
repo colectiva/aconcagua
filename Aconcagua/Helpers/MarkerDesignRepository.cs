@@ -12,18 +12,21 @@ namespace Aconcagua.Helpers {
         private readonly Dictionary<int, GMapMarker> _activeMarkers = new();
         private readonly GMapControl _mapControl;
         private readonly IDockService _dockService;
+        private readonly StatusLogger s;
 
-        public MarkerDesignRepository(GMapControl mapControl, IDockService dockService) {
+        public MarkerDesignRepository(GMapControl mapControl, IDockService dockService, StatusLogger statusLogger) {
             _mapControl = mapControl;
             _dockService = dockService;
+            s = statusLogger;
         }
 
         public async Task RefreshDocks() {
+            s.Log("Actualizando muelles...");
             var docks = await _dockService.GetDocksAsync();
             foreach (var dock in docks) {
                 AddOrUpdate(dock);
             }
-
+            s.Log("Carga completa.");
         }
 
 
@@ -36,17 +39,18 @@ namespace Aconcagua.Helpers {
                 Shape = markerControl,
                 Offset = new System.Windows.Point(-6, -6)
             };
-            markerControl.OnEditRequested += async (s, selectedDock) => {
+            markerControl.OnEditRequested += async (_s, selectedDock) => {
                 var editWindow = new DockEditWindow(selectedDock, _dockService) {
                     Owner = window
                 };
                 bool? result = editWindow.ShowDialog();
                 if (result == true) {
                     Remove(selectedDock.Id);
+                    s.Log("Muelle editado correctamente.");
                     await RefreshDocks();
                 }
             };
-            markerControl.OnDeleteRequested += async (s, selectedDock) => {
+            markerControl.OnDeleteRequested += async (_s, selectedDock) => {
                 var confirmDialog = new DockConfirmDeletionWindow(selectedDock) {
                     Owner = window
                 };
@@ -54,9 +58,9 @@ namespace Aconcagua.Helpers {
                     var res = await _dockService.deleteAsync(selectedDock.Id);
                     if (res == true) {
                         Remove(selectedDock.Id);
-
+                        s.Log("Muelle eliminado correctamente.");
                     } else {
-                        // Log("Hubo un error al eliminar el muelle. Intente nuevamente.");
+                        s.Log("Hubo un error al eliminar el muelle. Intente nuevamente.");
                     }
                 }
             };
@@ -88,6 +92,7 @@ namespace Aconcagua.Helpers {
         public void Clear() {
             _mapControl.Markers.Clear();
             _activeMarkers.Clear();
+            s.Log("Todos los muelles han sido eliminados del mapa.");
         }
 
     }

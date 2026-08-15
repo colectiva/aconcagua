@@ -15,8 +15,13 @@
         </Grid.RowDefinitions>
         <Menu DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
             <MenuItem Header="_Mapa">
-                <MenuItem Header="_Actualizar" Click="MenuItem_Click" />
-                <MenuItem Header="_Limpiar" Click="MenuItem_Click_1" />
+                <MenuItem Header="_Actualizar" Click="Menu_RefreshDocks" />
+                <MenuItem Header="_Limpiar" Click="Menu_ClearDocks" />
+                <Separator />
+                <!-- Submenú de capas dinámico -->
+                <MenuItem x:Name="MenuCapas" Header="_Capas">
+                    <MenuItem Header="(Sin capas activas)" IsEnabled="False" />
+                </MenuItem>
             </MenuItem>
         </Menu>
         <gmap:GMapControl Grid.Row="1" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
@@ -24,7 +29,7 @@
                 <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
                     <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
                     </MenuItem>
-                    <MenuItem Header="Muelles más cercanos a este punto" Click="MenuItem_Click_2">
+                    <MenuItem Header="Muelles más cercanos a este punto" Click="ContextMenu_getNearestDocksFromLocation">
                     </MenuItem>
                 </ContextMenu>
             </gmap:GMapControl.ContextMenu>

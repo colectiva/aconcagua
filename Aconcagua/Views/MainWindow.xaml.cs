@@ -27,19 +27,67 @@ namespace Aconcagua {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window {
+    public partial class MainWindow : Window, LoggableWindow {
+        TextBlock LoggableWindow.LogText => this.LogText;
         private readonly IDockService _dockService;
         private readonly MarkerDesignRepository _markerRepository;
+        private readonly MapOverlayService _mos;
+        private readonly StatusLogger s;
 
 
         public MainWindow(IDockService dockService) {
             InitializeComponent();
             _dockService = dockService;
-            _markerRepository = new MarkerDesignRepository(MapControl, _dockService);
-            Log("");
+            s = new StatusLogger(this);
+            _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
+            _mos = new MapOverlayService(MapControl);
+            _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
+        }
+
+        private void RebuildLayersMenu() {
+            MenuCapas.Items.Clear();
+
+            var activeGroups = _mos.ActiveGroups.ToList();
+
+            if (!activeGroups.Any()) {
+                MenuCapas.Items.Add(new MenuItem { Header = "(Sin capas activas)", IsEnabled = false });
+                return;
+            }
+
+            foreach (var groupId in activeGroups) {
+                // Opción individual por cada capa
+                var layerItem = new MenuItem {
+                    Header = $"Capa '{groupId}'"
+                };
+
+                var deleteSubItem = new MenuItem {
+                    Header = "Borrar"
+                };
+
+                // Al hacer clic en Borrar, eliminamos esa capa específica
+                deleteSubItem.Click += (_s, e) => {
+                    _mos.ClearGroup(groupId);
+                    s.Log($"Capa '{groupId}' eliminada.");
+                };
+
+                layerItem.Items.Add(deleteSubItem);
+                MenuCapas.Items.Add(layerItem);
+            }
+
+            // Agregar botón global de "Limpiar todas las capas" al final
+            MenuCapas.Items.Add(new Separator());
+
+            var clearAllItem = new MenuItem { Header = "Borrar todas las capas" };
+            clearAllItem.Click += (_s, e) => {
+                _mos.ClearAll();
+                s.Log("Se eliminaron todas las capas.");
+            };
+
+            MenuCapas.Items.Add(clearAllItem);
         }
 
         private PointLatLng _rightClickPosition { get; set; }
+
 
         private void MapContextMenu_Opened(object sender, RoutedEventArgs e) {
             var mousePosition = Mouse.GetPosition(MapControl);
@@ -65,7 +113,7 @@ namespace Aconcagua {
             bool? result = loginWindow.ShowDialog();
 
             if (result == true) {
-                Log("¡Bienvenido! Has iniciado sesión correctamente.");
+                s.Log("¡Bienvenido! Has iniciado sesión correctamente.");
             }
         }
 
@@ -103,114 +151,33 @@ namespace Aconcagua {
             MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
         }
 
-
-        public void Log(string message) {
-            this.LogText.Text = message;
-            // Wait for 5 seconds and then clear the log
-            var timer = new System.Windows.Threading.DispatcherTimer {
-                Interval = TimeSpan.FromSeconds(5)
-            };
-            timer.Tick += (s, e) => {
-                this.LogText.Text = string.Empty;
-                timer.Stop();
-            };
-        }
-        private async void MenuItem_Click(object sender, RoutedEventArgs e) {
+        private async void Menu_RefreshDocks(object sender, RoutedEventArgs e) {
             await _markerRepository.RefreshDocks();
         }
 
-        private void MenuItem_Click_1(object sender, RoutedEventArgs e) {
+        private void Menu_ClearDocks(object sender, RoutedEventArgs e) {
             _markerRepository.Clear();
-            Log("Se han eliminado todos los muelles del mapa. ");
         }
 
-        private async void MenuItem_Click_2(object sender, RoutedEventArgs e) {
-            Log("Cargando...");
+
+        private async void ContextMenu_getNearestDocksFromLocation(object sender, RoutedEventArgs e) {
+            s.Log("Cargando...");
+            _mos.ClearGroup("nearest_docks");
             List<Models.Dock> nearestDocks = await _dockService.NearestDocks(_rightClickPosition, 5);
 
             if (nearestDocks == null || nearestDocks.Count == 0) {
-                Log("No se encontraron muelles cercanos.");
+                s.Log("No se encontraron muelles cercanos.");
                 return;
             }
 
-            // 2. Dibujar el punto de origen (donde el usuario hizo clic derecho)
-            var originShape = new Ellipse {
-                Width = 14,
-                Height = 14,
-                Fill = Brushes.Red,
-                Stroke = Brushes.White,
-                StrokeThickness = 2
-            };
-
-            var originMarker = new GMapMarker(_rightClickPosition) {
-                Shape = originShape,
-                Offset = new System.Windows.Point(-7, -7), // Centrar el círculo (mitad del Width/Height)
-                ZIndex = 100 // Asegurar que quede por encima de las líneas
-            };
-            MapControl.Markers.Add(originMarker);
-
-            //bool a = false;
-            // 3. Iterar sobre cada muelle cercano
             foreach (var dock in nearestDocks) {
-                //if (!a) { MessageBox.Show($"{dock.Name}: {dock.Distance.Kilometers?.ToString("F2")} km"); a = true; }
                 _markerRepository.AddOrUpdate(dock);
-
-                // B. Crear la línea que conecta el origen con el muelle
-                var routePoints = new List<PointLatLng> { _rightClickPosition, dock.Position };
-                var route = new GMapRoute(routePoints) {
-                    Shape = new Path {
-                        Stroke = SystemColors.HighlightBrush, // Azul clásico de selección de Windows
-                        StrokeThickness = 2,
-                        StrokeDashArray = new DoubleCollection { 4, 2 }, // Hacer que la línea sea punteada
-                        Opacity = 0.8
-                    }
-                };
-                MapControl.Markers.Add(route);
-
-                // C. Calcular el punto medio (promedio de Lat y Lng) para ubicar el texto
-                double midLat = (_rightClickPosition.Lat + dock.Position.Lat) / 2.0;
-                double midLng = (_rightClickPosition.Lng + dock.Position.Lng) / 2.0;
-                var midPoint = new PointLatLng(midLat, midLng);
-
-                // D. Crear la etiqueta visual con la distancia
-                // Nota: Asumo que dock.Distance es numérico. Agrega "m" o "km" según devuelva tu API.
-                var distanceText = new TextBlock {
-                    Text = dock.Distance.ToString(),
-                    Foreground = SystemColors.InfoTextBrush,
-                    FontFamily = new FontFamily("Segoe UI"),
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold
-                };
-
-                var distanceBorder = new Border {
-                    Child = distanceText,
-                    Background = SystemColors.InfoBrush, // Fondo clásico amarillo pálido
-                    BorderBrush = SystemColors.WindowFrameBrush,
-                    BorderThickness = new Thickness(1),
-                    Padding = new Thickness(4, 2, 4, 2),
-                    CornerRadius = new CornerRadius(2)
-                };
-
-                // Sombrear el cartel para que resalte sobre el mapa
-                distanceBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect {
-                    BlurRadius = 3,
-                    ShadowDepth = 1,
-                    Opacity = 0.5,
-                    Direction = 315
-                };
-
-                var labelMarker = new GMapMarker(midPoint) {
-                    Shape = distanceBorder,
-                    // Un pequeño offset negativo para que el texto quede centrado sobre la línea
-                    Offset = new System.Windows.Point(-20, -10),
-                    ZIndex = 50
-                };
-
-                MapControl.Markers.Add(labelMarker);
+                _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
             }
 
-            Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
+            s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
         }
+
     }
 
 
