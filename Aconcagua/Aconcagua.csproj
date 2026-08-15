@@ -14,4 +14,8 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Views\Controls\Map\" />
+  </ItemGroup>
+
 </Project>

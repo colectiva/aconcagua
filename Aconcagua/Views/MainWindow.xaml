@@ -35,7 +35,13 @@
                 <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
                     <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
                     </MenuItem>
-                    <MenuItem Header="Muelles más cercanos a este punto" Click="ContextMenu_getNearestDocksFromLocation">
+                    <MenuItem Header="Muelles cercanos" Click="ContextMenu_getNearestDocksFromLocation">
+                    </MenuItem>
+                    <MenuItem Header="Copiar coordenadas">
+                        <MenuItem x:Name="CopyCoords_GMap" Header="Google Maps" Click="CopyCoords_GMap_Click" />
+                        <MenuItem x:Name="CopyCoords_Human" Header="Formato humano" Click="CopyCoords_Human_Click" />
+                        <MenuItem x:Name="CopyCoords_Lat" Header="Latitud" Click="CopyCoords_Lat_Click" />
+                        <MenuItem x:Name="CopyCoords_Lon" Header="Longitud" Click="CopyCoords_Lon_Click" />
                     </MenuItem>
                 </ContextMenu>
             </gmap:GMapControl.ContextMenu>

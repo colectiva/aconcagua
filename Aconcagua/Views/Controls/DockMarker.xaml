@@ -13,7 +13,8 @@
              >
     <UserControl.ContextMenu>
         <ContextMenu>
-            <MenuItem x:Name="MenuTitle" Header="Nombre del muelle" FontWeight="Bold" IsHitTestVisible="False" Foreground="#666666"/>
+            <MenuItem x:Name="MenuTitle" Header="Nombre del muelle" IsHitTestVisible="False" Foreground="#666666"/>
+            <MenuItem x:Name="MenuId" Header="Id: " IsHitTestVisible="False" Foreground="#666666"/>
             <Separator />
             <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
             </MenuItem>

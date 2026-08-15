@@ -34,6 +34,7 @@ namespace Aconcagua.Views.Controls {
             _dockService = dockService;
             DockData = dock;
             TxtName.Text = dock.Name;
+            MenuId.Header = $"Id: {dock.Id}";
             MenuTitle.Header = dock.Name;
         }
 

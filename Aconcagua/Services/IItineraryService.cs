@@ -7,6 +7,7 @@ namespace Aconcagua.Services {
     public interface IItineraryService {
 
         Task<List<ItineraryDto>> list();
+        Task<List<Stopover>> list(int itineraryId);
 
     }
 }

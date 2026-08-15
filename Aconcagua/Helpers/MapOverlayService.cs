@@ -1,8 +1,10 @@
-﻿using GMap.NET;
+﻿using Aconcagua.Models;
+using GMap.NET;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -10,6 +12,9 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 
 namespace Aconcagua.Helpers {
+
+    // -34.379819,-58.563395
+    // -34.371389,-58.551464
     public class MapOverlayService {
         private readonly GMapControl _mapControl;
         private readonly Dictionary<string, List<GMapMarker>> _overlayGroups = new();
@@ -19,6 +24,8 @@ namespace Aconcagua.Helpers {
         }
 
         public IEnumerable<string> ActiveGroups => _overlayGroups.Keys;
+
+      
 
         /// <summary>
         /// Dibuja el origen, la línea punteada y el cartel de distancia asociándolo a un groupId.

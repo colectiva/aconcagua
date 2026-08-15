@@ -32,8 +32,10 @@ namespace Aconcagua {
         TextBlock LoggableWindow.LogText => this.LogText;
         private readonly IDockService _dockService;
         private readonly IItineraryService _itineraryService;
+        private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
+        private readonly ShareHelper sh;
         private readonly StatusLogger s;
 
 
@@ -42,9 +44,12 @@ namespace Aconcagua {
             _dockService = dockService;
             _itineraryService = itineraryService;
             s = new StatusLogger(this);
+            sh = new ShareHelper(s);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
             _mos = new MapOverlayService(MapControl);
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
+            this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService);
+            
         }
 
         private void RebuildLayersMenu() {
@@ -189,6 +194,22 @@ namespace Aconcagua {
             var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s);
             window.Owner = this;
             window.Show();
+        }
+
+        private void CopyCoords_GMap_Click(object sender, RoutedEventArgs e) {
+            sh.Copy(Culture.coordsToGoogleMapString(_rightClickPosition));
+        }
+
+        private void CopyCoords_Human_Click(object sender, RoutedEventArgs e) {
+            sh.Copy(Culture.prettyPrintCoords(_rightClickPosition));
+        }
+
+        private void CopyCoords_Lat_Click(object sender, RoutedEventArgs e) {
+            sh.Copy(Culture.prettyPrintLat(_rightClickPosition));
+        }
+
+        private void CopyCoords_Lon_Click(object sender, RoutedEventArgs e) {
+            sh.Copy(Culture.prettyPrintLng(_rightClickPosition));
         }
     }
 
