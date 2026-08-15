@@ -1,7 +1,10 @@
-﻿using System;
+﻿using Aconcagua.Services;
+using Aconcagua.Views.Dock;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
@@ -24,20 +27,24 @@ namespace Aconcagua.Views.Controls {
         public event EventHandler<Models.Dock> OnEditRequested;
         public event EventHandler<Models.Dock> OnDeleteRequested;
 
-        public DockMarker(Models.Dock dock) {
+        private readonly IDockService _dockService;
+
+        public DockMarker(Models.Dock dock, IDockService dockService) {
             InitializeComponent();
+            _dockService = dockService;
             DockData = dock;
             TxtName.Text = dock.Name;
+            MenuTitle.Header = dock.Name;
         }
 
         private void UserControl_MouseEnter(object sender, MouseEventArgs e) {
-            var sb = (Storyboard)FindResource("ExpandAnimation");
-            sb.Begin();
+            //var sb = (Storyboard)FindResource("ExpandAnimation");
+            //sb.Begin();
         }
 
         private void UserControl_MouseLeave(object sender, MouseEventArgs e) {
-            var sb = (Storyboard)FindResource("CollapseAnimation");
-            sb.Begin();
+            //var sb = (Storyboard)FindResource("CollapseAnimation");
+            //sb.Begin();
         }
 
         private void UserControl_MouseDown(object sender, MouseButtonEventArgs e) {
@@ -48,6 +55,11 @@ namespace Aconcagua.Views.Controls {
         }
 
         private void MenuEdit_Click(object sender, RoutedEventArgs e) {
+            /** Window parentWindow = Window.GetWindow(this);
+            var editWindow = new DockEditWindow(DockData, _dockService) {
+                Owner = parentWindow,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            }; **/
             OnEditRequested?.Invoke(this, DockData);
         }
 

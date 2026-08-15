@@ -11,9 +11,10 @@
              MouseDown="UserControl_MouseDown"
              
              >
-    <!-- Menú Contextual (Clic Derecho) -->
     <UserControl.ContextMenu>
         <ContextMenu>
+            <MenuItem x:Name="MenuTitle" Header="Nombre del muelle" FontWeight="Bold" IsHitTestVisible="False" Foreground="#666666"/>
+            <Separator />
             <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
             </MenuItem>
             <Separator />
@@ -21,25 +22,75 @@
             </MenuItem>
         </ContextMenu>
     </UserControl.ContextMenu>
-    <UserControl.Resources>
-        <Storyboard x:Key="ExpandAnimation">
-            <DoubleAnimation Storyboard.TargetName="MarkerScale" Storyboard.TargetProperty="ScaleX" To="1.2" Duration="0:0:0.15"/>
-            <DoubleAnimation Storyboard.TargetName="MarkerScale" Storyboard.TargetProperty="ScaleY" To="1.2" Duration="0:0:0.15"/>
-        </Storyboard>
-        <Storyboard x:Key="CollapseAnimation">
-            <DoubleAnimation Storyboard.TargetName="MarkerScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.15"/>
-            <DoubleAnimation Storyboard.TargetName="MarkerScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.15"/>
-        </Storyboard>
-    </UserControl.Resources>
 
     <StackPanel Orientation="Horizontal" RenderTransformOrigin="0,0.5">
         <StackPanel.RenderTransform>
             <ScaleTransform x:Name="MarkerScale" ScaleX="1" ScaleY="1"/>
         </StackPanel.RenderTransform>
-        <Ellipse  x:Name="Dot" Width="12" Height="12" Fill="White" Stroke="#2196f3" StrokeThickness="3"/>
-        <Border x:Name="LabelBorder" Background="#CCFFFFFF" CornerRadius="4" Padding="6,2" Margin="4,0,0,0">
-            <TextBlock x:Name="TxtName" Text="Muelle Abasto" Foreground="#212121" FontFamily="Arial"  FontSize="12"/>
+        <Ellipse  x:Name="Dot" Width="12" Height="12" Fill="White" Stroke="#2196f3" StrokeThickness="4">
+            <Ellipse.Effect>
+                <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
+            </Ellipse.Effect>
+        </Ellipse>
+        <Border x:Name="LabelBorder" CornerRadius="2" Padding="6,2" Margin="4,0,0,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <!-- Estado Normal (Sin Hover) -->
+                    <Setter Property="Background" Value="#00FFFFFF" />
+                    <!-- Blanco semitransparente -->
+                    <Setter Property="Effect" Value="{x:Null}" />
+                    <Style.Triggers>
+                        <!-- Estado Hover (Detecta el mouse sobre todo el UserControl) -->
+                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter Property="Background" Value="#FFFFFFFF" />
+                            <!-- Blanco sólido -->
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <TextBlock x:Name="TxtName" Text="Muelle Abasto" Background="Transparent" FontFamily="Arial" FontSize="12">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <!-- Sombra blanca (halo) para asegurar lectura sobre el mapa -->
+
+                        <Setter Property="Foreground">
+                            <Setter.Value>
+                                <SolidColorBrush Color="White" />
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <DropShadowEffect BlurRadius="2" ShadowDepth="0" Color="Black" Opacity="1" />
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <!-- Quita el halo de texto cuando aparece la tarjeta sólida -->
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="Foreground">
+                                    <Setter.Value>
+                                        <SolidColorBrush Color="Black" />
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Effect" Value="{x:Null}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </Border>
+        <!--Border x:Name="LabelBorder" Background="#FFFFFFFF" CornerRadius="2" Padding="6,2" Margin="4,0,0,0">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
+            </Border.Effect>
+            <TextBlock x:Name="TxtName" Text="Muelle Abasto" Foreground="#212121" FontFamily="Arial"  FontSize="12"/>
+
+        </Border-->
 
     </StackPanel>
 </UserControl>

@@ -1,4 +1,5 @@
-﻿using Aconcagua.Models;
+﻿using Aconcagua.Helpers;
+using Aconcagua.Models;
 using Aconcagua.Services;
 using Aconcagua.Views;
 using Aconcagua.Views.Controls;
@@ -28,10 +29,14 @@ namespace Aconcagua {
     /// </summary>
     public partial class MainWindow : Window {
         private readonly IDockService _dockService;
+        private readonly MarkerDesignRepository _markerRepository;
+
 
         public MainWindow(IDockService dockService) {
             InitializeComponent();
             _dockService = dockService;
+            _markerRepository = new MarkerDesignRepository(MapControl, _dockService);
+            Log("");
         }
 
         private PointLatLng _rightClickPosition { get; set; }
@@ -49,18 +54,18 @@ namespace Aconcagua {
             };
             bool? result = editWindow.ShowDialog();
             if (result == true) {
-                await RefreshMapMarkersAsync();
+                await _markerRepository.RefreshDocks();
             }
         }
 
         private void OpenLoginModal() {
             var loginWindow = App.ServiceProvider.GetRequiredService<LoginWindow>();
-            loginWindow.Owner = this; 
+            loginWindow.Owner = this;
 
             bool? result = loginWindow.ShowDialog();
 
             if (result == true) {
-                MessageBox.Show("Sesión iniciada.", "Éxito");
+                Log("¡Bienvenido! Has iniciado sesión correctamente.");
             }
         }
 
@@ -68,13 +73,7 @@ namespace Aconcagua {
             ConfigureMap();
             OpenLoginModal();
 
-            var docks = await _dockService.GetDocksAsync();
-            if (docks.Count == 0) return;
-            MapControl.Position = docks[0].Position;
-
-            foreach (var dock in docks) {
-                AddMarkerToMap(dock);
-            }
+            await _markerRepository.RefreshDocks();
         }
 
         private void MapControl_OnMapZoomChanged() {
@@ -89,8 +88,6 @@ namespace Aconcagua {
 
         private void ConfigureMap() {
             MapControl.Manager.Mode = AccessMode.ServerAndCache;
-            OpenStreetMapProvider.UserAgent = "MiClienteDocksWPF/1.0";
-            OpenStreetMapProvider.Instance.RefererUrl = "http://localhost/";
             GMapProvider.WebProxy = null;
 
             MapControl.MapProvider = GMapProviders.BingSatelliteMap;
@@ -106,40 +103,115 @@ namespace Aconcagua {
             MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
         }
 
-        private async Task RefreshMapMarkersAsync() {
-            MapControl.Markers.Clear();
-            var docks = await _dockService.GetDocksAsync();
-            foreach (var dock in docks) {
-                AddMarkerToMap(dock);
-            }
+
+        public void Log(string message) {
+            this.LogText.Text = message;
+            // Wait for 5 seconds and then clear the log
+            var timer = new System.Windows.Threading.DispatcherTimer {
+                Interval = TimeSpan.FromSeconds(5)
+            };
+            timer.Tick += (s, e) => {
+                this.LogText.Text = string.Empty;
+                timer.Stop();
+            };
+        }
+        private async void MenuItem_Click(object sender, RoutedEventArgs e) {
+            await _markerRepository.RefreshDocks();
         }
 
-        private void AddMarkerToMap(Models.Dock dock) {
-            var markerControl = new DockMarker(dock);
+        private void MenuItem_Click_1(object sender, RoutedEventArgs e) {
+            _markerRepository.Clear();
+            Log("Se han eliminado todos los muelles del mapa. ");
+        }
 
-            markerControl.OnEditRequested += async (s, selectedDock) =>
-            {
-                var editWindow = new DockEditWindow(selectedDock.Id, _dockService) {
-                    Owner = this
+        private async void MenuItem_Click_2(object sender, RoutedEventArgs e) {
+            Log("Cargando...");
+            List<Models.Dock> nearestDocks = await _dockService.NearestDocks(_rightClickPosition, 5);
+
+            if (nearestDocks == null || nearestDocks.Count == 0) {
+                Log("No se encontraron muelles cercanos.");
+                return;
+            }
+
+            // 2. Dibujar el punto de origen (donde el usuario hizo clic derecho)
+            var originShape = new Ellipse {
+                Width = 14,
+                Height = 14,
+                Fill = Brushes.Red,
+                Stroke = Brushes.White,
+                StrokeThickness = 2
+            };
+
+            var originMarker = new GMapMarker(_rightClickPosition) {
+                Shape = originShape,
+                Offset = new System.Windows.Point(-7, -7), // Centrar el círculo (mitad del Width/Height)
+                ZIndex = 100 // Asegurar que quede por encima de las líneas
+            };
+            MapControl.Markers.Add(originMarker);
+
+            //bool a = false;
+            // 3. Iterar sobre cada muelle cercano
+            foreach (var dock in nearestDocks) {
+                //if (!a) { MessageBox.Show($"{dock.Name}: {dock.Distance.Kilometers?.ToString("F2")} km"); a = true; }
+                _markerRepository.AddOrUpdate(dock);
+
+                // B. Crear la línea que conecta el origen con el muelle
+                var routePoints = new List<PointLatLng> { _rightClickPosition, dock.Position };
+                var route = new GMapRoute(routePoints) {
+                    Shape = new Path {
+                        Stroke = SystemColors.HighlightBrush, // Azul clásico de selección de Windows
+                        StrokeThickness = 2,
+                        StrokeDashArray = new DoubleCollection { 4, 2 }, // Hacer que la línea sea punteada
+                        Opacity = 0.8
+                    }
+                };
+                MapControl.Markers.Add(route);
+
+                // C. Calcular el punto medio (promedio de Lat y Lng) para ubicar el texto
+                double midLat = (_rightClickPosition.Lat + dock.Position.Lat) / 2.0;
+                double midLng = (_rightClickPosition.Lng + dock.Position.Lng) / 2.0;
+                var midPoint = new PointLatLng(midLat, midLng);
+
+                // D. Crear la etiqueta visual con la distancia
+                // Nota: Asumo que dock.Distance es numérico. Agrega "m" o "km" según devuelva tu API.
+                var distanceText = new TextBlock {
+                    Text = dock.Distance.ToString(),
+                    Foreground = SystemColors.InfoTextBrush,
+                    FontFamily = new FontFamily("Segoe UI"),
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold
                 };
 
-                bool? result = editWindow.ShowDialog();
+                var distanceBorder = new Border {
+                    Child = distanceText,
+                    Background = SystemColors.InfoBrush, // Fondo clásico amarillo pálido
+                    BorderBrush = SystemColors.WindowFrameBrush,
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(4, 2, 4, 2),
+                    CornerRadius = new CornerRadius(2)
+                };
 
-                if (result == true) {
-                    await RefreshMapMarkersAsync();
-                }
-            };
+                // Sombrear el cartel para que resalte sobre el mapa
+                distanceBorder.Effect = new System.Windows.Media.Effects.DropShadowEffect {
+                    BlurRadius = 3,
+                    ShadowDepth = 1,
+                    Opacity = 0.5,
+                    Direction = 315
+                };
 
-            var marker = new GMapMarker(dock.Position) {
-                Shape = markerControl,
-                Offset = new System.Windows.Point(-6, -6)
-            };
+                var labelMarker = new GMapMarker(midPoint) {
+                    Shape = distanceBorder,
+                    // Un pequeño offset negativo para que el texto quede centrado sobre la línea
+                    Offset = new System.Windows.Point(-20, -10),
+                    ZIndex = 50
+                };
 
-            MapControl.Markers.Add(marker);
+                MapControl.Markers.Add(labelMarker);
+            }
+
+            Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
         }
-
     }
-
 
 
 

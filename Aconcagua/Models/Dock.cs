@@ -3,6 +3,7 @@ using GMap.NET;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Aconcagua.Models {
@@ -11,6 +12,13 @@ namespace Aconcagua.Models {
         public string Name { get; set; }
         public string Latitude { get; set; }
         public string Longitude { get; set; }
+
+        [JsonPropertyName("distance")]
+        public string? Distance { get; set; }
+        // "updated_at"
+        [JsonPropertyName("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+
     }
 
     public class Dock {
@@ -18,6 +26,13 @@ namespace Aconcagua.Models {
         public string Name { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
+
+        public Distance Distance { get; set; }
+
+        [JsonPropertyName("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+
+
 
         public PointLatLng Position {
             get {
@@ -31,7 +46,9 @@ namespace Aconcagua.Models {
                 Id = raw.Id,
                 Name = raw.Name,
                 Latitude = Culture.from(raw.Latitude),
-                Longitude = Culture.from(raw.Longitude)
+                Longitude = Culture.from(raw.Longitude),
+                Distance = new Distance(raw.Distance),
+                UpdatedAt = raw.UpdatedAt
             };
         }
     }

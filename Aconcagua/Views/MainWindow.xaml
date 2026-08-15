@@ -9,22 +9,30 @@
         Title="Muelles" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <!-- El evento Loaded disparará la llamada a la API -->
-        <gmap:GMapControl Grid.Row="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
+        <Menu DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
+            <MenuItem Header="_Mapa">
+                <MenuItem Header="_Actualizar" Click="MenuItem_Click" />
+                <MenuItem Header="_Limpiar" Click="MenuItem_Click_1" />
+            </MenuItem>
+        </Menu>
+        <gmap:GMapControl Grid.Row="1" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
             <gmap:GMapControl.ContextMenu>
                 <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
                     <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
+                    </MenuItem>
+                    <MenuItem Header="Muelles más cercanos a este punto" Click="MenuItem_Click_2">
                     </MenuItem>
                 </ContextMenu>
             </gmap:GMapControl.ContextMenu>
         </gmap:GMapControl>
 
-        <StatusBar Grid.Row="1">
+        <StatusBar Grid.Row="2">
             <StatusBarItem>
-                <TextBlock Text="Listo" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock x:Name="LogText" Text="Listo" FontSize="12" VerticalAlignment="Center"/>
             </StatusBarItem>
         </StatusBar>
     </Grid>

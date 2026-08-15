@@ -56,7 +56,7 @@ namespace Aconcagua.Views.Controls {
             MapCn.InvertedMouseWheelZooming = false;
             MapCn.MinZoom = 2;
             MapCn.MaxZoom = 18;
-            MapCn.Zoom = 16;
+            MapCn.Zoom = 18;
             MapCn.CanDragMap = true;
             MapCn.DragButton = MouseButton.Left;
             MapCn.IgnoreMarkerOnMouseWheel = true;

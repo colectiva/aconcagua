@@ -18,7 +18,7 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Controls {
     public partial class DockEditForm : UserControl {
-        private readonly int? _dockId;
+        private readonly Models.Dock dock;
         private readonly IDockService _dockService;
 
         // Eventos para notificar a la ventana o vista contenedora
@@ -30,48 +30,20 @@ namespace Aconcagua.Views.Controls {
         }
 
         // Constructor inyectando el ID y el servicio
-        public DockEditForm(int dockId, IDockService dockService) : this() {
-            _dockId = dockId;
+        public DockEditForm(Models.Dock _dock, IDockService dockService) : this() {
+            dock = _dock;
             _dockService = dockService;
+            TxtName.Text = dock.Name;
+            positionControl.Coordinate = dock.Position;
 
             Loaded += DockEditForm_Loaded;
         }
 
         private async void DockEditForm_Loaded(object sender, RoutedEventArgs e) {
-            if (_dockId.HasValue) {
-                await LoadDockDataAsync(_dockId.Value);
-            }
         }
 
-        private async Task LoadDockDataAsync(int id) {
-            SetLoadingState(true);
-            HideError();
-
-            try {
-                // Si tu DockService tiene un GetDockByIdAsync podrías usarlo acá.
-                // En su defecto, buscamos en la lista desplegada:
-                var docks = await _dockService.GetDocksAsync();
-                var dock = docks.Find(d => d.Id == id);
-
-                if (dock != null) {
-                    TxtName.Text = dock.Name;
-                    TxtName.Focus();
-                    positionControl.Coordinate = dock.Position;
-                } else {
-                    ShowError("No se encontró el muelle solicitado.");
-                }
-            } catch (Exception ex) {
-                ShowError($"Error al cargar el muelle: {ex.Message}");
-            } finally {
-                SetLoadingState(false);
-            }
-        }
 
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
-            if(!_dockId.HasValue) {
-                ShowError("ID de muelle no válido.");
-                return;
-            }
             if (string.IsNullOrWhiteSpace(TxtName.Text)) {
                 ShowError("El nombre es requerido.");
                 return;
@@ -98,7 +70,7 @@ namespace Aconcagua.Views.Controls {
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response = await client.PutAsync($"http://localhost:8000/docks/{_dockId.Value}", content);
+                HttpResponseMessage response = await client.PutAsync($"http://localhost:8000/docks/{dock.Id}", content);
                 
 
                 if (response.IsSuccessStatusCode) {
