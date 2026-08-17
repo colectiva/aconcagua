@@ -38,17 +38,22 @@ namespace Aconcagua {
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
+        private readonly QueryService _queryService;
         private readonly RouteService _routeService;
         private readonly ShareHelper sh;
-        private readonly StatusLogger s;
+        private readonly StatusLogger s; 
+        
+        private Models.Dock? _pendingTripOrigin = null;
 
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService) {
             InitializeComponent();
             _companyService = companyService;
             _dockService = dockService;
             _itineraryService = itineraryService;
             _routeService = routeService;
+            _queryService = queryService;
+
             s = new StatusLogger(this);
             sh = new ShareHelper(s);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
@@ -58,10 +63,42 @@ namespace Aconcagua {
             this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
             _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
             this.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
+            _markerRepository.OnCalculateTripOriginSelected += MarkerRepository_OnCalculateTripOriginSelected;
+            _markerRepository.OnDockLeftClicked += MarkerRepository_OnDockLeftClicked;
 
 
-            
 
+        }
+
+        private void MarkerRepository_OnCalculateTripOriginSelected(Models.Dock originDock) {
+            _pendingTripOrigin = originDock;
+            MapControl.Cursor = Cursors.Cross; // Cambiamos el cursor para dar feedback visual
+            s.Log($"Origen: {originDock.Name}. Haz clic izquierdo en el muelle de destino.");
+        }
+
+        // 4. Manejar el clic izquierdo en un muelle (Destino)
+        private void MarkerRepository_OnDockLeftClicked(Models.Dock destinationDock) {
+            // Solo actuamos si estamos en "modo selección de viaje"
+            if (_pendingTripOrigin != null) {
+
+                if (_pendingTripOrigin.Id == destinationDock.Id) {
+                    s.Log("El destino no puede ser igual al origen. Seleccione otro muelle.");
+                    return;
+                }
+
+                s.Log($"Calculando viaje desde {_pendingTripOrigin.Name} hasta {destinationDock.Name}...");
+
+                // Instanciar y mostrar la ventana
+                var nextTripWindow = new Aconcagua.Views.Query.NextTripWindow(_pendingTripOrigin, destinationDock, _queryService) {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                nextTripWindow.Show();
+
+                // Limpiar el estado y restaurar el cursor
+                _pendingTripOrigin = null;
+                MapControl.Cursor = Cursors.Arrow;
+            }
         }
 
         private void RebuildLayersMenu() {

@@ -40,6 +40,9 @@ namespace Aconcagua {
             services.AddHttpClient<RouteService, RouteServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
+            services.AddHttpClient<QueryService, QueryServiceImpl>(client => {
+                client.BaseAddress = new Uri("http://localhost:8000/");
+            });
 
 
             // 2. Registrar Ventanas/Views

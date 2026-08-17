@@ -24,6 +24,8 @@ namespace Aconcagua.Views.Controls {
         public Models.Dock DockData { get; private set; }
 
         // Evento personalizado que se dispara al hacer clic
+        public event EventHandler<Models.Dock> OnCalculateTripRequested;
+        public event EventHandler<Models.Dock> OnDockLeftClicked;
         public event EventHandler<Models.Dock> OnEditRequested;
         public event EventHandler<Models.Dock> OnDeleteRequested;
         public event EventHandler<Models.Dock> OnManageStopoversRequested;
@@ -112,7 +114,7 @@ namespace Aconcagua.Views.Controls {
         private void UserControl_MouseDown(object sender, MouseButtonEventArgs e) {
             // Disparar evento de edición si se hace clic con el botón izquierdo
             if (e.LeftButton == MouseButtonState.Pressed) {
-                // OnEditRequested?.Invoke(this, DockData);
+                OnDockLeftClicked?.Invoke(this, DockData);
             }
         }
 
@@ -178,6 +180,10 @@ namespace Aconcagua.Views.Controls {
             OnManageSchedulesRequested?.Invoke(this, DockData);
         }
 
+
+        private void MenuCalculateTrip_Click(object sender, RoutedEventArgs e) {
+            OnCalculateTripRequested?.Invoke(this, DockData);
+        }
 
     }
 }

@@ -14,7 +14,9 @@ namespace Aconcagua.Helpers {
         private readonly DockService _dockService;
         private readonly StatusLogger s;
 
-        public event Action<DockMarker> OnItineraryCreationRequested;
+        public event Action<DockMarker> OnItineraryCreationRequested; 
+        public event Action<Models.Dock> OnCalculateTripOriginSelected;
+        public event Action<Models.Dock> OnDockLeftClicked;
 
         public MarkerDesignRepository(GMapControl mapControl, DockService dockService, StatusLogger statusLogger) {
             _mapControl = mapControl;
@@ -102,6 +104,13 @@ namespace Aconcagua.Helpers {
             };
             markerControl.OnItineraryCreationRequested += (_s, selectedDock) => {
                 OnItineraryCreationRequested?.Invoke(markerControl);
+            };
+            markerControl.OnCalculateTripRequested += (_s, selectedDock) => {
+                OnCalculateTripOriginSelected?.Invoke(selectedDock);
+            };
+
+            markerControl.OnDockLeftClicked += (_s, selectedDock) => {
+                OnDockLeftClicked?.Invoke(selectedDock);
             };
             _mapControl.Markers.Add(marker);
             _activeMarkers[dock.Id] = marker;

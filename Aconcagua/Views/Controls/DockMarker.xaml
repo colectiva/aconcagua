@@ -19,6 +19,7 @@
             <MenuItem x:Name="CreateItinerary" Header="Crear un itinerario desde acá" Visibility="Visible" Click="CreateItinerary_Click" />
             <MenuItem x:Name="MenuManageStopovers" Header="Gestionar paradas" Visibility="Collapsed" Click="MenuManageStopovers_Click" />
             <MenuItem x:Name="MenuManageSchedules" Header="Gestionar horarios" Visibility="Collapsed" Click="MenuManageSchedules_Click" />
+            <MenuItem x:Name="MenuCalculateTrip" Header="Calcular viaje desde este punto" Visibility="Visible" Click="MenuCalculateTrip_Click" />
             <Separator />
             <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
             </MenuItem>
