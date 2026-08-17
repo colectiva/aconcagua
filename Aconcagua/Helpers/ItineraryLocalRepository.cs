@@ -17,8 +17,11 @@ namespace Aconcagua.Helpers {
         private readonly GMapControl mapControl;
         private readonly ItineraryService itineraryService;
         private readonly MarkerDesignRepository markerDesignRepository;
-        private ItineraryDto? current;
+        public ItineraryDto? current { get; set; }
         private readonly Dictionary<int, Stopover> _repository = new();
+
+        public event EventHandler<ItineraryDto?>? OnItineraryStateChanged;
+
 
         public ItineraryLocalRepository(MapOverlayService mos, GMapControl mapControl, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
             this.mos = mos;
@@ -40,6 +43,7 @@ namespace Aconcagua.Helpers {
             }
             _repository.Clear();
             current = null;
+            OnItineraryStateChanged?.Invoke(this, current);
             //_mos.ClearGroup("itinerary_routes"); // Si estás dibujando líneas
         }
 
@@ -61,6 +65,7 @@ namespace Aconcagua.Helpers {
             if (current != null) {
                 markerDesignRepository.ToggleItineraryMode(true);
                 await DownloadStopovers();
+                OnItineraryStateChanged?.Invoke(this, current);
             }
         }
 
@@ -68,6 +73,7 @@ namespace Aconcagua.Helpers {
             ClearCurrentItinerary();
             current = data;
             if (current != null) {
+                OnItineraryStateChanged?.Invoke(this, current);
                 markerDesignRepository.ToggleItineraryMode(true);
                 DockMarker marker = markerDesignRepository.GetById(current.DockId);
                 marker.setFirstStopover();

@@ -17,16 +17,16 @@ namespace Aconcagua.Views.Company {
 
     public partial class CompanySelector : UserControl, INotifyPropertyChanged {
 
-        public static readonly DependencyProperty SelectedCompanyProperty =
-            DependencyProperty.Register(
-                nameof(Selected),
-                typeof(Models.Company),
-                typeof(CompanySelector),
-                new PropertyMetadata(null));
+        public static readonly DependencyProperty SelectedProperty =
+                DependencyProperty.Register(
+                    nameof(Selected),
+                    typeof(Models.Company),
+                    typeof(CompanySelector),
+                    new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         public Models.Company Selected {
-            get => (Models.Company)GetValue(SelectedCompanyProperty);
-            set => SetValue(SelectedCompanyProperty, value);
+            get => (Models.Company)GetValue(SelectedProperty);
+            set => SetValue(SelectedProperty, value);
         }
 
         public event EventHandler<Models.Company> OnCompanySelected;
@@ -47,7 +47,7 @@ namespace Aconcagua.Views.Company {
 
         public CompanySelector() {
             InitializeComponent();
-            DataContext = this;
+            // DataContext = this;
         }
 
         public async void LoadDataAsync(CompanyService companyService) {

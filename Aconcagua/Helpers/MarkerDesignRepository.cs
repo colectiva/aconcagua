@@ -43,6 +43,14 @@ namespace Aconcagua.Helpers {
             }
         }
 
+        public void ToggleRouteMode(bool isActive) {
+            foreach (var marker in _activeMarkers.Values) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.SetRouteMode(isActive);
+                }
+            }
+        }
+
         public DockMarker? GetById(int dockId) {
             if (_activeMarkers.TryGetValue(dockId, out var marker)) {
                 return marker.Shape as DockMarker;

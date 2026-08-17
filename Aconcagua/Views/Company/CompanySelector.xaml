@@ -4,12 +4,13 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Company"
-             mc:Ignorable="d" 
+             mc:Ignorable="d" x:Name="root"
              >
     <ComboBox x:Name="CmbCompanies" 
               DisplayMemberPath="Name" 
               SelectedValuePath="Id"
-              IsEnabled="{Binding IsNotBusy}"
+              SelectedItem="{Binding Selected, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                  IsEnabled="{Binding IsNotBusy, RelativeSource={RelativeSource AncestorType=UserControl}}"
               SelectionChanged="CmbCompanies_SelectionChanged"
               MinHeight="25" />
 </UserControl>

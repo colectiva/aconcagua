@@ -37,6 +37,9 @@ namespace Aconcagua {
             services.AddHttpClient<CompanyService, CompanyServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
+            services.AddHttpClient<RouteService, RouteServiceImpl>(client => {
+                client.BaseAddress = new Uri("http://localhost:8000/");
+            });
 
 
             // 2. Registrar Ventanas/Views
@@ -48,7 +51,7 @@ namespace Aconcagua {
             ServiceProvider = services.BuildServiceProvider();
 
             // 3. Mostrar la ventana principal resuelta por el contenedor
-            var mainWindow = ServiceProvider.GetRequiredService<TestWindow>();
+            var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
         }
     }

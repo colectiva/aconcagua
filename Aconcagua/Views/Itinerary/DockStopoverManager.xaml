@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Icon="/Assets/favicon.ico"
         xmlns:local="clr-namespace:Aconcagua.Views.Itinerary" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="DockStopoverManager" Height="450" Width="300">
+        Title="DockStopoverManager" Height="200" Width="300">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -47,27 +47,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <!-- ListBox IsEnabled="{Binding IsNotBusy}" x:Name="LstStopovers" Margin="0,5,0,0" Grid.Row="1" SelectionChanged="LstStopovers_SelectionChanged">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal" >
-                            <TextBlock Text="Parada: " FontWeight="Bold" FontSize="11"/>
-                            <TextBlock Text="{Binding Distance}" FontSize="11"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="ContextMenu">
-                            <Setter.Value>
-                                <ContextMenu>
-                                    <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
-                                </ContextMenu>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
-            </ListBox -->
+            
         </Grid>
         <StatusBar Padding="10,0,10,0" Grid.Row="1">
             <TextBlock x:Name="LogText" Text="Listo." />

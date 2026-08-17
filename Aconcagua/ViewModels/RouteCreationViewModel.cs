@@ -1,0 +1,127 @@
+﻿using Aconcagua.Models;
+using Aconcagua.Services;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Windows.Input;
+
+namespace Aconcagua.ViewModels {
+    public class RouteCreationViewModel : INotifyPropertyChanged {
+        private readonly RouteService routeService;
+        public event PropertyChangedEventHandler? PropertyChanged;
+        protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        private string _itineraryText = "N/A";
+
+        private ItineraryDto _itinerary;
+        public string ItineraryText {
+            get => _itineraryText;
+            set { _itineraryText = value; OnPropertyChanged(); }
+        }
+
+        private string _description = "";
+        public string Description {
+            get => _description;
+            set { _description = value; OnPropertyChanged(); }
+        }
+
+        private TimeSpan _startTime = TimeSpan.Zero;
+        public TimeSpan StartTime {
+            get => _startTime;
+            set { _startTime = value; OnPropertyChanged(); }
+        }
+
+        private Availability _availability = new Availability();
+        public Availability Availability {
+            get => _availability;
+            set { _availability = value; OnPropertyChanged(); }
+        }
+
+        private Company? _selectedCompany;
+        public Company? SelectedCompany {
+            get => _selectedCompany;
+            set { 
+                _selectedCompany = value; 
+                OnPropertyChanged();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private bool _isSaving;
+        public bool IsSaving {
+            get => _isSaving;
+            set {
+                _isSaving = value;
+                OnPropertyChanged();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public ICommand CreateCommand { get; }
+        public event EventHandler<Route>? OnSuccess;
+
+        public RouteCreationViewModel(ItineraryDto itinerary, RouteService routeService) {
+            if (itinerary != null) {
+                this._itinerary = itinerary;
+                this.routeService = routeService;
+                ItineraryText = $"Itinerario: {itinerary.Name} (ID {itinerary.Id})";
+            }
+
+            CreateCommand = new AsyncRelayCommand(ExecuteCreate, CanExecuteCreate);
+        }
+
+        private bool CanExecuteCreate() {
+            return SelectedCompany != null && !IsSaving;
+        }
+
+        private async Task ExecuteCreate() {
+            this.IsSaving = true;
+            var request = new RouteCreationRequest(
+                itinerary: _itinerary,
+                description: Description,
+                availability: Availability,
+                company: SelectedCompany!,
+                startTime: TimeOnly.FromTimeSpan(StartTime)
+            );
+
+            var data = await routeService.Create(request);
+            if(data != null) {
+                OnSuccess?.Invoke(this, data);
+            } else {
+                System.Windows.MessageBox.Show($"Error al crear la ruta.", "Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            }
+            this.IsSaving = false;
+            // Lógica para guardar...
+        }
+    }
+
+    public class AsyncRelayCommand : ICommand {
+        private readonly Func<Task> _execute;
+        private readonly Func<bool>? _canExecute;
+        private bool _isExecuting;
+
+        public event EventHandler? CanExecuteChanged {
+            add => CommandManager.RequerySuggested += value;
+            remove => CommandManager.RequerySuggested -= value;
+        }
+
+        public AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute = null) {
+            _execute = execute;
+            _canExecute = canExecute;
+        }
+
+        public bool CanExecute(object? parameter) => !_isExecuting && (_canExecute?.Invoke() ?? true);
+
+        public async void Execute(object? parameter) {
+            _isExecuting = true;
+            try {
+                await _execute();
+            } finally {
+                _isExecuting = false;
+            }
+        }
+    }
+}

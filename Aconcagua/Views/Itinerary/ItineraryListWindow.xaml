@@ -5,56 +5,65 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Itinerary"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Itinerarios" Height="450" Width="300">
-    <ScrollViewer>
-        <ListBox x:Name="LstItineraries" 
+        Title="Itinerarios"  Height="480" Width="700">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*" />
+            <ColumnDefinition Width="1.5*" />
+        </Grid.ColumnDefinitions>
+
+        <local:ItineraryPropertiesView x:Name="propertiesView" Visibility="Collapsed" Grid.Column="1" />
+
+        <ScrollViewer Grid.Column="0">
+            <ListBox x:Name="LstItineraries" 
          BorderThickness="1" 
          BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
          SelectionChanged="LstItineraries_SelectionChanged">
 
-            <ListBox.ItemContainerStyle>
-                <!-- Estilo para que el ítem ocupe todo el ancho y tenga cursor de mano -->
-                <Style TargetType="ListBoxItem">
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                    <Setter Property="Padding" Value="0"/>
-                    <Setter Property="Margin" Value="0,0,0,2"/>
-                    <Setter Property="Cursor" Value="Hand"/>
-                </Style>
-            </ListBox.ItemContainerStyle>
+                <ListBox.ItemContainerStyle>
+                    <!-- Estilo para que el ítem ocupe todo el ancho y tenga cursor de mano -->
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0,0,0,0"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
 
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <!-- Contenedor con apariencia de tarjeta/filas -->
-                    <Border Padding="8,6" 
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Contenedor con apariencia de tarjeta/filas -->
+                        <Border Padding="8,6" 
                     Background="Transparent"
                     BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" 
                     BorderThickness="0,0,0,1">
-                        <Border.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
-                                <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
-                            </ContextMenu>
-                        </Border.ContextMenu>
-                        <StackPanel>
-                            <!-- Título en negrita -->
-                            <TextBlock Text="{Binding Name}" 
+                            <Border.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
+                                    <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
+                                </ContextMenu>
+                            </Border.ContextMenu>
+                            <StackPanel>
+                                <!-- Título en negrita -->
+                                <TextBlock Text="{Binding Name}" 
                                FontWeight="SemiBold" 
                                FontSize="13" 
                                Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
                                TextTrimming="CharacterEllipsis"/>
 
-                            <!-- Descripción secundaria -->
-                            <TextBlock Text="{Binding Description}" 
+                                <!-- Descripción secundaria -->
+                                <TextBlock Text="{Binding Description}" 
                                FontSize="11" 
                                Foreground="#666666" 
                                Margin="0,2,0,0"
                                TextTrimming="CharacterEllipsis" 
                                />
-                        </StackPanel>
-                    </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </ScrollViewer>
+    </Grid>
 </Window>

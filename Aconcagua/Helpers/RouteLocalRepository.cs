@@ -1,0 +1,121 @@
+﻿using Aconcagua.Models;
+using Aconcagua.Services;
+using Aconcagua.Views.Controls;
+using Aconcagua.Views.Route;
+using GMap.NET.WindowsPresentation;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Text;
+using System.Windows;
+
+namespace Aconcagua.Helpers {
+    public class RouteLocalRepository {
+
+        private readonly MapOverlayService mos;
+        private readonly GMapControl mapControl;
+        private readonly RouteService routeService;
+        private readonly MarkerDesignRepository markerDesignRepository;
+
+        public Route? current { get; set; }
+        private readonly Dictionary<int, ScheduleDto> _repository = new();
+
+        public event EventHandler<Route?>? OnRouteStateChanged;
+
+        public RouteLocalRepository(MapOverlayService mos, GMapControl mapControl, RouteService routeService, MarkerDesignRepository markerDesignRepository) {
+            this.mos = mos;
+            this.mapControl = mapControl;
+            this.routeService = routeService;
+            this.markerDesignRepository = markerDesignRepository;
+        }
+
+        public void ClearCurrentRoute() {
+            markerDesignRepository.ToggleRouteMode(false); // Asumiendo que crearás este método similar a ToggleItineraryMode
+
+            foreach (var schedule in _repository.Values) {
+                var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+                dockMarker?.RemoveSchedule(schedule.Id); // Necesitarás agregar este método en DockMarker
+            }
+
+            _repository.Clear();
+            current = null;
+            OnRouteStateChanged?.Invoke(this, current);
+        }
+
+        public void RemoveSchedule(int scheduleId) {
+            if (_repository.TryGetValue(scheduleId, out var schedule)) {
+                var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+                dockMarker?.RemoveSchedule(scheduleId);
+                _repository.Remove(scheduleId);
+            }
+        }
+
+        public async Task LoadRoute(int routeId) {
+            ClearCurrentRoute();
+
+            current = await routeService.Get(routeId);
+            await this.LoadRoute(current);
+        }
+
+        public async Task LoadRoute(Route data) {
+            ClearCurrentRoute();
+            current = data;
+
+            if (current != null) {
+                OnRouteStateChanged?.Invoke(this, current);
+                markerDesignRepository.ToggleRouteMode(true);
+
+                foreach (var m in markerDesignRepository.GetAllMarkers()) {
+                    if (m.Shape is DockMarker dockMarker) {
+                        dockMarker.OnManageSchedulesRequested -= DockMarker_OnManageSchedulesRequested; // Necesitarás este evento en DockMarker
+                        dockMarker.OnManageSchedulesRequested += DockMarker_OnManageSchedulesRequested;
+                    }
+                }
+
+                await DownloadSchedules();
+            }
+        }
+
+        public bool NeedsUpdate(ScheduleDto schedule) {
+            if (_repository.TryGetValue(schedule.Id, out var existing)) {
+                return existing.UpdatedAt != schedule.UpdatedAt;
+            }
+            return true;
+        }
+
+        public void AddOrUpdate(ScheduleDto schedule) {
+            if (!NeedsUpdate(schedule)) return;
+
+            _repository[schedule.Id] = schedule;
+
+            var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+            if (dockMarker != null) {
+                Debug.WriteLine($"Schedule #{schedule.Id} en AddOrUpdate.");
+                dockMarker.AddOrUpdateSchedule(schedule); // Necesitarás este método en DockMarker
+            }
+        }
+
+        private void DockMarker_OnManageSchedulesRequested(object? sender, Dock e) {
+            if (current == null) return;
+
+            Window window = Application.Current.MainWindow;
+            
+            var managerWindow = new DockScheduleManager(e, current, routeService, markerDesignRepository) {
+                Owner = window
+            };
+            managerWindow.ShowDialog();
+            //*/
+        }
+
+        public async Task DownloadSchedules() {
+            if (current == null) return;
+
+            var schedules = await routeService.GetSchedulesFrom(current.Id);
+            Debug.WriteLine($"Schedules descargados. Items: {schedules.Count}");
+
+            foreach (var schedule in schedules) {
+                AddOrUpdate(schedule);
+            }
+        }
+    }
+}

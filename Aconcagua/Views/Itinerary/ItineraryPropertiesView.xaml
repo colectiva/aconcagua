@@ -1,0 +1,54 @@
+﻿<UserControl x:Class="Aconcagua.Views.Itinerary.ItineraryPropertiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Itinerary"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" >
+    <Grid Margin="10" Background="#F0F0F0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0" Background="White">
+            <TabItem Header="Detalles">
+                <ListView x:Name="PropList" BorderThickness="0" Margin="5">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Propiedad" DisplayMemberBinding="{Binding Name}" Width="150"/>
+                            <GridViewColumn Header="Valor" DisplayMemberBinding="{Binding Value}" Width="200"/>
+                        </GridView>
+                    </ListView.View>
+                    <!-- Diseño de las categorías (Títulos azules con línea) -->
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,5,0,0">
+                                        <TextBlock Text="{Binding Name}" Foreground="#003399" Margin="5,0,0,0"/>
+                                        <Separator Background="#99B4D1" Margin="0,2,0,5"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                </ListView>
+            </TabItem>
+        </TabControl>
+
+        <!-- Enlace inferior -->
+        <TextBlock Grid.Row="1" Margin="0,15,0,15">
+        <Hyperlink Foreground="#0066CC" TextDecorations="None">Volver a cargar paradas</Hyperlink>
+        </TextBlock>
+
+        <!-- Botones -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
+            <Button Content="Editar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
+            <Button Content="Eliminar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
+        </StackPanel>
+    </Grid>
+    
+</UserControl>

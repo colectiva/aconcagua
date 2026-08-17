@@ -18,6 +18,7 @@
             <Separator x:Name="MenuSeparatorStopovers" />
             <MenuItem x:Name="CreateItinerary" Header="Crear un itinerario desde acá" Visibility="Visible" Click="CreateItinerary_Click" />
             <MenuItem x:Name="MenuManageStopovers" Header="Gestionar paradas" Visibility="Collapsed" Click="MenuManageStopovers_Click" />
+            <MenuItem x:Name="MenuManageSchedules" Header="Gestionar horarios" Visibility="Collapsed" Click="MenuManageSchedules_Click" />
             <Separator />
             <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
             </MenuItem>
@@ -94,6 +95,19 @@
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="⏱ " FontSize="10" Foreground="#1976D2"/>
                                     <TextBlock Text="{Binding}" FontSize="10" Foreground="#1976D2" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- Lista de Schedules -->
+                <ItemsControl x:Name="SchedulesList" Visibility="Collapsed" Margin="0,2,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#E8F5E9" BorderBrush="#81C784" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🕒 " FontSize="10" Foreground="#2E7D32"/>
+                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="#2E7D32" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

@@ -5,6 +5,7 @@ using Aconcagua.Views;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Route;
 using GMap.NET;
 using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
@@ -30,27 +31,37 @@ namespace Aconcagua {
     /// </summary>
     public partial class MainWindow : Window, LoggableWindow {
         TextBlock LoggableWindow.LogText => this.LogText;
+        private readonly CompanyService _companyService;
         private readonly DockService _dockService;
         private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
+        private readonly RouteLocalRepository routeLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
+        private readonly RouteService _routeService;
         private readonly ShareHelper sh;
         private readonly StatusLogger s;
 
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService) {
             InitializeComponent();
+            _companyService = companyService;
             _dockService = dockService;
             _itineraryService = itineraryService;
+            _routeService = routeService;
             s = new StatusLogger(this);
             sh = new ShareHelper(s);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
             _mos = new MapOverlayService(MapControl);
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
             this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
-
+            this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
             _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
+            this.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
+
+
+            
+
         }
 
         private void RebuildLayersMenu() {
@@ -132,7 +143,9 @@ namespace Aconcagua {
 
             await _markerRepository.RefreshDocks();
 
-            
+            // TODO: Quitar
+            //await routeLocalRepository.LoadRoute(2);
+
 
         }
 
@@ -240,6 +253,33 @@ namespace Aconcagua {
 
         private void ItineraryClearMenuItem_Click(object sender, RoutedEventArgs e) {
             itineraryLocalRepository.ClearCurrentItinerary();
+        }
+
+        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, ItineraryDto? data) {
+            Dispatcher.Invoke(() => {
+                var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
+                CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;
+                CreateRouteFromSelectedItineraryMenuSeparator.Visibility = visibility;
+            });
+        }
+
+        private void CreateRouteFromSelectedItineraryMenuItem_Click(object sender, RoutedEventArgs e) {
+            if (itineraryLocalRepository.current == null) return;
+            var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
+                Owner = this
+            };
+            w.ShowDialog();
+            // 
+        }
+
+        private void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
+            var window = new RouteListWindow(MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
+            window.Owner = this;
+            window.Show();
+        }
+
+        private void RoutesClearMenuItem_Click(object sender, RoutedEventArgs e) {
+            routeLocalRepository.ClearCurrentRoute();
         }
     }
 

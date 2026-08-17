@@ -1,0 +1,32 @@
+﻿<Window x:Class="Aconcagua.Views.Route.RouteEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Route" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit" xmlns:Company="clr-namespace:Aconcagua.Views.Company"
+        Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        mc:Ignorable="d"
+        Title="Editar ruta" Height="460" Width="330">
+    <Grid Margin="10,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <TextBlock Margin="0,5,0,0">Descripción:</TextBlock>
+            <xctk:WatermarkTextBox x:Name="descriptionTxt" Watermark="Ej: Tigre a Paraná matutino de los martes"
+                   TextWrapping="Wrap" 
+                   AcceptsReturn="True"
+                   Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                   VerticalScrollBarVisibility="Auto"
+                   Grid.Row="1" Height="50" Margin="0,5" />
+            <local:AvailabilitySelector Value="{Binding Availability, Mode=TwoWay}" Margin="0,5" />
+            <TextBlock Margin="0,5,0,0">Empresa:</TextBlock>
+            <Company:CompanySelector x:Name="CmbCompanies" Margin="0,5" Selected="{Binding SelectedCompany}" />
+        </StackPanel>
+        <StackPanel Margin="0,10" Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button x:Name="cancelBtn" Height="24" Click="cancelBtn_Click" Content="Cancelar" Padding="5,0" Margin="5,0" />
+            <Button x:Name="createBtn" Command="{Binding CreateCommand}" Content="Crear" Padding="5,0" Margin="5,0" />
+        </StackPanel>
+    </Grid>
+</Window>

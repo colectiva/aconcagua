@@ -1,0 +1,33 @@
+﻿<UserControl x:Class="Aconcagua.Views.Route.AvailabilitySelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Route"
+             mc:Ignorable="d"  d:DesignWidth="300">
+    <GroupBox Header="Disponibilidad" DataContext="{Binding Value, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
+
+            <WrapPanel Grid.Row="0" Orientation="Horizontal">
+                <CheckBox Content="Lunes" IsChecked="{Binding Monday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Martes" IsChecked="{Binding Tuesday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Miércoles" IsChecked="{Binding Wednesday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Jueves" IsChecked="{Binding Thursday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Viernes" IsChecked="{Binding Friday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Sábado" IsChecked="{Binding Saturday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Domingo" IsChecked="{Binding Sunday, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Feriados" IsChecked="{Binding Holiday, Mode=TwoWay}" Margin="5"/>
+            </WrapPanel>
+
+            <WrapPanel Grid.Row="1" Orientation="Horizontal">
+                <CheckBox Content="Entre semana" IsChecked="{Binding WorkingDays, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Fines de semana" IsChecked="{Binding Weekend, Mode=TwoWay}" Margin="5"/>
+                <CheckBox Content="Findes y feriados" IsChecked="{Binding WeekendsAndHolidays, Mode=TwoWay}" Margin="5"/>
+            </WrapPanel>
+        </Grid>
+    </GroupBox>
+</UserControl>

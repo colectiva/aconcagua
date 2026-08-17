@@ -28,8 +28,10 @@ namespace Aconcagua.Views.Controls {
         public event EventHandler<Models.Dock> OnDeleteRequested;
         public event EventHandler<Models.Dock> OnManageStopoversRequested;
         public event EventHandler<Models.Dock> OnItineraryCreationRequested;
+        public event EventHandler<Models.Dock> OnManageSchedulesRequested;
         private bool isFirstStopover = false;
         private readonly Dictionary<int, Models.Stopover> _stopovers = new();
+        private readonly Dictionary<int, Models.ScheduleDto> _schedules = new();
 
         private readonly DockService _dockService;
 
@@ -130,5 +132,52 @@ namespace Aconcagua.Views.Controls {
         private void CreateItinerary_Click(object sender, RoutedEventArgs e) {
             OnItineraryCreationRequested?.Invoke(this, DockData);
         }
+
+
+        public void AddSchedule(Models.ScheduleDto schedule) {
+            AddOrUpdateSchedule(schedule);
+        }
+
+        public void AddOrUpdateSchedule(Models.ScheduleDto schedule) {
+            _schedules[schedule.Id] = schedule;
+            RefreshSchedulesUI();
+        }
+
+        public void RemoveSchedule(int scheduleId) {
+            if (_schedules.Remove(scheduleId)) {
+                RefreshSchedulesUI();
+            }
+        }
+
+        public void ClearSchedules() {
+            _schedules.Clear();
+            RefreshSchedulesUI();
+        }
+
+        private void RefreshSchedulesUI() {
+            if (_schedules.Count == 0) {
+                SchedulesList.Visibility = Visibility.Collapsed;
+                SchedulesList.ItemsSource = null;
+                return;
+            }
+
+            var displayStrings = new List<string>();
+            foreach (var schedule in _schedules.Values) {
+                // Muestra la hora formateada
+                displayStrings.Add(schedule.Time.ToString("HH:mm"));
+            }
+
+            SchedulesList.ItemsSource = displayStrings;
+            SchedulesList.Visibility = Visibility.Visible;
+        }
+
+        public void SetRouteMode(bool isActive) {
+            MenuManageSchedules.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
+        }
+        private void MenuManageSchedules_Click(object sender, RoutedEventArgs e) {
+            OnManageSchedulesRequested?.Invoke(this, DockData);
+        }
+
+
     }
 }

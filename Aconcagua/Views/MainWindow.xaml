@@ -26,8 +26,14 @@
                 <MenuItem Header="_Actualizar" Click="Menu_RefreshDocks" />                
             </MenuItem>
             <MenuItem Header="_Itinerarios">
+                <MenuItem Visibility="Collapsed" Header="_Crear ruta a partir del itinerario seleccionado" x:Name="CreateRouteFromSelectedItineraryMenuItem" Click="CreateRouteFromSelectedItineraryMenuItem_Click" />
+                <Separator Visibility="Collapsed" x:Name="CreateRouteFromSelectedItineraryMenuSeparator" />
                 <MenuItem Header="_Listar" x:Name="ItinerariesListMenuItem" Click="ItinerariesListMenuItem_Click" />
                 <MenuItem Header="_Limpiar" x:Name="ItineraryClearMenuItem" Click="ItineraryClearMenuItem_Click" />
+            </MenuItem>
+            <MenuItem Header="_Rutas">
+                <MenuItem Header="_Listar" x:Name="RoutesListMenuItem" Click="RoutesListMenuItem_Click" />
+                <MenuItem Header="_Limpiar" x:Name="RoutesClearMenuItem" Click="RoutesClearMenuItem_Click" />
             </MenuItem>
             <MenuItem Header="_Cuenta">
                 <MenuItem Header="_Iniciar sesión" x:Name="LoginMenuItem" Click="LoginMenuItem_Click" />

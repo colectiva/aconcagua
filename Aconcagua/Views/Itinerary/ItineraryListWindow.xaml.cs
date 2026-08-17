@@ -2,6 +2,7 @@
 using Aconcagua.Models;
 using Aconcagua.Services;
 using Aconcagua.Views.Controls;
+using Aconcagua.Views.Route;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections.Generic;
@@ -46,6 +47,8 @@ namespace Aconcagua.Views.Itinerary {
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (LstItineraries.SelectedItem is ItineraryDto seleccionado) {
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
+                propertiesView.Visibility = Visibility.Visible;
+                propertiesView.Load(seleccionado);
                 await itineraryLocalRepository.LoadItinerary(seleccionado);
             }
             return;
