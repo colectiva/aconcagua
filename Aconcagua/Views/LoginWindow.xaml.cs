@@ -17,9 +17,9 @@ namespace Aconcagua.Views {
     /// </summary>
     public partial class LoginWindow : Window {
 
-        private readonly IAuthService _authService;
+        private readonly AuthService _authService;
 
-        public LoginWindow(IAuthService authService) {
+        public LoginWindow(AuthService authService) {
             InitializeComponent();
             _authService = authService;
         }

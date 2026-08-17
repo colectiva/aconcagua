@@ -18,7 +18,7 @@ namespace Aconcagua.Views.Dock {
     /// Interaction logic for DockCreateWindow.xaml
     /// </summary>
     public partial class DockCreateWindow : Window {
-        public DockCreateWindow(PointLatLng position, IDockService dockService) {
+        public DockCreateWindow(PointLatLng position, DockService dockService) {
             InitializeComponent();
 
             var form = new DockCreateForm(position, dockService);

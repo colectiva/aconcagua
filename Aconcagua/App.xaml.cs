@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Services;
+using Aconcagua.Services.Impl;
 using Aconcagua.Views;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Test;
@@ -19,18 +20,21 @@ namespace Aconcagua {
 
             var services = new ServiceCollection();
 
-            services.AddSingleton<IAuthService, AuthService>();
+            services.AddSingleton<AuthService, AuthServiceImpl>();
 
 
             // 1. Registrar servicios
             // AddHttpClient administra automáticamente el ciclo de vida de los sockets
-            services.AddHttpClient<IDockService, DockService>(client => {
+            services.AddHttpClient<DockService, DockServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
-            services.AddHttpClient<IItineraryService, ItineraryService>(client => {
+            services.AddHttpClient<ItineraryService, ItineraryServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
-            services.AddHttpClient<IAuthService, AuthService>(client => {
+            services.AddHttpClient<AuthService, AuthServiceImpl>(client => {
+                client.BaseAddress = new Uri("http://localhost:8000/");
+            });
+            services.AddHttpClient<CompanyService, CompanyServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
             });
 
@@ -44,7 +48,7 @@ namespace Aconcagua {
             ServiceProvider = services.BuildServiceProvider();
 
             // 3. Mostrar la ventana principal resuelta por el contenedor
-            var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
+            var mainWindow = ServiceProvider.GetRequiredService<TestWindow>();
             mainWindow.Show();
         }
     }

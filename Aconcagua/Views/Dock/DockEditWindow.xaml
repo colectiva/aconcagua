@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Dock"
-        mc:Ignorable="d"
+        mc:Ignorable="d" Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Title="Editar muelle" Height="480" Width="320">

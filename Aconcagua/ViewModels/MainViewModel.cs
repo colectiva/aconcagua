@@ -9,10 +9,10 @@ using System.Text;
 namespace Aconcagua.ViewModels {
     public class MainViewModel : INotifyPropertyChanged {
 
-        private readonly IDockService _dockService;
+        private readonly DockService _dockService;
         public ObservableCollection<Dock> Docks { get; } = new();
 
-        public MainViewModel(IDockService dockService) {
+        public MainViewModel(DockService dockService) {
             _dockService = dockService;
         }
 

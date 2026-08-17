@@ -22,7 +22,7 @@ namespace Aconcagua.Views.Controls {
     /// </summary>
     public partial class DockCreateForm : UserControl {
         private PointLatLng _position { get; set; }
-        private readonly IDockService _dockService;
+        private readonly DockService _dockService;
 
         // Eventos para notificar a la ventana o vista contenedora
         public event EventHandler OnSaveSuccess;
@@ -32,7 +32,7 @@ namespace Aconcagua.Views.Controls {
             InitializeComponent();
         }
 
-        public DockCreateForm(PointLatLng position, IDockService dockService) : this() {
+        public DockCreateForm(PointLatLng position, DockService dockService) : this() {
             _position = position;
             _dockService = dockService;
 

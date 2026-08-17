@@ -15,6 +15,9 @@
         <ContextMenu>
             <MenuItem x:Name="MenuTitle" Header="Nombre del muelle" IsHitTestVisible="False" Foreground="#666666"/>
             <MenuItem x:Name="MenuId" Header="Id: " IsHitTestVisible="False" Foreground="#666666"/>
+            <Separator x:Name="MenuSeparatorStopovers" />
+            <MenuItem x:Name="CreateItinerary" Header="Crear un itinerario desde acá" Visibility="Visible" Click="CreateItinerary_Click" />
+            <MenuItem x:Name="MenuManageStopovers" Header="Gestionar paradas" Visibility="Collapsed" Click="MenuManageStopovers_Click" />
             <Separator />
             <MenuItem TextOptions.TextFormattingMode="Ideal" Header="Editar" Click="MenuEdit_Click">
             </MenuItem>
@@ -23,28 +26,27 @@
             </MenuItem>
         </ContextMenu>
     </UserControl.ContextMenu>
-
     <StackPanel Orientation="Horizontal" RenderTransformOrigin="0,0.5">
         <StackPanel.RenderTransform>
             <ScaleTransform x:Name="MarkerScale" ScaleX="1" ScaleY="1"/>
         </StackPanel.RenderTransform>
-        <Ellipse  x:Name="Dot" Width="12" Height="12" Fill="White" Stroke="#2196f3" StrokeThickness="4">
+
+        <!-- IMPORTANTE: VerticalAlignment="Top" evita que el círculo se mueva -->
+        <Ellipse x:Name="Dot" Width="12" Height="12" Fill="White" Stroke="#2196f3" StrokeThickness="4" VerticalAlignment="Top">
             <Ellipse.Effect>
                 <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
             </Ellipse.Effect>
         </Ellipse>
-        <Border x:Name="LabelBorder" CornerRadius="2" Padding="6,2" Margin="4,0,0,0">
+
+        <!-- Alineado arriba y con margen negativo en Y para centrar el título con el círculo -->
+        <Border x:Name="LabelBorder" CornerRadius="2" Padding="6,4" Margin="4,-4,0,0" VerticalAlignment="Top">
             <Border.Style>
                 <Style TargetType="Border">
-                    <!-- Estado Normal (Sin Hover) -->
                     <Setter Property="Background" Value="#00FFFFFF" />
-                    <!-- Blanco semitransparente -->
                     <Setter Property="Effect" Value="{x:Null}" />
                     <Style.Triggers>
-                        <!-- Estado Hover (Detecta el mouse sobre todo el UserControl) -->
                         <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
                             <Setter Property="Background" Value="#FFFFFFFF" />
-                            <!-- Blanco sólido -->
                             <Setter Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
@@ -55,43 +57,49 @@
                 </Style>
             </Border.Style>
 
-            <TextBlock x:Name="TxtName" Text="Muelle Abasto" Background="Transparent" FontFamily="Arial" FontSize="12">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <!-- Sombra blanca (halo) para asegurar lectura sobre el mapa -->
+            <StackPanel>
+                <!-- Título original -->
+                <TextBlock x:Name="TxtName" Text="Muelle Abasto" Background="Transparent" FontFamily="Arial" FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Effect">
+                                <Setter.Value>
+                                    <DropShadowEffect BlurRadius="2" ShadowDepth="0" Color="Black" Opacity="1" />
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                    <Setter Property="Foreground" Value="Black" />
+                                    <Setter Property="Effect" Value="{x:Null}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Border x:Name="StartingBadge" Visibility="Collapsed" Background="#E3F2FD" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⏱ " FontSize="10" Foreground="#1976D2"/>
+                        <TextBlock Text="Inicio" FontSize="10" Foreground="#1976D2" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <!-- Lista de Stopovers (Cartelitos dinámicos) -->
+                <ItemsControl x:Name="StopoversList" Visibility="Collapsed" Margin="0,4,0,0">
+                    
 
-                        <Setter Property="Foreground">
-                            <Setter.Value>
-                                <SolidColorBrush Color="White" />
-                            </Setter.Value>
-                        </Setter>
-                        <Setter Property="Effect">
-                            <Setter.Value>
-                                <DropShadowEffect BlurRadius="2" ShadowDepth="0" Color="Black" Opacity="1" />
-                            </Setter.Value>
-                        </Setter>
-                        <Style.Triggers>
-                            <!-- Quita el halo de texto cuando aparece la tarjeta sólida -->
-                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                                <Setter Property="Foreground">
-                                    <Setter.Value>
-                                        <SolidColorBrush Color="Black" />
-                                    </Setter.Value>
-                                </Setter>
-                                <Setter Property="Effect" Value="{x:Null}" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Estilo de "Etiqueta/Badge" para cada Stopover -->
+                            <Border Background="#E3F2FD" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⏱ " FontSize="10" Foreground="#1976D2"/>
+                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="#1976D2" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </Border>
-        <!--Border x:Name="LabelBorder" Background="#FFFFFFFF" CornerRadius="2" Padding="6,2" Margin="4,0,0,0">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
-            </Border.Effect>
-            <TextBlock x:Name="TxtName" Text="Muelle Abasto" Foreground="#212121" FontFamily="Arial"  FontSize="12"/>
-
-        </Border-->
-
     </StackPanel>
 </UserControl>

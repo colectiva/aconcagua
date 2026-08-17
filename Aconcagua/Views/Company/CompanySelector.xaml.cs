@@ -1,0 +1,66 @@
+﻿using Aconcagua.Services;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace Aconcagua.Views.Company {
+
+    public partial class CompanySelector : UserControl, INotifyPropertyChanged {
+
+        public static readonly DependencyProperty SelectedCompanyProperty =
+            DependencyProperty.Register(
+                nameof(Selected),
+                typeof(Models.Company),
+                typeof(CompanySelector),
+                new PropertyMetadata(null));
+
+        public Models.Company Selected {
+            get => (Models.Company)GetValue(SelectedCompanyProperty);
+            set => SetValue(SelectedCompanyProperty, value);
+        }
+
+        public event EventHandler<Models.Company> OnCompanySelected;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private bool _isBusy;
+        public bool IsBusy {
+            get => _isBusy;
+            set {
+                _isBusy = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBusy)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNotBusy)));
+            }
+        }
+
+        public bool IsNotBusy => !IsBusy;
+
+        public CompanySelector() {
+            InitializeComponent();
+            DataContext = this;
+        }
+
+        public async void LoadDataAsync(CompanyService companyService) {
+            IsBusy = true;
+            CmbCompanies.ItemsSource = await companyService.List();
+            IsBusy = false;
+        }
+
+        private void CmbCompanies_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (CmbCompanies.SelectedItem is Models.Company selected) {
+                Selected = selected;
+                OnCompanySelected?.Invoke(this, selected);
+            }
+        }
+    }
+}

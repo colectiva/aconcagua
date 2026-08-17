@@ -4,27 +4,21 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Test" 
-        xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+        xmlns:controls="clr-namespace:Aconcagua.Views.Controls" xmlns:company="clr-namespace:Aconcagua.Views.Company"
         mc:Ignorable="d"
         Title="TestWindow" Height="450" Width="800">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <TextBlock Grid.Row="0" x:Name="TestValue2" Text="" />
 
-        <!-- Control de Posición -->
-        <controls:PositionControl x:Name="MyPositionControl" Grid.Row="0" />
+        <company:CompanySelector Grid.Row="1" x:Name="MiCompanySelector" OnCompanySelected="MiCompanySelector_OnCompanySelected" />
 
-        <!-- Panel de Pruebas en la fila inferior -->
-        <Border Grid.Row="1" Padding="10" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Content="Setear Tigre (-34.4258, -58.5796)" Click="BtnSetTigre_Click" Padding="10,5" Margin="0,0,10,0"/>
-                <Button Content="Setear Obelisco (-34.6037, -58.3816)" Click="BtnSetObelisco_Click" Padding="10,5" Margin="0,0,15,0"/>
+        <TextBlock Grid.Row="2" Margin="10,10" x:Name="TestValue" Text="" />
 
-                <Button Content="Ver Coordenada Actual" Click="BtnCheck_Click" Padding="10,5" Margin="0,0,10,0"/>
-                <TextBlock x:Name="TxtResult" VerticalAlignment="Center" FontWeight="Bold" Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>
-            </StackPanel>
-        </Border>
+
     </Grid>
 </Window>

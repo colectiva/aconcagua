@@ -30,8 +30,8 @@ namespace Aconcagua {
     /// </summary>
     public partial class MainWindow : Window, LoggableWindow {
         TextBlock LoggableWindow.LogText => this.LogText;
-        private readonly IDockService _dockService;
-        private readonly IItineraryService _itineraryService;
+        private readonly DockService _dockService;
+        private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
@@ -39,7 +39,7 @@ namespace Aconcagua {
         private readonly StatusLogger s;
 
 
-        public MainWindow(IDockService dockService, IItineraryService itineraryService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService) {
             InitializeComponent();
             _dockService = dockService;
             _itineraryService = itineraryService;
@@ -48,8 +48,9 @@ namespace Aconcagua {
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
             _mos = new MapOverlayService(MapControl);
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
-            this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService);
-            
+            this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
+
+            _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
         }
 
         private void RebuildLayersMenu() {
@@ -130,6 +131,9 @@ namespace Aconcagua {
             // OpenLoginModal();
 
             await _markerRepository.RefreshDocks();
+
+            
+
         }
 
         private void MapControl_OnMapZoomChanged() {
@@ -191,7 +195,7 @@ namespace Aconcagua {
         }
 
         private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s);
+            var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s, itineraryLocalRepository);
             window.Owner = this;
             window.Show();
         }
@@ -210,6 +214,32 @@ namespace Aconcagua {
 
         private void CopyCoords_Lon_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintLng(_rightClickPosition));
+        }
+
+        private async void MarkerRepository_OnItineraryCreationRequested(DockMarker dockMarker) {
+            var createWindow = new CreateItineraryWindow(dockMarker.DockData, _itineraryService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            if (createWindow.ShowDialog() == true) {
+                var nuevoItinerario = createWindow.CreatedItinerary;
+
+                //dockMarker.SetItineraryMode(true);
+                //dockMarker.setFirstStopover();
+                if(nuevoItinerario == null) {
+                    s.Log("No se creó el itinerario. ");
+                    return;
+                }
+
+                await itineraryLocalRepository.LoadItinerary(nuevoItinerario);
+
+                s.Log($"Itinerario '{nuevoItinerario.Name}' creado e iniciado en {dockMarker.DockData.Name}.");
+            }
+        }
+
+        private void ItineraryClearMenuItem_Click(object sender, RoutedEventArgs e) {
+            itineraryLocalRepository.ClearCurrentItinerary();
         }
     }
 

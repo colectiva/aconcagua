@@ -1,11 +1,11 @@
 ﻿<Window x:Class="Aconcagua.Views.Itinerary.ItineraryListWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008" Icon="/Assets/favicon.ico"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Itinerary"
-        mc:Ignorable="d"
-        Title="ItineraryListWindow" Height="450" Width="300">
+        mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Title="Itinerarios" Height="450" Width="300">
     <ScrollViewer>
         <ListBox x:Name="LstItineraries" 
          BorderThickness="1" 
@@ -30,6 +30,12 @@
                     Background="Transparent"
                     BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" 
                     BorderThickness="0,0,0,1">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
+                                <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
+                            </ContextMenu>
+                        </Border.ContextMenu>
                         <StackPanel>
                             <!-- Título en negrita -->
                             <TextBlock Text="{Binding Name}" 

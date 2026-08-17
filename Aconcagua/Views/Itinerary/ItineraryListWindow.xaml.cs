@@ -1,9 +1,11 @@
 ﻿using Aconcagua.Helpers;
 using Aconcagua.Models;
 using Aconcagua.Services;
+using Aconcagua.Views.Controls;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,44 +22,84 @@ namespace Aconcagua.Views.Itinerary {
     /// </summary>
     public partial class ItineraryListWindow : Window {
 
-        private readonly IItineraryService _itineraryService;
+        private readonly ItineraryService _itineraryService;
         private readonly GMapControl _mapControl;
         private readonly MarkerDesignRepository _markerDesignRepository;
+        private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly StatusLogger w;
 
-        public ItineraryListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, IItineraryService itineraryService, StatusLogger statusLogger) {
+        public ItineraryListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
             InitializeComponent();
             _itineraryService = itineraryService;
             _mapControl = mapControl;
             _markerDesignRepository = markerDesignRepository;
             w = statusLogger;
+            this.itineraryLocalRepository = itineraryLocalRepository;
             CargarItinerarios();
         }
 
         private async void CargarItinerarios() {
-            // Llamada a tu servicio
             List<ItineraryDto> itinerarios = await _itineraryService.list();
-
-            // Asignar al ListBox
             LstItineraries.ItemsSource = itinerarios;
         }
 
-        // Evento al hacer clic o seleccionar un elemento
-        private void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+        private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (LstItineraries.SelectedItem is ItineraryDto seleccionado) {
-                // 'seleccionado' contiene el objeto ItineraryDto cliqueado
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
-                var dock = _markerDesignRepository.GetById(seleccionado.DockId);
-                if (dock != null) {
-                    // Centrar el mapa en la posición del muelle
-                    w.Log($"Muelle inicial: {dock.DockData.Name} (ID: {dock.DockData.Id})");
-                    _mapControl.Position = dock.DockData.Position;
-                    _mapControl.Zoom = 15; // Ajusta el nivel de zoom según sea necesario
-                } else {
-                    w.Log($"No se encontró el muelle con ID: {seleccionado.DockId}");
+                await itineraryLocalRepository.LoadItinerary(seleccionado);
+            }
+            return;
+        }
+
+        private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
+                Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
+                var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                if (window.ShowDialog() == true) {
+                    var nuevoItinerario = window.CreatedItinerary;
+
+                    if (nuevoItinerario == null) {
+                        w.Log("No se modificó el itinerario. ");
+                        return;
+                    }
+
+
+                    w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
                 }
 
             }
         }
+
+        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
+                var confirmacion = MessageBox.Show(
+                    $"¿Eliminar el itinerario '{selected.Name}'?",
+                    "Confirmar eliminación",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+
+                if (confirmacion == MessageBoxResult.Yes) {
+                    bool success = await _itineraryService.delete(selected.Id);
+
+                    if (success) {
+                        if (LstItineraries.ItemsSource is List<ItineraryDto> listaActual) {
+                            listaActual.Remove(selected);
+                            LstItineraries.Items.Refresh();
+                            itineraryLocalRepository.ClearCurrentItinerary();
+                        }
+                        MessageBox.Show("Itinerario eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                    } else {
+                        MessageBox.Show("Hubo un error al eliminar el itinerario.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+
+                }
+            }
+        }
+
+
     }
 }

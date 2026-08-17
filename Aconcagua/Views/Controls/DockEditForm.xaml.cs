@@ -19,7 +19,7 @@ using System.Windows.Shapes;
 namespace Aconcagua.Views.Controls {
     public partial class DockEditForm : UserControl {
         private readonly Models.Dock dock;
-        private readonly IDockService _dockService;
+        private readonly DockService _dockService;
 
         // Eventos para notificar a la ventana o vista contenedora
         public event EventHandler OnSaveSuccess;
@@ -30,7 +30,7 @@ namespace Aconcagua.Views.Controls {
         }
 
         // Constructor inyectando el ID y el servicio
-        public DockEditForm(Models.Dock _dock, IDockService dockService) : this() {
+        public DockEditForm(Models.Dock _dock, DockService dockService) : this() {
             dock = _dock;
             _dockService = dockService;
             TxtName.Text = dock.Name;

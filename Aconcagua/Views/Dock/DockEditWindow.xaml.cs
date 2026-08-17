@@ -14,7 +14,7 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Dock {
     public partial class DockEditWindow : Window {
-        public DockEditWindow(Models.Dock _dockData, IDockService dockService) {
+        public DockEditWindow(Models.Dock _dockData, DockService dockService) {
             InitializeComponent();
 
             var form = new DockEditForm(_dockData, dockService);

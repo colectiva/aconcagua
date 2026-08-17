@@ -4,9 +4,9 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua"
-        mc:Ignorable="d"
+        mc:Ignorable="d" Icon="/Assets/favicon.ico"
         xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
-        Title="Muelles" Height="450" Width="800">
+        Title="Aconcagua" Height="600" Width="1000">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -15,15 +15,19 @@
         </Grid.RowDefinitions>
         <Menu DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
             <MenuItem Header="_Mapa">
-                <MenuItem Header="_Actualizar" Click="Menu_RefreshDocks" />
                 <MenuItem Header="_Limpiar" Click="Menu_ClearDocks" />
                 <Separator />
                 <!-- Submenú de capas dinámico -->
                 <MenuItem x:Name="MenuCapas" Header="_Capas">
                     <MenuItem Header="(Sin capas activas)" IsEnabled="False" />
                 </MenuItem>
-                <Separator />
-                <MenuItem Header="_Itinerarios" x:Name="ItinerariesListMenuItem" Click="ItinerariesListMenuItem_Click" />
+            </MenuItem>
+            <MenuItem Header="_Muelles">
+                <MenuItem Header="_Actualizar" Click="Menu_RefreshDocks" />                
+            </MenuItem>
+            <MenuItem Header="_Itinerarios">
+                <MenuItem Header="_Listar" x:Name="ItinerariesListMenuItem" Click="ItinerariesListMenuItem_Click" />
+                <MenuItem Header="_Limpiar" x:Name="ItineraryClearMenuItem" Click="ItineraryClearMenuItem_Click" />
             </MenuItem>
             <MenuItem Header="_Cuenta">
                 <MenuItem Header="_Iniciar sesión" x:Name="LoginMenuItem" Click="LoginMenuItem_Click" />

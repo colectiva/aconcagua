@@ -26,16 +26,75 @@ namespace Aconcagua.Views.Controls {
         // Evento personalizado que se dispara al hacer clic
         public event EventHandler<Models.Dock> OnEditRequested;
         public event EventHandler<Models.Dock> OnDeleteRequested;
+        public event EventHandler<Models.Dock> OnManageStopoversRequested;
+        public event EventHandler<Models.Dock> OnItineraryCreationRequested;
+        private bool isFirstStopover = false;
+        private readonly Dictionary<int, Models.Stopover> _stopovers = new();
 
-        private readonly IDockService _dockService;
+        private readonly DockService _dockService;
 
-        public DockMarker(Models.Dock dock, IDockService dockService) {
+        public DockMarker(Models.Dock dock, DockService dockService) {
             InitializeComponent();
             _dockService = dockService;
             DockData = dock;
             TxtName.Text = dock.Name;
             MenuId.Header = $"Id: {dock.Id}";
             MenuTitle.Header = dock.Name;
+        }
+
+        public void setFirstStopover() {
+            this.isFirstStopover = true;
+            this.StartingBadge.Visibility = Visibility.Visible;
+        }
+
+        public void AddStopover(Models.Stopover stopover) {
+            AddOrUpdateStopover(stopover);
+        }
+
+        private void RefreshStopoversUI() {
+            if (_stopovers.Count == 0) {
+                StopoversList.Visibility = Visibility.Collapsed;
+                StopoversList.ItemsSource = null;
+                return;
+            }
+
+            var displayStrings = new List<string>();
+            foreach (var stopover in _stopovers.Values) {
+                // Formateamos como string para el ItemsControl del XAML
+                displayStrings.Add(stopover.Distance.ToString());
+            }
+
+            StopoversList.ItemsSource = displayStrings;
+            StopoversList.Visibility = Visibility.Visible;
+        }
+
+        public void AddOrUpdateStopover(Models.Stopover stopover) {
+            _stopovers[stopover.Id] = stopover;
+            RefreshStopoversUI();
+        }
+
+        public void RemoveStopover(int stopoverId) {
+            if (_stopovers.Remove(stopoverId)) {
+                RefreshStopoversUI();
+            }
+        }
+
+        public void ClearStopovers() {
+            this.isFirstStopover = false;
+            this.StartingBadge.Visibility = Visibility.Collapsed;
+            _stopovers.Clear();
+            RefreshStopoversUI();
+        }
+
+        public void SetItineraryMode(bool isActive) {
+            MenuManageStopovers.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
+            CreateItinerary.Visibility = isActive ? Visibility.Collapsed : Visibility.Visible;
+           // MenuSeparatorStopovers.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // 3. Evento click del nuevo menú
+        private void MenuManageStopovers_Click(object sender, RoutedEventArgs e) {
+            OnManageStopoversRequested?.Invoke(this, DockData);
         }
 
         private void UserControl_MouseEnter(object sender, MouseEventArgs e) {
@@ -66,6 +125,10 @@ namespace Aconcagua.Views.Controls {
 
         private void MenuDelete_Click(object sender, RoutedEventArgs e) {
             OnDeleteRequested?.Invoke(this, DockData);
+        }
+
+        private void CreateItinerary_Click(object sender, RoutedEventArgs e) {
+            OnItineraryCreationRequested?.Invoke(this, DockData);
         }
     }
 }

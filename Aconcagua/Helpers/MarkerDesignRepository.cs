@@ -11,10 +11,12 @@ namespace Aconcagua.Helpers {
     public class MarkerDesignRepository {
         private readonly Dictionary<int, GMapMarker> _activeMarkers = new();
         private readonly GMapControl _mapControl;
-        private readonly IDockService _dockService;
+        private readonly DockService _dockService;
         private readonly StatusLogger s;
 
-        public MarkerDesignRepository(GMapControl mapControl, IDockService dockService, StatusLogger statusLogger) {
+        public event Action<DockMarker> OnItineraryCreationRequested;
+
+        public MarkerDesignRepository(GMapControl mapControl, DockService dockService, StatusLogger statusLogger) {
             _mapControl = mapControl;
             _dockService = dockService;
             s = statusLogger;
@@ -29,11 +31,30 @@ namespace Aconcagua.Helpers {
             s.Log("Carga completa.");
         }
 
+        public Dictionary<int, GMapMarker>.ValueCollection GetAllMarkers() {
+            return _activeMarkers.Values;
+        }
+
+        public void ToggleItineraryMode(bool isActive) {
+            foreach (var marker in _activeMarkers.Values) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.SetItineraryMode(isActive);
+                }
+            }
+        }
+
         public DockMarker? GetById(int dockId) {
             if (_activeMarkers.TryGetValue(dockId, out var marker)) {
                 return marker.Shape as DockMarker;
             }
             return null;
+        }
+
+        public void Find(int id, Action<DockMarker> action) {
+            var marker = GetById(id);
+            if (marker != null) {
+                action(marker);
+            }
         }
 
 
@@ -70,6 +91,9 @@ namespace Aconcagua.Helpers {
                         s.Log("Hubo un error al eliminar el muelle. Intente nuevamente.");
                     }
                 }
+            };
+            markerControl.OnItineraryCreationRequested += (_s, selectedDock) => {
+                OnItineraryCreationRequested?.Invoke(markerControl);
             };
             _mapControl.Markers.Add(marker);
             _activeMarkers[dock.Id] = marker;
