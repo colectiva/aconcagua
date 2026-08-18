@@ -2,21 +2,27 @@
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using GMap.NET.WindowsPresentation;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 
 namespace Aconcagua.Helpers {
     public class MarkerDesignRepository {
+
+        /// <summary>
+        /// Marcadores de muelles
+        /// </summary>
         private readonly Dictionary<int, GMapMarker> _activeMarkers = new();
+
+        #region Servicios
         private readonly GMapControl _mapControl;
         private readonly DockService _dockService;
         private readonly StatusLogger s;
+        #endregion
 
+        #region Eventos propios
         public event Action<DockMarker> OnItineraryCreationRequested; 
         public event Action<Models.Dock> OnCalculateTripOriginSelected;
         public event Action<Models.Dock> OnDockLeftClicked;
+        #endregion
 
         public MarkerDesignRepository(GMapControl mapControl, DockService dockService, StatusLogger statusLogger) {
             _mapControl = mapControl;
@@ -24,6 +30,28 @@ namespace Aconcagua.Helpers {
             s = statusLogger;
         }
 
+        #region Itinerarios
+
+        /// <summary>
+        /// Cambia el estado del itinerario seleccionado
+        /// </summary>
+        /// <param name="isActive">¿Hay un itinerario seleccionado?</param>
+        public void ToggleItineraryMode(bool isActive) {
+            foreach (var marker in _activeMarkers.Values) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.SetItineraryMode(isActive);
+                }
+            }
+        }
+
+        #endregion
+
+        #region Memoria: Muelles
+
+        /// <summary>
+        /// Actualiza los muelles en memoria.
+        /// </summary>
+        /// <returns></returns>
         public async Task RefreshDocks() {
             s.Log("Actualizando muelles...");
             var docks = await _dockService.GetDocksAsync();
@@ -33,26 +61,19 @@ namespace Aconcagua.Helpers {
             s.Log("Carga completa.");
         }
 
+        /// <summary>
+        /// Obtener todos los muelles en memoria.
+        /// </summary>
+        /// <returns>Todos los muelles en memoria.</returns>
         public Dictionary<int, GMapMarker>.ValueCollection GetAllMarkers() {
             return _activeMarkers.Values;
         }
 
-        public void ToggleItineraryMode(bool isActive) {
-            foreach (var marker in _activeMarkers.Values) {
-                if (marker.Shape is DockMarker dockMarker) {
-                    dockMarker.SetItineraryMode(isActive);
-                }
-            }
-        }
-
-        public void ToggleRouteMode(bool isActive) {
-            foreach (var marker in _activeMarkers.Values) {
-                if (marker.Shape is DockMarker dockMarker) {
-                    dockMarker.SetRouteMode(isActive);
-                }
-            }
-        }
-
+        /// <summary>
+        /// Busca un marcador de muelle
+        /// </summary>
+        /// <param name="dockId">ID del muelle</param>
+        /// <returns>Marcador del muelle</returns>
         public DockMarker? GetById(int dockId) {
             if (_activeMarkers.TryGetValue(dockId, out var marker)) {
                 return marker.Shape as DockMarker;
@@ -60,6 +81,11 @@ namespace Aconcagua.Helpers {
             return null;
         }
 
+        /// <summary>
+        /// Busca un marcador de muelle y ejecuta una acción
+        /// </summary>
+        /// <param name="id">ID del muelle</param>
+        /// <param name="action">Acción a realizar si se encuentra el marcador. </param>
         public void Find(int id, Action<DockMarker> action) {
             var marker = GetById(id);
             if (marker != null) {
@@ -67,7 +93,11 @@ namespace Aconcagua.Helpers {
             }
         }
 
-
+        /// <summary>
+        /// Añade o actualiza un marcador con datos nuevos
+        /// </summary>
+        /// <param name="dock">Datos del muelle</param>
+        /// <returns>Marcador actualizado o creado.</returns>
         public DockMarker? AddOrUpdate(Models.Dock dock) {
             if (!NeedsUpdate(dock)) return null;
             Remove(dock.Id);
@@ -117,6 +147,10 @@ namespace Aconcagua.Helpers {
             return markerControl;
         }
 
+        /// <summary>
+        /// Elimina un marcador de muelle de la memoria.
+        /// </summary>
+        /// <param name="dockId">ID del muelle</param>
         public void Remove(int dockId) {
             if (_activeMarkers.TryGetValue(dockId, out var marker)) {
                 _mapControl.Markers.Remove(marker);
@@ -124,6 +158,11 @@ namespace Aconcagua.Helpers {
             }
         }
 
+        /// <summary>
+        /// Determina si un marcador necesita actualizarse comparando la información en memoria con la información nueva.
+        /// </summary>
+        /// <param name="downloadedDock">Datos nuevos</param>
+        /// <returns>Si el marcador debe actualizarse o no</returns>
         public bool NeedsUpdate(Models.Dock downloadedDock) {
             if (!_activeMarkers.TryGetValue(downloadedDock.Id, out var existingMarker))
                 return true;
@@ -135,13 +174,39 @@ namespace Aconcagua.Helpers {
             return true;
         }
 
+        /// <summary>
+        /// Busca si existe un marcador para el muelle dado.
+        /// </summary>
+        /// <param name="dockId">ID del muelle</param>
+        /// <returns>Si existe marcador para ese muelle.</returns>
         public bool Contains(int dockId) => _activeMarkers.ContainsKey(dockId);
 
+        /// <summary>
+        /// Limpiar marcadores de muelles
+        /// </summary>
         public void Clear() {
             _mapControl.Markers.Clear();
             _activeMarkers.Clear();
             s.Log("Todos los muelles han sido eliminados del mapa.");
         }
+
+        #endregion
+
+        #region Rutas
+
+        /// <summary>
+        /// Cambia el estado de la ruta seleccionada
+        /// </summary>
+        /// <param name="isActive">¿Hay una ruta seleccionada?</param>
+        public void ToggleRouteMode(bool isActive) {
+            foreach (var marker in _activeMarkers.Values) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.SetRouteMode(isActive);
+                }
+            }
+        }
+
+        #endregion
 
     }
 }

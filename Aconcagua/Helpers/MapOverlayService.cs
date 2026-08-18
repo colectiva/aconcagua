@@ -13,8 +13,6 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Helpers {
 
-    // -34.379819,-58.563395
-    // -34.371389,-58.551464
     public class MapOverlayService {
         private readonly GMapControl _mapControl;
         private readonly Dictionary<string, List<GMapMarker>> _overlayGroups = new();

@@ -8,43 +8,52 @@ using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using GMap.NET;
 using GMap.NET.MapProviders;
-using GMap.NET.WindowsPresentation;
 using Microsoft.Extensions.DependencyInjection;
-using System.Globalization;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Aconcagua {
     /// <summary>
-    /// Interaction logic for MainWindow.xaml
+    /// Ventana principal. 
     /// </summary>
     public partial class MainWindow : Window, LoggableWindow {
-        TextBlock LoggableWindow.LogText => this.LogText;
+
+        #region Servicios
         private readonly CompanyService _companyService;
         private readonly DockService _dockService;
         private readonly ItineraryService _itineraryService;
+        private readonly QueryService _queryService;
+        private readonly RouteService _routeService;
+        #endregion
+
+        #region Servicios locales
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
-        private readonly QueryService _queryService;
-        private readonly RouteService _routeService;
         private readonly ShareHelper sh;
-        private readonly StatusLogger s; 
-        
+        private readonly StatusLogger s;
+        #endregion
+
+        #region Elementos del UI
+        TextBlock LoggableWindow.LogText => this.LogText;
+
+        #endregion
+
+        #region Propiedades
+
+        /// <summary>
+        /// Muelle de origen para consulta de próximo horario
+        /// </summary>
         private Models.Dock? _pendingTripOrigin = null;
 
+        /// <summary>
+        /// Coordenadas del último click derecho del mouse
+        /// </summary>
+        private PointLatLng _rightClickPosition { get; set; }
+
+        #endregion
 
         public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService) {
             InitializeComponent();
@@ -70,90 +79,69 @@ namespace Aconcagua {
 
         }
 
+
+        #region Eventos
+
+        #region Eventos de MarkerRepository
+
         private void MarkerRepository_OnCalculateTripOriginSelected(Models.Dock originDock) {
-            _pendingTripOrigin = originDock;
-            MapControl.Cursor = Cursors.Cross; // Cambiamos el cursor para dar feedback visual
-            s.Log($"Origen: {originDock.Name}. Haz clic izquierdo en el muelle de destino.");
+            SelectOriginOfTrip(originDock);
         }
 
-        // 4. Manejar el clic izquierdo en un muelle (Destino)
         private void MarkerRepository_OnDockLeftClicked(Models.Dock destinationDock) {
-            // Solo actuamos si estamos en "modo selección de viaje"
-            if (_pendingTripOrigin != null) {
+            SelectDestinationOfTrip(destinationDock);
+        }
 
-                if (_pendingTripOrigin.Id == destinationDock.Id) {
-                    s.Log("El destino no puede ser igual al origen. Seleccione otro muelle.");
+
+        /// <summary>
+        /// Al iniciar un itinerario en un muelle: Abre la ventana <em>CreateItineraryWindow</em>
+        /// </summary>
+        /// <param name="dockMarker"></param>
+        private async void MarkerRepository_OnItineraryCreationRequested(DockMarker dockMarker) {
+            var createWindow = new CreateItineraryWindow(dockMarker.DockData, _itineraryService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            if (createWindow.ShowDialog() == true) {
+                var nuevoItinerario = createWindow.CreatedItinerary;
+
+                //dockMarker.SetItineraryMode(true);
+                //dockMarker.setFirstStopover();
+                if (nuevoItinerario == null) {
+                    s.Log("No se creó el itinerario. ");
                     return;
                 }
 
-                s.Log($"Calculando viaje desde {_pendingTripOrigin.Name} hasta {destinationDock.Name}...");
+                await itineraryLocalRepository.LoadItinerary(nuevoItinerario);
 
-                // Instanciar y mostrar la ventana
-                var nextTripWindow = new Aconcagua.Views.Query.NextTripWindow(_pendingTripOrigin, destinationDock, _queryService) {
-                    Owner = this,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
-                nextTripWindow.Show();
-
-                // Limpiar el estado y restaurar el cursor
-                _pendingTripOrigin = null;
-                MapControl.Cursor = Cursors.Arrow;
+                s.Log($"Itinerario '{nuevoItinerario.Name}' creado e iniciado en {dockMarker.DockData.Name}.");
             }
         }
 
-        private void RebuildLayersMenu() {
-            MenuCapas.Items.Clear();
+        #endregion
 
-            var activeGroups = _mos.ActiveGroups.ToList();
+        #region Menú Contextual
 
-            if (!activeGroups.Any()) {
-                MenuCapas.Items.Add(new MenuItem { Header = "(Sin capas activas)", IsEnabled = false });
-                return;
-            }
-
-            foreach (var groupId in activeGroups) {
-                // Opción individual por cada capa
-                var layerItem = new MenuItem {
-                    Header = $"Capa '{groupId}'"
-                };
-
-                var deleteSubItem = new MenuItem {
-                    Header = "Borrar"
-                };
-
-                // Al hacer clic en Borrar, eliminamos esa capa específica
-                deleteSubItem.Click += (_s, e) => {
-                    _mos.ClearGroup(groupId);
-                    s.Log($"Capa '{groupId}' eliminada.");
-                };
-
-                layerItem.Items.Add(deleteSubItem);
-                MenuCapas.Items.Add(layerItem);
-            }
-
-            // Agregar botón global de "Limpiar todas las capas" al final
-            MenuCapas.Items.Add(new Separator());
-
-            var clearAllItem = new MenuItem { Header = "Borrar todas las capas" };
-            clearAllItem.Click += (_s, e) => {
-                _mos.ClearAll();
-                s.Log("Se eliminaron todas las capas.");
-            };
-
-            MenuCapas.Items.Add(clearAllItem);
-        }
-
-        private PointLatLng _rightClickPosition { get; set; }
-
-
+        /// <summary>
+        /// Al abrir el menú contextual: Captura la latitud y longitud del puntero
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void MapContextMenu_Opened(object sender, RoutedEventArgs e) {
             var mousePosition = Mouse.GetPosition(MapControl);
             _rightClickPosition = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
 
         }
 
+        #region Opciones
+
+        /// <summary>
+        /// Opción "Nuevo muelle": Abre la ventana de creación de muelles
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private async void MenuNewDock_Click(object sender, RoutedEventArgs e) {
-            //MessageBox.Show($"Posición inicial #newdockclick: Lat: {_rightClickPosition.Lat}, Lng: {_rightClickPosition.Lng}", "Información", MessageBoxButton.OK, MessageBoxImage.Information);
             var editWindow = new DockCreateWindow(_rightClickPosition, _dockService) {
                 Owner = this
             };
@@ -163,65 +151,29 @@ namespace Aconcagua {
             }
         }
 
-        private void OpenLoginModal() {
-            var loginWindow = App.ServiceProvider.GetRequiredService<LoginWindow>();
-            loginWindow.Owner = this;
-
-            bool? result = loginWindow.ShowDialog();
-
-            if (result == true) {
-                s.Log("¡Bienvenido! Has iniciado sesión correctamente.");
-            }
-        }
-
-        private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
-            ConfigureMap();
-            // OpenLoginModal();
-
-            await _markerRepository.RefreshDocks();
-
-            // TODO: Quitar
-            //await routeLocalRepository.LoadRoute(2);
-
-
-        }
-
-        private void MapControl_OnMapZoomChanged() {
-            bool showLabels = MapControl.Zoom >= 15;
-
-            foreach (var marker in MapControl.Markers) {
-                if (marker.Shape is DockMarker dockMarker) {
-                    dockMarker.LabelBorder.Visibility = showLabels ? Visibility.Visible : Visibility.Collapsed;
-                }
-            }
-        }
-
-        private void ConfigureMap() {
-            MapControl.Manager.Mode = AccessMode.ServerAndCache;
-            GMapProvider.WebProxy = null;
-
-            MapControl.MapProvider = GMapProviders.BingSatelliteMap;
-            MapControl.CenterPosition = new PointLatLng(-34.385424, -58.561434);
-            MapControl.ShowCenter = false;
-            MapControl.InvertedMouseWheelZooming = false;
-            MapControl.MinZoom = 2;
-            MapControl.MaxZoom = 18;
-            MapControl.Zoom = 15;
-            MapControl.CanDragMap = true;
-            MapControl.DragButton = MouseButton.Left;
-            MapControl.IgnoreMarkerOnMouseWheel = true;
-            MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
-        }
-
+        /// <summary>
+        /// Opción "Muelles" -> "Actualizar": Actualiza los muelles.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private async void Menu_RefreshDocks(object sender, RoutedEventArgs e) {
             await _markerRepository.RefreshDocks();
         }
 
+        /// <summary>
+        /// Opción "Muelles" -> "Limpiar": Elimina todos los marcadores de muelles
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Menu_ClearDocks(object sender, RoutedEventArgs e) {
             _markerRepository.Clear();
         }
 
-
+        /// <summary>
+        /// Opción "Muelles cercanos": Busca y señala la distancia entre el puntero y los cinco muelles más cercanos.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private async void ContextMenu_getNearestDocksFromLocation(object sender, RoutedEventArgs e) {
             s.Log("Cargando...");
             _mos.ClearGroup("nearest_docks");
@@ -240,66 +192,82 @@ namespace Aconcagua {
             s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
         }
 
+        /// <summary>
+        /// Opción "Cuenta" -> "Iniciar sesión"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void LoginMenuItem_Click(object sender, RoutedEventArgs e) {
             OpenLoginModal();
         }
 
+        /// <summary>
+        /// Opción "Itinerarios" -> "Listar"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
             var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s, itineraryLocalRepository);
             window.Owner = this;
             window.Show();
         }
 
+        /// <summary>
+        /// Opción "Copiar coordenadas" -> "Google Maps"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CopyCoords_GMap_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.coordsToGoogleMapString(_rightClickPosition));
         }
 
+
+        /// <summary>
+        /// Opción "Copiar coordenadas" -> "Formato Humano"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CopyCoords_Human_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintCoords(_rightClickPosition));
         }
 
+
+        /// <summary>
+        /// Opción "Copiar coordenadas" -> "Latitud"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CopyCoords_Lat_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintLat(_rightClickPosition));
         }
 
+
+        /// <summary>
+        /// Opción "Copiar coordenadas" -> "Longitud"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CopyCoords_Lon_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintLng(_rightClickPosition));
         }
 
-        private async void MarkerRepository_OnItineraryCreationRequested(DockMarker dockMarker) {
-            var createWindow = new CreateItineraryWindow(dockMarker.DockData, _itineraryService) {
-                Owner = this,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
 
-            if (createWindow.ShowDialog() == true) {
-                var nuevoItinerario = createWindow.CreatedItinerary;
 
-                //dockMarker.SetItineraryMode(true);
-                //dockMarker.setFirstStopover();
-                if(nuevoItinerario == null) {
-                    s.Log("No se creó el itinerario. ");
-                    return;
-                }
-
-                await itineraryLocalRepository.LoadItinerary(nuevoItinerario);
-
-                s.Log($"Itinerario '{nuevoItinerario.Name}' creado e iniciado en {dockMarker.DockData.Name}.");
-            }
-        }
-
+        /// <summary>
+        /// Opción "Itinerarios" -> "Limpiar": Limpia los marcadores hechos por el itinerario seleccionado.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ItineraryClearMenuItem_Click(object sender, RoutedEventArgs e) {
             itineraryLocalRepository.ClearCurrentItinerary();
         }
 
-        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, ItineraryDto? data) {
-            Dispatcher.Invoke(() => {
-                var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
-                CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;
-                CreateRouteFromSelectedItineraryMenuSeparator.Visibility = visibility;
-            });
-        }
 
+        /// <summary>
+        /// Opción "Crear ruta": Abre la ventana <em>RouteCreationWindow</em>.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void CreateRouteFromSelectedItineraryMenuItem_Click(object sender, RoutedEventArgs e) {
             if (itineraryLocalRepository.current == null) return;
             var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
@@ -309,17 +277,207 @@ namespace Aconcagua {
             // 
         }
 
+        /// <summary>
+        /// Opción "Rutas" -> "Listar": Abre una <em>RouteListWindow</em>.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
             var window = new RouteListWindow(MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
             window.Owner = this;
             window.Show();
         }
 
+        /// <summary>
+        /// Opción "Rutas" -> "Limpiar"
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void RoutesClearMenuItem_Click(object sender, RoutedEventArgs e) {
             routeLocalRepository.ClearCurrentRoute();
         }
+
+        #endregion
+
+        #region Eventos del mapa
+
+
+        /// <summary>
+        /// Al cargar el mapa: Comienza la carga inicial de muelles
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
+            ConfigureMap();
+            // OpenLoginModal();
+            await _markerRepository.RefreshDocks();
+        }
+
+        /// <summary>
+        /// Al hacer zoom en el mapa: Visibiliza u oculta las etiquetas de los marcadores de los muelles
+        /// </summary>
+        private void MapControl_OnMapZoomChanged() {
+            bool showLabels = MapControl.Zoom >= 15;
+
+            foreach (var marker in MapControl.Markers) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.LabelBorder.Visibility = showLabels ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Eventos de ItineraryLocalRepository
+
+        /// <summary>
+        /// Al cambiar el estado del itinerario seleccionado: Visibiliza u oculta opciones del menú contextual.
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="data"></param>
+        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, ItineraryDto? data) {
+            Dispatcher.Invoke(() => {
+                var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
+                CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;
+                CreateRouteFromSelectedItineraryMenuSeparator.Visibility = visibility;
+            });
+        }
+
+
+
+        #endregion
+
+        #endregion
+
+        #region Métodos
+
+        #region Consultas: Próximo Viaje
+
+        /// <summary>
+        /// Selecciona el primer muelle para calcular próximo viaje
+        /// </summary>
+        /// <param name="originDock">Muelle de inicio</param>
+        private void SelectOriginOfTrip(Models.Dock originDock) {
+            _pendingTripOrigin = originDock;
+            MapControl.Cursor = Cursors.Cross;
+            s.Log($"Origen: {originDock.Name}. Haz clic izquierdo en el muelle de destino.");
+        }
+
+        /// <summary>
+        /// Selecciona el muelle de destino para calcular próximo viaje
+        /// </summary>
+        /// <param name="destinationDock">Muelle de destino</param>
+        private void SelectDestinationOfTrip(Models.Dock destinationDock) {
+            if (_pendingTripOrigin != null) {
+
+                if (_pendingTripOrigin.Id == destinationDock.Id) {
+                    s.Log("El destino no puede ser igual al origen. Seleccione otro muelle.");
+                    return;
+                }
+
+                s.Log($"Calculando viaje desde {_pendingTripOrigin.Name} hasta {destinationDock.Name}...");
+
+                var nextTripWindow = new Aconcagua.Views.Query.NextTripWindow(_pendingTripOrigin, destinationDock, _queryService) {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                nextTripWindow.Show();
+
+                _pendingTripOrigin = null;
+                MapControl.Cursor = Cursors.Arrow;
+            }
+        }
+        #endregion
+
+        #region Menú Contextual
+
+        /// <summary>
+        /// Configura el mapa
+        /// </summary>
+        private void ConfigureMap() {
+            MapControl.Manager.Mode = AccessMode.ServerAndCache;
+            GMapProvider.WebProxy = null;
+
+            MapControl.MapProvider = GMapProviders.BingSatelliteMap;
+            MapControl.CenterPosition = new PointLatLng(-34.385424, -58.561434);
+            MapControl.ShowCenter = false;
+            MapControl.InvertedMouseWheelZooming = false;
+            MapControl.MinZoom = 2;
+            MapControl.MaxZoom = 18;
+            MapControl.Zoom = 15;
+            MapControl.CanDragMap = true;
+            MapControl.DragButton = MouseButton.Left;
+            MapControl.IgnoreMarkerOnMouseWheel = true;
+            MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
+        }
+        #endregion
+
+        #region Seguridad
+
+        /// <summary>
+        /// Abre la ventana de inicio de sesión
+        /// </summary>
+        private void OpenLoginModal() {
+            var loginWindow = App.ServiceProvider.GetRequiredService<LoginWindow>();
+            loginWindow.Owner = this;
+
+            bool? result = loginWindow.ShowDialog();
+
+            if (result == true) {
+                s.Log("¡Bienvenido! Has iniciado sesión correctamente.");
+            }
+        }
+        #endregion
+
+        #region Mapa
+        /// <summary>
+        /// Reconstruye el menú de capas
+        /// </summary>
+        private void RebuildLayersMenu() {
+            MenuCapas.Items.Clear();
+
+            var activeGroups = _mos.ActiveGroups.ToList();
+
+            if (!activeGroups.Any()) {
+                MenuCapas.Items.Add(new MenuItem { Header = "(Sin capas activas)", IsEnabled = false });
+                return;
+            }
+
+            foreach (var groupId in activeGroups) {
+                var layerItem = new MenuItem {
+                    Header = $"Capa '{groupId}'"
+                };
+
+                var deleteSubItem = new MenuItem {
+                    Header = "Borrar"
+                };
+
+                deleteSubItem.Click += (_s, e) => {
+                    _mos.ClearGroup(groupId);
+                    s.Log($"Capa '{groupId}' eliminada.");
+                };
+
+                layerItem.Items.Add(deleteSubItem);
+                MenuCapas.Items.Add(layerItem);
+            }
+
+            MenuCapas.Items.Add(new Separator());
+
+            var clearAllItem = new MenuItem { Header = "Borrar todas las capas" };
+            clearAllItem.Click += (_s, e) => {
+                _mos.ClearAll();
+                s.Log("Se eliminaron todas las capas.");
+            };
+
+            MenuCapas.Items.Add(clearAllItem);
+        }
+
+        #endregion
+
+        #endregion
+
     }
-
-
 
 }
