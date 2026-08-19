@@ -6,6 +6,7 @@ using Aconcagua.Views.Test;
 using Microsoft.Extensions.DependencyInjection;
 using System.Configuration;
 using System.Data;
+using System.Net.Http;
 using System.Windows;
 
 namespace Aconcagua {
@@ -20,9 +21,22 @@ namespace Aconcagua {
 
             var services = new ServiceCollection();
 
-            services.AddSingleton<AuthService, AuthServiceImpl>();
+            // services.AddSingleton<AuthService, AuthServiceImpl>();
 
+            services.AddSingleton<AuthService, AuthServiceImpl>(provider => {
+                var factory = provider.GetRequiredService<IHttpClientFactory>();
+                var client = factory.CreateClient();
+                return new AuthServiceImpl(client);
+            });
 
+            // 3. Registrar el resto de los servicios. 
+            services.AddHttpClient<DockService, DockServiceImpl>();
+            services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
+            services.AddHttpClient<CompanyService, CompanyServiceImpl>();
+            services.AddHttpClient<RouteService, RouteServiceImpl>();
+            services.AddHttpClient<QueryService, QueryServiceImpl>();
+
+            /* 
             // 1. Registrar servicios
             // AddHttpClient administra automáticamente el ciclo de vida de los sockets
             services.AddHttpClient<DockService, DockServiceImpl>(client => {
@@ -42,7 +56,7 @@ namespace Aconcagua {
             });
             services.AddHttpClient<QueryService, QueryServiceImpl>(client => {
                 client.BaseAddress = new Uri("http://localhost:8000/");
-            });
+            }); // */
 
 
             // 2. Registrar Ventanas/Views

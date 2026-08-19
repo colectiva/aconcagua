@@ -41,7 +41,8 @@ namespace Aconcagua.Models {
         }, */
     public class StopoverDto {
         public int Id { get; set; }
-        public string Distance { get; set; }
+        [JsonConverter(typeof(DoubleOrStringConverter))]
+        public double Distance { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         [JsonPropertyName("itinerary_id")]
@@ -71,7 +72,7 @@ namespace Aconcagua.Models {
 
         public Stopover(StopoverDto dto) {
             Id = dto.Id;
-            Distance = TimeSpan.FromSeconds(double.Parse(dto.Distance));
+            Distance = TimeSpan.FromSeconds(dto.Distance);
             CreatedAt = dto.CreatedAt;
             UpdatedAt = dto.UpdatedAt;
             ItineraryId = dto.ItineraryId;

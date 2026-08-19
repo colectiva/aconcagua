@@ -19,7 +19,7 @@ namespace Aconcagua.Services.Impl {
 
         public async Task<List<NextTrip>> FindNextTrip(NextTripRequest request) {
             try {
-                var url = $"http://localhost:8000/trips/search?origin={request.OriginId}&destination={request.DestinationId}&time={request.Time.ToShortTimeString()}&weekday={request.Weekday}";
+                var url = $"{_authService.BaseUrl}/trips/search?origin={request.OriginId}&destination={request.DestinationId}&time={request.Time.ToShortTimeString()}&weekday={request.Weekday}";
                 Debug.WriteLine($"GET {url}");
 
                 // 1. Hacemos la petición HTTP completa

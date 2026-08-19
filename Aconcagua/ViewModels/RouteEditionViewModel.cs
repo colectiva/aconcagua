@@ -65,9 +65,14 @@ namespace Aconcagua.ViewModels {
             UpdateUI();
         }
 
-        public async void Load(int id) {
-            this.route = await routeService.Get(id);
-            UpdateUI();
+        public async Task Load(int id) {
+            await routeService
+                .Find(id)
+                .Ok(x => {
+                    this.route = x;
+                    UpdateUI();
+                })
+                .RunAsync();
         }
 
         public void UpdateUI() {
@@ -89,13 +94,12 @@ namespace Aconcagua.ViewModels {
                 availability: Availability,
                 company: SelectedCompany!
             );
-
-            var data = await routeService.Update(route.Id, request);
-            if (data != null) {
-                OnSuccess?.Invoke(this, data);
-            } else {
-                System.Windows.MessageBox.Show($"Error al crear la ruta.", "Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-            }
+            await routeService
+                .Update(route.Id, request)
+                .Ok(data => {
+                    OnSuccess?.Invoke(this, data);
+                })
+                .RunAsync();
             this.IsSaving = false;
         }
     }

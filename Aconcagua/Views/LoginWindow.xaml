@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views"
         mc:Ignorable="d" Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Iniciar Sesión" Height="260" Width="350"
+        Title="Iniciar Sesión" Height="320" Width="350"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
     <Grid Margin="20">
@@ -15,15 +15,21 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <TextBlock Text="Correo electrónico:" Grid.Row="0" Margin="0,0,0,4"/>
         <TextBox VerticalContentAlignment="Center" x:Name="TxtEmail" Grid.Row="1" Text="test@example.com" Padding="6,0" Margin="0,0,0,12" Height="25"/>
 
-        <TextBlock Text="Contraseña:" Grid.Row="2" Margin="0,0,0,4"/>
-        <PasswordBox Padding="6,0" Password="42684627" VerticalContentAlignment="Center" x:Name="TxtPassword" Grid.Row="3" Margin="0,0,0,12" Height="25"/>
+        <TextBlock Text="URL del Servidor:" Grid.Row="2" Margin="0,0,0,4"/>
+        <TextBox VerticalContentAlignment="Center" x:Name="TxtBaseUrl" Grid.Row="3" Text="http://localhost:8000" Padding="6,0" Margin="0,0,0,12" Height="25"/>
 
-        <StackPanel Grid.Row="4" Orientation="Vertical">
+        <TextBlock Text="Contraseña:" Grid.Row="4" Margin="0,0,0,4"/>
+        <PasswordBox Padding="6,0" VerticalContentAlignment="Center" x:Name="TxtPassword" Grid.Row="5" Margin="0,0,0,12" Height="25"/>
+
+        <CheckBox x:Name="ChkRemember" Content="Recordar cuenta" Grid.Row="6" Margin="0,0,0,12"/>
+        <StackPanel Grid.Row="7" VerticalAlignment="Bottom"  Orientation="Vertical">
             <TextBlock x:Name="TxtError" Foreground="Red" Margin="0,0,0,8" 
                        HorizontalAlignment="Center" Visibility="Collapsed"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

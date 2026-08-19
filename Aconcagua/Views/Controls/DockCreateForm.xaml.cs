@@ -1,7 +1,9 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Models;
+using Aconcagua.Services;
 using GMap.NET;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 using System.Text;
@@ -17,15 +19,12 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Controls {
-    /// <summary>
-    /// Interaction logic for DockCreateForm.xaml
-    /// </summary>
+
     public partial class DockCreateForm : UserControl {
         private PointLatLng _position { get; set; }
         private readonly DockService _dockService;
 
-        // Eventos para notificar a la ventana o vista contenedora
-        public event EventHandler OnSaveSuccess;
+        public event EventHandler<Models.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
 
         public DockCreateForm() {
@@ -35,8 +34,6 @@ namespace Aconcagua.Views.Controls {
         public DockCreateForm(PointLatLng position, DockService dockService) : this() {
             _position = position;
             _dockService = dockService;
-
-            // MessageBox.Show($"Posición inicial #constructor: Lat: {_position.Lat}, Lng: {_position.Lng}", "Información", MessageBoxButton.OK, MessageBoxImage.Information);
             Loaded += DockEditForm_Loaded;
         }
 
@@ -44,14 +41,56 @@ namespace Aconcagua.Views.Controls {
             TxtName.Focus();
             if (!_position.IsEmpty) {
                 positionControl.Coordinate = _position;
-                // MessageBox.Show($"Posición inicial #loaded: Lat: {_position.Lat}, Lng: {_position.Lng}", "Información", MessageBoxButton.OK, MessageBoxImage.Information);
-                // positionControl.SelectedLatitude = _position.Lat;
-                // positionControl.SelectedLongitude = _position.Lng;
             }
         }
 
 
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
+            if (string.IsNullOrWhiteSpace(TxtName.Text)) {
+                ShowError("El nombre es requerido.");
+                return;
+            }
+
+            if (!positionControl.Coordinate.HasValue) {
+                ShowError("Debe seleccionar una ubicación válida en el mapa.");
+                return;
+            }
+
+            SetLoadingState(true);
+            HideError();
+
+            var pos = positionControl.Coordinate.Value;
+
+            var payload = new DockCreationRequest() {
+                Name = TxtName.Text.Trim(),
+                Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
+                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture)
+            };
+
+            await _dockService
+                .Create(payload)
+                .Debug()
+                .Ok(x => {
+                    if(x == null) {
+                        Debug.WriteLine("MUELLE NUEVO ES NULL!");
+                    }
+                    Debug.WriteLine($"MUELLE: {x.Name}");
+                    OnSaveSuccess?.Invoke(this, x);
+                })
+                .Error(err => {
+                    ShowError($"{err.Message}");
+                })
+                .RunAsync();
+
+
+            /*
+            var created = await _dockService.__deprecated_Create(payload);
+            if(created != null) {
+                OnSaveSuccess?.Invoke(this, created);
+            } else ShowError("No se pudo crear el muelle. ");
+            SetLoadingState(false); //*/
+        }
+        private async void __deprecated_BtnSave_Click(object sender, RoutedEventArgs e) {
             if (string.IsNullOrWhiteSpace(TxtName.Text)) {
                 ShowError("El nombre es requerido.");
                 return;
@@ -78,11 +117,11 @@ namespace Aconcagua.Views.Controls {
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response = await client.PostAsync("http://localhost:8000/docks/", content);
-                
+                HttpResponseMessage response = await client.PostAsync($"/docks/", content);
+
 
                 if (response.IsSuccessStatusCode) {
-                    OnSaveSuccess?.Invoke(this, EventArgs.Empty);
+                    // OnSaveSuccess?.Invoke(this, EventArgs.Empty);
                 } else {
                     ShowError($"Error en el servidor ({response.StatusCode}). Verifique los datos.");
                 }

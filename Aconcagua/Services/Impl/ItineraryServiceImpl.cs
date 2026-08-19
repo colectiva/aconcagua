@@ -15,21 +15,101 @@ namespace Aconcagua.Services.Impl {
 
         private readonly HttpClient _httpClient;
         private readonly AuthService _authService;
+        private readonly ApiService api;
 
         public ItineraryServiceImpl(HttpClient httpClient, AuthService authService) {
             _httpClient = httpClient;
             _authService = authService;
+            this.api = new ApiServiceImpl(httpClient, authService);
         }
 
+
+        public ApiRequest<ApiResponse<List<ItineraryDto>>, List<ItineraryDto>> List() {
+            return api
+                .Get<ApiResponse<List<ItineraryDto>>>("/itineraries")
+                .Json()
+                .Map(raw => {
+                    var list = new List<ItineraryDto>();
+                    if (raw != null) {
+                        return raw.Data;
+                    }
+                    return list;
+                });
+        }
+
+        public ApiRequest<ApiResponse<ItineraryDto>, ItineraryDto> Find(int id) {
+            return api
+                .Get<ApiResponse<ItineraryDto>>($"/itineraries/{id}")
+                .Json()
+                .Map(raw => {
+                    return raw.Data;
+                });
+        }
+
+        public ApiRequest<ApiResponse<ItineraryDto>, ItineraryDto> Create(int dockId, string name, string description) {
+            return api
+                .Post<ApiResponse<ItineraryDto>>("/itineraries")
+                .SetPayload(new { dock_id = dockId, name, description })
+                .Map(x => {
+                    return x.Data;
+                })
+                .Json();
+        }
+
+        public ApiRequest<ApiResponse<ItineraryDto>, ItineraryDto> Update(int id, int dockId, string name, string description) {
+            return api
+                .Put<ApiResponse<ItineraryDto>>($"/itineraries/{id}")
+                .SetPayload(new { dock_id = dockId, name, description })
+                .Map(raw => raw.Data)
+                .Json();
+        }
+
+        public ApiRequest<string, string> Delete(int id) {
+            return api
+                .Delete<string>($"/itineraries/{id}")
+                .ExpectNoContent();
+        }
+
+        public ApiRequest<ApiResponse<List<StopoverDto>>, List<Stopover>> GetStopovers(int itineraryId) {
+            return api
+                .Get<ApiResponse<List<StopoverDto>>>($"/stopovers?itinerary_id={itineraryId}")
+                .Json()
+                .Map(raw => {
+                    var list = new List<Stopover>();
+                    if (raw != null) { foreach (var item in raw.Data) { list.Add(new Stopover(item)); } }
+                    return list;
+                });
+        }
+
+        public ApiRequest<ApiResponse<StopoverDto>, Stopover> AddStopover(int itineraryId, int dockId, int distance) {
+            return api
+                .Post<ApiResponse<StopoverDto>>("/stopovers")
+                .SetPayload(new { itinerary_id = itineraryId, dock_id = dockId, distance })
+                .Json()
+                .Map(x => {
+                    return new Stopover(x.Data);
+                });
+        }
+
+        public ApiRequest<string, string> DeleteStopover(int stopoverId) {
+            return api
+                .Delete<string>($"/stopovers/{stopoverId}")
+                .ExpectNoContent();
+        }
+
+
+        [Obsolete]
         public class ApiResponse {
             [JsonPropertyName("data")]
             public List<ItineraryDto> Data { get; set; }
         }
 
+        [Obsolete]
         public class ApiResponseOne {
             public ItineraryDto data { get; set; }
         }
 
+        [Obsolete]
         public class ApiResponseStopover {
             [JsonPropertyName("data")]
             public List<StopoverDto> Data { get; set; }
@@ -42,10 +122,11 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<List<ItineraryDto>> list() {
             ApplyAuthHeader();
             try {
-                var response = await _httpClient.GetStreamAsync("http://localhost:8000/itineraries/");
+                var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/itineraries/");
                 var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var result = await System.Text.Json.JsonSerializer.DeserializeAsync<ApiResponse>(response, options);
                 return result?.Data ?? new List<ItineraryDto>();
@@ -55,10 +136,11 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<List<Stopover>> list(int itineraryId) {
             ApplyAuthHeader();
             try {
-                var response = await _httpClient.GetStreamAsync($"http://localhost:8000/stopovers?itinerary_id={itineraryId}");
+                var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/stopovers?itinerary_id={itineraryId}");
                 var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var result = await System.Text.Json.JsonSerializer.DeserializeAsync<ApiResponseStopover>(response, options);
                 var list = new List<Stopover>();
@@ -73,10 +155,11 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<ItineraryDto?> findById(int id) {
             ApplyAuthHeader();
             try {
-                var response = await _httpClient.GetStreamAsync($"http://localhost:8000/itineraries/{id}/");
+                var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/itineraries/{id}/");
                 var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var result = await System.Text.Json.JsonSerializer.DeserializeAsync<ApiResponseOne>(response, options);
                 return result.data ?? null;
@@ -85,6 +168,8 @@ namespace Aconcagua.Services.Impl {
                 return null;
             }
         }
+        
+        [Obsolete]
         public async Task<ItineraryDto?> create(int dockId, string name, string description) {
             ApplyAuthHeader();
             try {
@@ -93,7 +178,7 @@ namespace Aconcagua.Services.Impl {
                     name,
                     description
                 };
-                var response = await _httpClient.PostAsJsonAsync("http://localhost:8000/itineraries", payload);
+                var response = await _httpClient.PostAsJsonAsync($"{_authService.BaseUrl}/itineraries", payload);
                 string responseBody = await response.Content.ReadAsStringAsync();
                 Debug.WriteLine($"Status: {response.StatusCode} | Body: {responseBody}");
                 if (response.IsSuccessStatusCode) {
@@ -109,6 +194,7 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<ItineraryDto?> edit(int id, int dockId, string name, string description) {
             ApplyAuthHeader();
             try {
@@ -117,7 +203,7 @@ namespace Aconcagua.Services.Impl {
                     name,
                     description
                 };
-                var response = await _httpClient.PutAsJsonAsync($"http://localhost:8000/itineraries/{id}", payload);
+                var response = await _httpClient.PutAsJsonAsync($"{_authService.BaseUrl}/itineraries/{id}", payload);
                 string responseBody = await response.Content.ReadAsStringAsync();
                 Debug.WriteLine($"Status: {response.StatusCode} | Body: {responseBody}");
                 if (response.IsSuccessStatusCode) {
@@ -133,6 +219,7 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<bool> createStopover(int itineraryId, int dockId, int distance) {
             ApplyAuthHeader();
             Debug.WriteLine($"Argumentos recibidos: Itinerario #{itineraryId}, Muelle #{dockId}, Distancia: {distance}");
@@ -143,10 +230,8 @@ namespace Aconcagua.Services.Impl {
                     distance = distance
                 };
 
-                // Opción Recomendada: Le pasas el objeto anónimo directamente
-                var response = await _httpClient.PostAsJsonAsync("http://localhost:8000/stopovers", payload);
+                var response = await _httpClient.PostAsJsonAsync($"{_authService.BaseUrl}/stopovers", payload);
 
-                // Forma correcta de leer el texto de la respuesta para debugear
 
                 return response.IsSuccessStatusCode;
             } catch (Exception ex) {
@@ -154,6 +239,7 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<bool> deleteStopover(int stopoverId) {
             Debug.WriteLine($"Id de parada a borrar: #{stopoverId}");
             ApplyAuthHeader();
@@ -171,11 +257,12 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<bool> delete(int id) {
             Debug.WriteLine($"Id de itinerario a borrar: #{id}");
             ApplyAuthHeader();
             try {
-                var response = await _httpClient.DeleteAsync($"http://localhost:8000/itineraries/{id}");
+                var response = await _httpClient.DeleteAsync($"{_authService.BaseUrl}/itineraries/{id}");
 
                 string responseBody = await response.Content.ReadAsStringAsync();
                 Debug.WriteLine($"Status: {response.StatusCode} | Body: {responseBody}");

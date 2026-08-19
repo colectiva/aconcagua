@@ -39,8 +39,13 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void CargarRutas() {
-            List<Models.Route> rutas = await _routeService.List();
-            LstRoutes.ItemsSource = rutas;
+            await _routeService
+                .List()
+                .Debug()
+                .Ok(list => {
+                    LstRoutes.ItemsSource = list;
+                })
+                .RunAsync();
         }
 
         private async void LstRoutes_SelectionChanged(object sender, SelectionChangedEventArgs e) {
@@ -52,57 +57,80 @@ namespace Aconcagua.Views.Route {
             }
         }
 
-        private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
-                Debug.WriteLine($"MenuItemEdit (Ruta): selected id is {selected.Id}");
+        private void Edit(Models.Route selected) {
+            var window = new RouteEditWindow(selected, _routeService, _companyService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
 
-                // Asume la existencia de CreateRouteWindow de forma análoga a CreateItineraryWindow
-                var window = new RouteEditWindow(selected, _routeService, _companyService) {
-                    Owner = this,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
+            if (window.ShowDialog() == true) {
+                var nuevaRuta = window.File;
 
-                if (window.ShowDialog() == true) {
-                    var nuevaRuta = window.File; // Asume que tendrás esta propiedad en tu ventana
-
-                    if (nuevaRuta == null) {
-                        w.Log("No se modificó la ruta.");
-                        return;
-                    }
-
-                    w.Log($"Ruta #{nuevaRuta.Id} modificada con éxito.");
-
+                if (nuevaRuta == null) {
+                    w.Log("No se modificó la ruta.");
+                    return;
                 }
-            } // */
+
+                w.Log($"Ruta #{nuevaRuta.Id} modificada con éxito.");
+
+            }
         }
 
-        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
-                var confirmacion = MessageBox.Show(
+        private async Task Delete(Models.Route selected) {
+            var confirmacion = MessageBox.Show(
                     $"¿Eliminar la ruta #{selected.Id}?",
                     "Confirmar eliminación",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
-                if (confirmacion == MessageBoxResult.Yes) {
-                    bool success = await _routeService.Delete(selected.Id);
-
-                    if (success) {
+            if (confirmacion == MessageBoxResult.Yes) {
+                await _routeService
+                    .Delete(selected.Id)
+                    .NoContent(status => {
                         if (LstRoutes.ItemsSource is List<Models.Route> listaActual) {
                             listaActual.Remove(selected);
                             LstRoutes.Items.Refresh();
-
-                            // Limpia el repositorio si la ruta eliminada es la que estaba activa
                             if (_routeLocalRepository.current?.Id == selected.Id) {
                                 _routeLocalRepository.ClearCurrentRoute();
                             }
                         }
                         MessageBox.Show("Ruta eliminada correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-                    } else {
-                        MessageBox.Show("Hubo un error al eliminar la ruta.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                }
+                    })
+                    .RunAsync();
             }
+        }
+
+        private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
+                Debug.WriteLine($"MenuItemEdit (Ruta): selected id is {selected.Id}");
+                Edit(selected);
+                
+            } // */
+        }
+
+        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
+                await Delete(selected);
+            }
+        }
+
+        private void routePropertiesView_EditRequested(object sender, EventArgs e) {
+            var selected = _routeLocalRepository.current;
+            if (selected == null) return;
+            Edit(selected);
+
+        }
+
+        private async void routePropertiesView_DeleteRequested(object sender, EventArgs e) {
+            var selected = _routeLocalRepository.current;
+            if (selected == null) return;
+            await Delete(selected);
+        }
+
+        private async void routePropertiesView_ReloadSchedulesRequested(object sender, EventArgs e) {
+            var selected = _routeLocalRepository.current;
+            if (selected == null) return;
+            await _routeLocalRepository.DownloadSchedules();
         }
     }
 }

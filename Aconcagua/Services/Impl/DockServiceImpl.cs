@@ -1,23 +1,29 @@
 ﻿using Aconcagua.Helpers;
 using Aconcagua.Models;
+using GMap.NET;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using static Aconcagua.Services.Impl.ItineraryServiceImpl;
 
 namespace Aconcagua.Services.Impl {
     public class DockServiceImpl : DockService {
         private readonly HttpClient _httpClient;
         private readonly AuthService _authService;
+        private readonly ApiService _apiService;
 
         public DockServiceImpl(HttpClient httpClient, AuthService authService) {
             _httpClient = httpClient;
             _authService = authService;
+            _apiService = new ApiServiceImpl(_httpClient, _authService);
         }
 
 
@@ -28,9 +34,86 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        public ApiRequest<DockDto, Dock> Create(DockCreationRequest request) {
+            return _apiService
+                .Post<DockDto>("/docks/")
+                .Json()
+                .SetPayload(request)
+                .Map(Dock.Create);
+        }
+
+        public ApiRequest<DockDto,Dock> Update(int id, DockCreationRequest request) {
+            return _apiService
+                .Put<DockDto>($"/docks/{id}")
+                .Json()
+                .SetPayload(request)
+                .Map(Dock.Create);
+        }
+
+        public ApiRequest<string, string> Delete(int id) {
+            return _apiService
+                .Delete<string>($"/docks/{id}")
+                .ExpectNoContent();
+        }
+
+        [Obsolete]
+        public async Task<Dock?> __deprecated_Create(DockCreationRequest request) {
+            try {
+                using var client = new HttpClient();
+                var json = JsonSerializer.Serialize(request);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsJsonAsync($"{_authService.BaseUrl}/docks/", request);
+                string responseBody = await response.Content.ReadAsStringAsync();
+                Debug.WriteLine($"Status: {response.StatusCode} | Body: {responseBody}");
+                if (response.IsSuccessStatusCode) {
+                    var result = await response.Content.ReadFromJsonAsync<DockDto>();
+                    if(result != null) return Dock.Create(result);
+                }
+                return null;
+            } catch (Exception ex) {
+                return null;
+            }
+        }
+
+        [Obsolete]
+        public async Task<Dock?> __deprecated_Update(int id, DockCreationRequest request) {
+            try {
+                using var client = new HttpClient();
+                var json = JsonSerializer.Serialize(request);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PutAsJsonAsync($"{_authService.BaseUrl}/docks/{id}", request);
+                string responseBody = await response.Content.ReadAsStringAsync();
+                Debug.WriteLine($"Status: {response.StatusCode} | Body: {responseBody}");
+                if (response.IsSuccessStatusCode) {
+                    var result = await response.Content.ReadFromJsonAsync<DockDto>();
+                    if (result != null) return Dock.Create(result);
+                }
+                return null;
+            } catch (Exception ex) {
+                return null;
+            }
+        }
+
+        public ApiRequest<ApiResponse<List<DockDto>>,List<Models.Dock>> List() {
+            return _apiService
+                .Get<ApiResponse<List<DockDto>>>("/docks/")
+                .Map(raw => {
+                    var list = new List<Dock>();
+                    foreach (var dock in raw.Data) {
+                        if (dock != null)
+                            list.Add(Dock.Create(dock));
+                    }
+                    return list;
+                });
+        }
+
+        [Obsolete]
         public async Task<List<Dock>> GetDocksAsync() {
             try {
-                var response = await _httpClient.GetStreamAsync("http://localhost:8000/docks/");
+                Debug.WriteLine($"GET {_authService.BaseUrl}/docks/");
+                var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/docks/");
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var result = await JsonSerializer.DeserializeAsync<ApiResponse<List<DockDto>>>(response, options);
                 var list = new List<Dock>();
@@ -45,10 +128,11 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
+        [Obsolete]
         public async Task<Boolean> deleteAsync(int dockId) {
             ApplyAuthHeader();
             try {
-                var response = await _httpClient.DeleteAsync($"http://localhost:8000/docks/{dockId}/");
+                var response = await _httpClient.DeleteAsync($"{_authService.BaseUrl}/docks/{dockId}/");
                 response.EnsureSuccessStatusCode();
             } catch (HttpRequestException) {
                 return false;
@@ -56,14 +140,26 @@ namespace Aconcagua.Services.Impl {
             return true;
         }
 
+        public ApiRequest<ApiResponse<List<DockDto>>, List<Models.Dock>> FindNearestDocks(PointLatLng position, int size) {
+            string latitude = position.Lat.ToString(CultureInfo.InvariantCulture);
+            string longitude = position.Lng.ToString(CultureInfo.InvariantCulture);
+            return _apiService
+                .Get<ApiResponse<List<DockDto>>>("/docks/nearby")
+                .Query(new { latitude, longitude, size })
+                .Map(raw => {
+                    var list = new List<Dock>();
+                    if (raw != null) { foreach (var dock in raw.Data) { list.Add(Dock.Create(dock)); } }
+                    return list;
+                });
+        }
+
+        [Obsolete]
         public async Task<List<Dock>> NearestDocks(GMap.NET.PointLatLng position, int count) {
             try {
                 //var url = $"http://localhost:8000/docks/nearby/?latitude={position.Lat.ToString()}&longitude={position.Lng.ToString()}&size={count.ToString()}";
-                
                 string lat = position.Lat.ToString(CultureInfo.InvariantCulture);
                 string lng = position.Lng.ToString(CultureInfo.InvariantCulture);
-
-                var url = $"http://localhost:8000/docks/nearby/?latitude={lat}&longitude={lng}&size={count}";
+                var url = $"{_authService.BaseUrl}/docks/nearby/?latitude={lat}&longitude={lng}&size={count}";
                 var response = await _httpClient.GetStreamAsync(url);
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
                 var result = await JsonSerializer.DeserializeAsync<ApiResponse<List<DockDto>>>(response, options);

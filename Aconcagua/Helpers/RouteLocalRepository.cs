@@ -52,9 +52,15 @@ namespace Aconcagua.Helpers {
 
         public async Task LoadRoute(int routeId) {
             ClearCurrentRoute();
+            await routeService
+                .Find(routeId)
+                .Ok(x => { 
+                    current = x;
+                })
+                .RunAsync();
+            if(current != null) 
+                await this.LoadRoute(current);
 
-            current = await routeService.Get(routeId);
-            await this.LoadRoute(current);
         }
 
         public async Task LoadRoute(Route data) {
@@ -109,13 +115,14 @@ namespace Aconcagua.Helpers {
 
         public async Task DownloadSchedules() {
             if (current == null) return;
-
-            var schedules = await routeService.GetSchedulesFrom(current.Id);
-            Debug.WriteLine($"Schedules descargados. Items: {schedules.Count}");
-
-            foreach (var schedule in schedules) {
-                AddOrUpdate(schedule);
-            }
+            await routeService
+                .GetSchedules(current.Id)
+                .Ok(list => {
+                    foreach (var schedule in list) {
+                        AddOrUpdate(schedule);
+                    }
+                })
+                .RunAsync();
         }
     }
 }

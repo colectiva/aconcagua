@@ -21,6 +21,7 @@ namespace Aconcagua.Views.Itinerary {
     public partial class CreateItineraryWindow : Window, INotifyPropertyChanged {
 
         private readonly ItineraryService _itineraryService;
+
         private Models.Dock dock;
         private int? existingId { get; set; } = null;
         
@@ -61,16 +62,19 @@ namespace Aconcagua.Views.Itinerary {
             Debug.WriteLine($"loadItineraryData in CIWindow: id is {existingId}");
             if (this.existingId == null) { return; }
             this.IsBusy = true;
-            var data = await this._itineraryService.findById(this.existingId??0);
-            if(data == null) {
-                DialogResult = false;
-                return;
-            }
-            dockNameTxt.Text = $"Punto de partida: Muelle #{data.DockId}";
-            nameTxt.Text = data.Name;
-            Debug.WriteLine($"loadItineraryData in CIWindow: name is {data.Name}");
-            descriptionTxt.Text = data.Description;
-            Debug.WriteLine($"loadItineraryData in CIWindow: description is {data.Description}");
+
+            await _itineraryService
+                .Find(this.existingId ?? 0)
+                .Ok(data => {
+                    if (data == null) { DialogResult = false; return; }
+                    this.dock = new Models.Dock() {
+                        Id = data.Id
+                    };
+                    dockNameTxt.Text = $"Punto de partida: Muelle #{data.DockId}";
+                    nameTxt.Text = data.Name;
+                    descriptionTxt.Text = data.Description;
+                })
+                .RunAsync();
             this.IsBusy = false;
         }
 
@@ -89,19 +93,19 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         public async void create() {
-
             if (!validateFields()) return;
             IsBusy = true;
             var name = nameTxt.Text;
             var description = descriptionTxt.Text;
-            ItineraryDto? r = await _itineraryService.create(dock.Id, name, description);
-            if (r != null) {
-                CreatedItinerary = r;
-                DialogResult = true;
 
-            } else {
-                MessageBox.Show("Hubo un error al intentar crear el itinerario. Intente de nuevo más tarde. ");
-            }
+            await _itineraryService
+                .Create(dock.Id, name, description)
+                .Ok(r => {
+                    CreatedItinerary = r;
+                    DialogResult = true;
+                })
+                .Debug()
+                .RunAsync();
             IsBusy = false;
         }
 
@@ -111,14 +115,14 @@ namespace Aconcagua.Views.Itinerary {
             IsBusy = true;
             var name = nameTxt.Text;
             var description = descriptionTxt.Text;
-            ItineraryDto? r = await _itineraryService.edit(existingId.Value, dock.Id, name, description);
-            if (r != null) {
-                CreatedItinerary = r;
-                DialogResult = true;
 
-            } else {
-                MessageBox.Show("Hubo un error al intentar modificar el itinerario. Intente de nuevo más tarde. ");
-            }
+            await _itineraryService
+                .Update(existingId.Value, dock.Id, name, description)
+                .Ok(r => {
+                    CreatedItinerary = r;
+                    DialogResult = true;
+                })
+                .RunAsync();
             IsBusy = false;
         }
 

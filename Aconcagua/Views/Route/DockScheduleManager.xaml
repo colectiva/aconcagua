@@ -5,15 +5,16 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Route" Icon="/Assets/favicon.ico"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:mock="clr-namespace:Aconcagua.Views.Mock"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Horarios" Height="200" Width="300">
+        Title="Horarios" Height="200" Width="300" d:DataContext="{d:DesignInstance mock:MockSchedules, IsDesignTimeCreatable=True}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="24" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="10" Grid.Row="0">
+        <Grid Margin="0,10,0,0" Grid.Row="0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="30" />
                 <RowDefinition Height="*" />
@@ -25,12 +26,12 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Cambiado a TimePicker para seleccionar la hora del día -->
-                <xctk:TimePicker IsEnabled="{Binding IsNotBusy}" Grid.Column="0" x:Name="TxtTimeInput" Margin="0,0,5,5" Format="Custom" FormatString="HH:mm" />
+                <xctk:TimePicker IsEnabled="{Binding IsNotBusy}" Grid.Column="0" x:Name="TxtTimeInput" Margin="10,0,5,5" Format="Custom" FormatString="HH:mm" />
 
-                <Button IsEnabled="{Binding IsNotBusy}" Grid.Column="1" x:Name="BtnAddSchedule" Content="  Añadir  " Margin="5,0,0,5" Click="BtnAddSchedule_Click" />
+                <Button IsEnabled="{Binding IsNotBusy}" Grid.Column="1" x:Name="BtnAddSchedule" Content="  Añadir  " Margin="5,0,10,5" Click="BtnAddSchedule_Click" />
             </Grid>
 
-            <ListBox x:Name="LstSchedules" IsEnabled="{Binding IsNotBusy}" Margin="0,5,0,0" Grid.Row="1" 
+            <!-- ListBox d:ItemsSource="{Binding Schedules}" x:Name="LstSchedules" IsEnabled="{Binding IsNotBusy}" Margin="0,5,0,0" Grid.Row="1" 
                      SelectionChanged="LstSchedules_SelectionChanged" 
                      HorizontalContentAlignment="Stretch">
                 <ListBox.ItemTemplate>
@@ -44,12 +45,56 @@
 
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Horario: " FontWeight="Bold" FontSize="11"/>
-                                <!-- Binding al Time con formato HH:mm -->
                                 <TextBlock Text="{Binding Time, StringFormat={}{0:HH:mm}}" FontSize="11"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
+            </ListBox>
+            -->
+
+            <ListBox d:ItemsSource="{Binding Schedules}" x:Name="LstSchedules" IsEnabled="{Binding IsNotBusy}" Margin="0" Grid.Row="1" 
+         SelectionChanged="LstSchedules_SelectionChanged" 
+         HorizontalContentAlignment="Stretch"
+         ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="White">
+
+                <!-- 1. Cambiamos el panel de la lista a una cuadrícula de 2 columnas -->
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <!-- 2. Diseño de Mosaico/Tarjeta para cada ítem -->
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="Transparent" CornerRadius="2" BorderBrush="#E0E0E0" BorderThickness="0" Margin="1" Padding="12,4,32,4">
+                            <Border.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
+                                </ContextMenu>
+                            </Border.ContextMenu>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+                                <!-- Icono pequeño opcional de reloj -->
+                                <TextBlock Text="🕝 " FontSize="16" Foreground="#009688" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                <StackPanel Orientation="Vertical">
+                                    <TextBlock Text="{Binding Time, StringFormat={}{0:HH:mm}}" FontSize="14"  Foreground="Black" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Horario" FontSize="12"  Foreground="#777" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+                <!-- 3. Quitamos el estilo por defecto del item para que no marque azul feo -->
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
             </ListBox>
         </Grid>
 

@@ -20,6 +20,7 @@ namespace Aconcagua {
     public partial class MainWindow : Window, LoggableWindow {
 
         #region Servicios
+        private readonly AuthService _authService;
         private readonly CompanyService _companyService;
         private readonly DockService _dockService;
         private readonly ItineraryService _itineraryService;
@@ -55,8 +56,9 @@ namespace Aconcagua {
 
         #endregion
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService) {
             InitializeComponent();
+            _authService = authService;
             _companyService = companyService;
             _dockService = dockService;
             _itineraryService = itineraryService;
@@ -177,6 +179,25 @@ namespace Aconcagua {
         private async void ContextMenu_getNearestDocksFromLocation(object sender, RoutedEventArgs e) {
             s.Log("Cargando...");
             _mos.ClearGroup("nearest_docks");
+            await _dockService
+                .FindNearestDocks(_rightClickPosition, 5)
+                .Ok(data => {
+                    if (data == null || data.Count == 0) {
+                        s.Log("No se encontraron muelles cercanos.");
+                        return;
+                    }
+                    foreach (var dock in data) {
+                        _markerRepository.AddOrUpdate(dock);
+                        _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
+                    }
+                    s.Log($"Se trazaron rutas a los {data.Count} muelles más cercanos.");
+                })
+                .FatalError(err => {
+                    s.LongLog($"Error: {err.Message}");
+                })
+                .RunAsync();
+
+            /*
             List<Models.Dock> nearestDocks = await _dockService.NearestDocks(_rightClickPosition, 5);
 
             if (nearestDocks == null || nearestDocks.Count == 0) {
@@ -189,7 +210,7 @@ namespace Aconcagua {
                 _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
             }
 
-            s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos.");
+            s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos."); //*/
         }
 
         /// <summary>
@@ -207,7 +228,7 @@ namespace Aconcagua {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new ItineraryListWindow(MapControl, _markerRepository, _itineraryService, s, itineraryLocalRepository);
+            var window = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
             window.Owner = this;
             window.Show();
         }
@@ -268,13 +289,15 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void CreateRouteFromSelectedItineraryMenuItem_Click(object sender, RoutedEventArgs e) {
+        private async void CreateRouteFromSelectedItineraryMenuItem_Click(object sender, RoutedEventArgs e) {
             if (itineraryLocalRepository.current == null) return;
             var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
                 Owner = this
             };
             w.ShowDialog();
-            // 
+            if (w.DialogResult == true && w.Created != null) {
+                await routeLocalRepository.LoadRoute(w.Created);
+            }
         }
 
         /// <summary>
@@ -309,7 +332,7 @@ namespace Aconcagua {
         /// <param name="e"></param>
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
             ConfigureMap();
-            // OpenLoginModal();
+            OpenLoginModal();
             await _markerRepository.RefreshDocks();
         }
 
@@ -420,12 +443,21 @@ namespace Aconcagua {
         /// Abre la ventana de inicio de sesión
         /// </summary>
         private void OpenLoginModal() {
-            var loginWindow = App.ServiceProvider.GetRequiredService<LoginWindow>();
-            loginWindow.Owner = this;
+            var credentialManager = new CredentialManager();
+            var savedAccounts = credentialManager.LoadAccounts();
 
-            bool? result = loginWindow.ShowDialog();
+            Window windowToOpen;
 
-            if (result == true) {
+            // Si hay cuentas guardadas, mostramos el selector. Si no, directo al Login manual.
+            if (savedAccounts.Count > 0) {
+                windowToOpen = new AccountSelectorWindow(_authService);
+            } else {
+                windowToOpen = new LoginWindow(_authService);
+            }
+
+            windowToOpen.Owner = this;
+
+            if (windowToOpen.ShowDialog() == true) {
                 s.Log("¡Bienvenido! Has iniciado sesión correctamente.");
             }
         }

@@ -101,7 +101,6 @@ namespace Aconcagua.Helpers {
             // Buscar el control del muelle en el mapa y pasarle la data
             var dockMarker = markerDesignRepository.GetById(stopover.DockId);
             if (dockMarker != null) {
-                Debug.WriteLine($"Stopover #{stopover.Id} en AddOrUpdate. ");
                 dockMarker.AddOrUpdateStopover(stopover);
             }
         }
@@ -117,12 +116,10 @@ namespace Aconcagua.Helpers {
 
         public async Task DownloadStopovers() {
             if (current == null) return;
-
-            var stopovers = await itineraryService.list(current.Id);
-            Debug.WriteLine($"Lista descargada. Items: {stopovers.Count}");
-            foreach (var stopover in stopovers) {
-                AddOrUpdate(stopover);
-            }
+            await itineraryService
+                .GetStopovers(current.Id)
+                .Ok(list => list.ForEach(AddOrUpdate))
+                .RunAsync();
         }
 
 

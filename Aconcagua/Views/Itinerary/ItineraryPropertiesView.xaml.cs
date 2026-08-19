@@ -16,6 +16,10 @@ namespace Aconcagua.Views.Itinerary {
     /// Interaction logic for ItineraryPropertiesView.xaml
     /// </summary>
     public partial class ItineraryPropertiesView : UserControl {
+
+        public event EventHandler EditRequested;
+        public event EventHandler DeleteRequested;
+        public event EventHandler ReloadStopoversRequested;
         public ItineraryPropertiesView() {
             InitializeComponent();
         }
@@ -44,6 +48,22 @@ namespace Aconcagua.Views.Itinerary {
             var view = new ListCollectionView(items);
 
             PropList.ItemsSource = view;
+        }
+
+        private void Hyperlink_Click(object sender, RoutedEventArgs e) {
+            ReloadStopoversRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e) {
+
+        }
+
+        private void EditBtn_Click(object sender, RoutedEventArgs e) {
+            EditRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void DelBtn_Click(object sender, RoutedEventArgs e) {
+            DeleteRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }
