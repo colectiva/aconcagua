@@ -41,13 +41,13 @@
 
         <!-- Enlace inferior -->
         <TextBlock Grid.Row="1" Margin="0,15,0,15">
-        <Hyperlink Foreground="#0066CC" TextDecorations="None">Volver a cargar paradas</Hyperlink>
+        <Hyperlink Foreground="#0066CC" TextDecorations="None" Click="Hyperlink_Click">Volver a cargar paradas</Hyperlink>
         </TextBlock>
 
         <!-- Botones -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
-            <Button Content="Editar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
-            <Button Content="Eliminar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
+            <Button Content="Editar" Width="75" x:Name="EditBtn" Click="EditBtn_Click" Margin="0,0,10,0" Padding="0,2"/>
+            <Button Content="Eliminar" Width="75" x:Name="DelBtn" Click="DelBtn_Click" Margin="0,0,10,0" Padding="0,2"/>
         </StackPanel>
     </Grid>
     

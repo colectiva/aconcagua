@@ -6,8 +6,27 @@ using System.Text;
 
 namespace Aconcagua.Services {
     public interface DockService {
+
+        ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> FindNearestDocks(PointLatLng position, int count);
+        ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> List();
+        ApiRequest<DockDto, Dock> Create(DockCreationRequest request);
+        ApiRequest<DockDto, Dock> Update(int id, DockCreationRequest request);
+        ApiRequest<string, string> Delete(int id);
+
+
+        [Obsolete]
+        Task<Dock?> __deprecated_Create(DockCreationRequest request);
+
+        [Obsolete]
+        Task<Dock?> __deprecated_Update(int id, DockCreationRequest request);
+
+        [Obsolete]
         Task<List<Dock>> GetDocksAsync();
+
+        [Obsolete]
         Task<Boolean> deleteAsync(int dockId);
+
+        [Obsolete]
         Task<List<Dock>> NearestDocks(PointLatLng position, int count);
     }
 }

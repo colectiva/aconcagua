@@ -7,23 +7,6 @@ using System.ComponentModel;
 using System.Text;
 
 namespace Aconcagua.ViewModels {
-    public class MainViewModel : INotifyPropertyChanged {
-
-        private readonly DockService _dockService;
-        public ObservableCollection<Dock> Docks { get; } = new();
-
-        public MainViewModel(DockService dockService) {
-            _dockService = dockService;
-        }
-
-        public async Task LoadDocksAsync() {
-            var data = await _dockService.GetDocksAsync();
-            Docks.Clear();
-            foreach (var dock in data) {
-                Docks.Add(dock);
-            }
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
+    public class MainViewModel {
     }
 }

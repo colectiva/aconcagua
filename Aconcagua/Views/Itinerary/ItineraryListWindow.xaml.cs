@@ -24,24 +24,25 @@ namespace Aconcagua.Views.Itinerary {
     public partial class ItineraryListWindow : Window {
 
         private readonly ItineraryService _itineraryService;
-        private readonly GMapControl _mapControl;
-        private readonly MarkerDesignRepository _markerDesignRepository;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly StatusLogger w;
 
-        public ItineraryListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
+        public ItineraryListWindow(ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
             InitializeComponent();
             _itineraryService = itineraryService;
-            _mapControl = mapControl;
-            _markerDesignRepository = markerDesignRepository;
             w = statusLogger;
             this.itineraryLocalRepository = itineraryLocalRepository;
             CargarItinerarios();
         }
 
         private async void CargarItinerarios() {
-            List<ItineraryDto> itinerarios = await _itineraryService.list();
-            LstItineraries.ItemsSource = itinerarios;
+            await _itineraryService
+                .List()
+                .Ok(data => {
+                    LstItineraries.ItemsSource = data;
+                })
+                .FatalError(ErrorHandler.Default())
+                .RunAsync();
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
@@ -54,55 +55,73 @@ namespace Aconcagua.Views.Itinerary {
             return;
         }
 
-        private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
-                Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
-                var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
-                    Owner = this,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
-                if (window.ShowDialog() == true) {
-                    var nuevoItinerario = window.CreatedItinerary;
-
-                    if (nuevoItinerario == null) {
-                        w.Log("No se modificó el itinerario. ");
-                        return;
-                    }
-
-
-                    w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
+        private void Edit(ItineraryDto selected) {
+            Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
+            var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            if (window.ShowDialog() == true) {
+                var nuevoItinerario = window.CreatedItinerary;
+                if (nuevoItinerario == null) {
+                    w.Log("No se modificó el itinerario. ");
+                    return;
                 }
-
+                w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
             }
         }
 
-        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
+        private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
             if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
-                var confirmacion = MessageBox.Show(
+                Edit(selected);
+            }
+        }
+
+        private async Task Delete(ItineraryDto selected) {
+            var confirmacion = MessageBox.Show(
                     $"¿Eliminar el itinerario '{selected.Name}'?",
                     "Confirmar eliminación",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
-                if (confirmacion == MessageBoxResult.Yes) {
-                    bool success = await _itineraryService.delete(selected.Id);
-
-                    if (success) {
+            if (confirmacion == MessageBoxResult.Yes) {
+                await _itineraryService
+                    .Delete(selected.Id)
+                    .NoContent(s => {
                         if (LstItineraries.ItemsSource is List<ItineraryDto> listaActual) {
                             listaActual.Remove(selected);
                             LstItineraries.Items.Refresh();
                             itineraryLocalRepository.ClearCurrentItinerary();
                         }
                         MessageBox.Show("Itinerario eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                    } else {
-                        MessageBox.Show("Hubo un error al eliminar el itinerario.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-
-                }
+                    })
+                    .RunAsync();
             }
         }
 
+        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
+                await Delete(selected);
+            }
+        }
 
+        private void propertiesView_EditRequested(object sender, EventArgs e) {
+            var current = itineraryLocalRepository.current;
+            if (current == null) return;
+            Edit(current);
+        }
+
+        private async void propertiesView_DeleteRequested(object sender, EventArgs e) {
+            var current = itineraryLocalRepository.current;
+            if (current == null) return;
+            await Delete(current);
+        }
+
+        private async void propertiesView_ReloadStopoversRequested(object sender, EventArgs e) {
+            var current = itineraryLocalRepository.current;
+            if (current == null) return;
+            await itineraryLocalRepository.DownloadStopovers();
+
+        }
     }
 }

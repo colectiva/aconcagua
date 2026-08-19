@@ -3,6 +3,7 @@ using Aconcagua.Models;
 using Aconcagua.Services;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
@@ -25,7 +26,8 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryService _itineraryService;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
-        private List<Stopover> _stopovers = new();
+        // private List<Stopover> _stopovers = new(); 
+        private ObservableCollection<Stopover> _stopovers = new();
         TextBlock LoggableWindow.LogText => this.LogText;
         private readonly StatusLogger logger;
 
@@ -53,73 +55,96 @@ namespace Aconcagua.Views.Itinerary {
             _markerDesignRepository = markerDesignRepository; 
             DataContext = this;
             logger = new StatusLogger(this);
+            TxtDistanceInput.Text = "00:00:00";
             Title = $"Paradas para: {dock.Name}";
             LoadDataAsync();
         }
 
         private async void LoadDataAsync() {
-            // Obtener todas las paradas del itinerario actual y filtrar las de este muelle
             IsBusy = true;
-            var allStopovers = await _itineraryService.list(_currentItinerary.Id);
-            _stopovers = allStopovers.Where(s => s.DockId == _targetDock.Id).ToList();
-            _markerDesignRepository.Find(_targetDock.Id, marker => {
-                marker.ClearStopovers();
-                foreach(var stopover in _stopovers) {
-                    marker.AddOrUpdateStopover(stopover);
-                }
-            });
-            LstStopovers.ItemsSource = _stopovers;
+            await _itineraryService
+                .GetStopovers(_currentItinerary.Id)
+                .Ok(allStopovers => {
+                    // _stopovers = allStopovers.Where(s => s.DockId == _targetDock.Id).ToList();
+                    _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.DockId == _targetDock.Id));
+                    _markerDesignRepository.Find(_targetDock.Id, marker => {
+                        marker.ClearStopovers();
+                        foreach (var stopover in _stopovers) {
+                            marker.AddOrUpdateStopover(stopover);
+                        }
+                    });
+                    LstStopovers.ItemsSource = _stopovers;
+                    logger.Log($"Se actualizaron las paradas del itinerario #{_currentItinerary.Id}.");
+                })
+                .RunAsync();
             IsBusy = false;
-            logger.Log($"Se actualizaron las paradas del itinerario #{_currentItinerary.Id}.");
         }
 
         private async void BtnAddStopover_Click(object sender, RoutedEventArgs e) {
             IsBusy = true;
             logger.Log("Añadiendo parada...");
             TimeSpan? val = TxtDistanceInput.Value;
-            if (val == null || val.Value == null) return;
-
-            // Llamada al servicio para crear la parada en el backend
-            bool success = await _itineraryService.createStopover(_currentItinerary.Id, _targetDock.Id, ((int)val.Value.TotalSeconds));
-
-            if (success) {
-                logger.Log("Parada registrada con éxito!");
-                LoadDataAsync(); // Recargar lista
-                TxtDistanceInput.Text = "00:00:00";
-            } else {
-                logger.Log("Hubo un error al intentar guardar la parada. ");
-                MessageBox.Show("Error al guardar la parada.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            if (val == null) return;
+            await _itineraryService
+                .AddStopover(_currentItinerary.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
+                .Debug()
+                .Ok(stopover => {
+                    logger.Log("Parada registrada con éxito!");
+                    _stopovers.Add(stopover);
+                    TxtDistanceInput.Text = "00:00:00";
+                    IsBusy = false;
+                    _markerDesignRepository.Find(_targetDock.Id, marker => {
+                        marker.ClearStopovers();
+                        foreach (var stopover in _stopovers) {
+                            marker.AddOrUpdateStopover(stopover);
+                        }
+                    });
+                })
+                .FatalError(err => {
+                    MessageBox.Show($"Error: {err.Message}", "Error");
+                    logger.Log("Hubo un error al intentar guardar la parada. ");
+                })
+                .RunAsync();
             IsBusy = false;
         }
 
+        [Obsolete]
         private async void BtnDeleteStopover_Click(object sender, RoutedEventArgs e) {
             if (LstStopovers.SelectedItem is Stopover selected) {
                 Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");
-                bool success = await _itineraryService.deleteStopover(selected.Id);
-                if (success) {
-                    LoadDataAsync();
-                } else {
-                    MessageBox.Show("Error al eliminar la parada.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                await _itineraryService
+                    .DeleteStopover(selected.Id)
+                    .NoContent(status => {
+                        int ops = ((int)status);
+                        if(ops >= 200 && ops < 300) {
+                            _stopovers.Remove(selected);
+                            LstStopovers.ItemsSource = new List<Stopover>();
+                            logger.Log("Parada eliminada. ");
+                        }
+                    })
+                    .RunAsync();
             }
         }
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Stopover selected) {
-                IsBusy = true;
-                logger.Log("Eliminando parada...");
-
-                bool success = await _itineraryService.deleteStopover(selected.Id);
-
-                if (success) {
-                    logger.Log("Parada eliminada con éxito! ");
-                    LoadDataAsync();
-                } else {
-                    MessageBox.Show("Error al eliminar la parada.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                IsBusy = false;
-            } else {
-                logger.QuickLog("Elija una parada primero. ");
+            if (LstStopovers.SelectedItem is Stopover selected) {
+                Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");
+                await _itineraryService
+                    .DeleteStopover(selected.Id)
+                    .NoContent(status => {
+                        int ppl = ((int)status);
+                        if (ppl >= 200 && ppl < 300) {
+                            _stopovers.Remove(selected);
+                            logger.Log("Parada eliminada. ");
+                            IsBusy = false;
+                            _markerDesignRepository.Find(_targetDock.Id, marker => {
+                                marker.ClearStopovers();
+                                foreach (var stopover in _stopovers) {
+                                    marker.AddOrUpdateStopover(stopover);
+                                }
+                            });
+                        }
+                    })
+                    .RunAsync();
             }
         }
 

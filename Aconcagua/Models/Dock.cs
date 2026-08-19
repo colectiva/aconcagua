@@ -10,8 +10,8 @@ namespace Aconcagua.Models {
     public class DockDto {
         public int Id { get; set; }
         public string Name { get; set; }
-        public string Latitude { get; set; }
-        public string Longitude { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
 
         [JsonPropertyName("distance")]
         public string? Distance { get; set; }
@@ -45,12 +45,23 @@ namespace Aconcagua.Models {
             return new Dock {
                 Id = raw.Id,
                 Name = raw.Name,
-                Latitude = Culture.from(raw.Latitude),
-                Longitude = Culture.from(raw.Longitude),
+                Latitude = raw.Latitude, // Culture.from(raw.Latitude),
+                Longitude = raw.Longitude, // Culture.from(raw.Longitude),
                 Distance = new Distance(raw.Distance),
                 UpdatedAt = raw.UpdatedAt
             };
         }
+    }
+
+    public class DockCreationRequest {
+        [JsonPropertyName("name")]
+        public string Name { get; set; }
+        [JsonPropertyName("latitude")]
+        public string Latitude { get; set; }
+        [JsonPropertyName("longitude")]
+        public string Longitude { get; set; }
+
+        public DockCreationRequest() { }
     }
 
 }

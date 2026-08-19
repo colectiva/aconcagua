@@ -1,0 +1,250 @@
+﻿using Aconcagua.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+
+namespace Aconcagua.Models {
+    public class ApiRequest<R, T> {
+
+
+        private readonly HttpClient _client;
+
+        public string Url { get; }
+        public HttpMethod Method { get; }
+        public object? Payload { get; private set; }
+        private readonly Dictionary<string, object?> _query = new();
+        private string? _accept { get; set; }
+
+        private bool _log;
+
+        private readonly Func<R, T> _mapper;
+
+        private Action<T>? _onSuccess;
+        private Action<HttpStatusCode>? _onEmptyResponse;
+        private Action<ApiUnprocessableEntityErrorResponse>? _onValidationError;
+        private Action<ApiFatalErrorResponse>? _onFatalError = ErrorHandler.Default();
+        private bool _expectNoContent;
+
+        public ApiRequest(
+            HttpClient client,
+            string url,
+            HttpMethod method,
+            Func<R, T>? mapper = null) {
+            _client = client;
+            Url = url;
+            Method = method;
+            _mapper = mapper ?? (value => (T)(object)value!);
+        }
+
+        public ApiRequest<R, T> ExpectNoContent() {
+            _expectNoContent = true;
+            return this;
+        }
+
+        public ApiRequest<R, T> Query(string name, object? value) {
+            _query[name] = value;
+            return this;
+        }
+
+        public ApiRequest<R, T> Query(object parameters) {
+            foreach (var property in parameters.GetType().GetProperties()) {
+                var value = property.GetValue(parameters);
+                Query(property.Name, value);
+            }
+
+            return this;
+        }
+
+        private string BuildUrl() {
+            if (_query.Count == 0)
+                return Url;
+
+            var queryString = string.Join("&",
+                _query
+                    .Where(x => x.Value != null)
+                    .Select(x =>
+                        $"{Uri.EscapeDataString(x.Key)}=" +
+                        $"{Uri.EscapeDataString(x.Value!.ToString()!)}"
+                    )
+            );
+
+            return $"{Url}?{queryString}";
+        }
+
+        public ApiRequest<R, T> Accept(string accept) {
+            this._accept = accept;
+            return this;
+        }
+
+        public ApiRequest<R, T> Json() {
+            return this.Accept("application/json");
+        }
+
+        public ApiRequest<R, T> SetPayload(object payload) {
+            Payload = payload;
+            return this;
+        }
+
+        public ApiRequest<R, T> Ok(Action<T> action) {
+            _onSuccess = action;
+            return this;
+        }
+
+        public ApiRequest<R, T> NoContent(Action<HttpStatusCode> action) {
+            _onEmptyResponse = action;
+            return this;
+        }
+
+        public ApiRequest<R, T> Error(
+            Action<ApiUnprocessableEntityErrorResponse> action) {
+            _onValidationError = action;
+            return this;
+        }
+
+        public ApiRequest<R, T> FatalError(
+            Action<ApiFatalErrorResponse> action) {
+            _onFatalError = action;
+            return this;
+        }
+
+        public ApiRequest<R, T> Debug() {
+            _log = true;
+            return this;
+        }
+
+        public ApiRequest<R, T2> Map<T2>(Func<T, T2> mapper) {
+            return new ApiRequest<R, T2>(
+                _client,
+                Url,
+                Method,
+                value => mapper(_mapper(value))
+            ) {
+                Payload = Payload,
+                _log = _log
+            };
+        }
+
+        public async Task RunAsync() {
+            try {
+                using var requestMessage = new HttpRequestMessage(
+                    Method,
+                    BuildUrl()
+                );
+                if (this._accept != null) requestMessage.Headers.Add("Accept", this._accept);
+
+                // Request log
+                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {Url}");
+                if (Payload != null) {
+                    requestMessage.Content = JsonContent.Create(Payload);
+                    if (_log) System.Diagnostics.Debug.WriteLine($"---> Body: {JsonSerializer.Serialize(Payload)}");
+                }
+
+                // HTTP request
+                using var response = await _client.SendAsync(requestMessage);
+                string jsonResponse = await response.Content.ReadAsStringAsync();
+
+                // Response log
+                if (_log) {
+                    System.Diagnostics.Debug.WriteLine($"<--- HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
+                    System.Diagnostics.Debug.WriteLine($"<--- Body: {jsonResponse}\n");
+                }
+
+                // SUCCESS
+                if (response.IsSuccessStatusCode) {
+                    if (_expectNoContent) {
+                        _onEmptyResponse?.Invoke(response.StatusCode);
+                        return;
+                    }
+                    if (string.IsNullOrWhiteSpace(jsonResponse)) {
+                        _onEmptyResponse?.Invoke(response.StatusCode);
+                        return;
+                    }
+                    var options = new JsonSerializerOptions {
+                        PropertyNameCaseInsensitive = true
+                    };
+                    var raw = JsonSerializer.Deserialize<R>(
+                        jsonResponse,
+                        options
+                    );
+                    if (raw == null) return;
+                    var result = _mapper(raw);
+                    _onSuccess?.Invoke(result);
+                    return;
+                }
+
+                // VALIDATION ERROR - 422
+                if (response.StatusCode == HttpStatusCode.UnprocessableEntity) {
+                    var error =
+                        JsonSerializer.Deserialize<ApiUnprocessableEntityErrorResponse>(
+                            jsonResponse,
+                            new JsonSerializerOptions {
+                                PropertyNameCaseInsensitive = true
+                            }
+                        );
+                    if (error != null) _onValidationError?.Invoke(error);
+                    return;
+                }
+
+                // FATAL ERROR
+                ApiFatalErrorResponse? fatalError;
+                if (string.IsNullOrWhiteSpace(jsonResponse)) {
+                    fatalError = new ApiFatalErrorResponse {
+                        Message = $"Error HTTP: {response.StatusCode}"
+                    };
+                } else {
+                    fatalError =
+                        JsonSerializer.Deserialize<ApiFatalErrorResponse>(
+                            jsonResponse,
+                            new JsonSerializerOptions {
+                                PropertyNameCaseInsensitive = true
+                            }
+                        );
+                }
+                fatalError ??= new ApiFatalErrorResponse();
+                fatalError.Status = response.StatusCode;
+                _onFatalError?.Invoke(fatalError);
+            } catch (Exception ex) {
+                if (_log) {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"<--- EXCEPCIÓN: {ex.Message}\n"
+                    );
+                }
+                _onFatalError?.Invoke(
+                    new ApiFatalErrorResponse {
+                        Message = $"Error de conexión: {ex.Message}"
+                    }
+                );
+            }
+        }
+    }
+
+    public static class ApiRequest {
+        public static ApiRequest<R, R> Create<R>(
+            HttpClient client,
+            string url,
+            HttpMethod method) {
+            return new ApiRequest<R, R>(
+                client,
+                url,
+                method
+            );
+        }
+
+        public static ApiRequest<R, T> Create<R, T>(
+            HttpClient client,
+            string url,
+            HttpMethod method) {
+            return new ApiRequest<R, T>(
+                client,
+                url,
+                method
+            );
+        }
+    }
+
+
+}

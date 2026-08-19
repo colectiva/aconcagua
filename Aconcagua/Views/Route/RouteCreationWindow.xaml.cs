@@ -21,6 +21,7 @@ namespace Aconcagua.Views.Route {
 
         private readonly CompanyService companyService;
 
+        public Models.Route? Created { get; set; } = null;
         public RouteCreationViewModel ViewModel { get; set; }
 
         public RouteCreationWindow(ItineraryDto itinerary, CompanyService companyService, RouteService routeService) {
@@ -28,6 +29,7 @@ namespace Aconcagua.Views.Route {
             this.companyService = companyService;
             ViewModel = new RouteCreationViewModel(itinerary, routeService);
             ViewModel.OnSuccess += (s, e) => {
+                this.Created = e;
                 MessageBox.Show($"Se creó la ruta #{e.Id} con sus horarios. ", $"Éxito");
                 DialogResult = true;
                 this.Close();

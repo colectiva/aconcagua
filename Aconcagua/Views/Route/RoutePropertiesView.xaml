@@ -41,13 +41,13 @@
 
         <!-- Enlace inferior -->
         <TextBlock Grid.Row="1" Margin="0,15,0,15">
-        <Hyperlink Foreground="#0066CC" TextDecorations="None">Volver a cargar horarios</Hyperlink>
+        <Hyperlink Foreground="#0066CC" TextDecorations="None" Click="Hyperlink_Reload_Click">Volver a cargar horarios</Hyperlink>
         </TextBlock>
 
         <!-- Botones -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
-            <Button Content="Editar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
-            <Button Content="Eliminar" Width="75" Margin="0,0,10,0" Padding="0,2"/>
+            <Button Content="Editar" Width="75" Margin="0,0,10,0" Padding="0,2" Click="BtnEdit_Click" />
+            <Button Content="Eliminar" Width="75" Margin="0,0,10,0" Padding="0,2" Click="BtnDelete_Click" />
         </StackPanel>
     </Grid>
 </UserControl>

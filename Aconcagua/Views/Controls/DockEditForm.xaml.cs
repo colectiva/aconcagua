@@ -1,4 +1,5 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Models;
+using Aconcagua.Services;
 using GMap.NET;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,7 @@ namespace Aconcagua.Views.Controls {
         private readonly DockService _dockService;
 
         // Eventos para notificar a la ventana o vista contenedora
-        public event EventHandler OnSaveSuccess;
+        public event EventHandler<Models.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
 
         public DockEditForm() {
@@ -44,6 +45,34 @@ namespace Aconcagua.Views.Controls {
 
 
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
+
+            if (string.IsNullOrWhiteSpace(TxtName.Text)) {
+                ShowError("El nombre es requerido.");
+                return;
+            }
+
+            if (!positionControl.Coordinate.HasValue) {
+                ShowError("Debe seleccionar una ubicación válida en el mapa.");
+                return;
+            }
+
+            SetLoadingState(true);
+            HideError();
+            var pos = positionControl.Coordinate.Value;
+            var payload = new DockCreationRequest() {
+                Name = TxtName.Text.Trim(),
+                Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
+                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture)
+            };
+            await _dockService
+                .Update(dock.Id, payload)
+                .Debug()
+                .Ok(x => OnSaveSuccess?.Invoke(this, x))
+                .Error(e => ShowError(e.Message))
+                .RunAsync();
+            SetLoadingState(false);
+        }
+        private async void __deprecated_BtnSave_Click(object sender, RoutedEventArgs e) {
             if (string.IsNullOrWhiteSpace(TxtName.Text)) {
                 ShowError("El nombre es requerido.");
                 return;
@@ -71,10 +100,10 @@ namespace Aconcagua.Views.Controls {
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
                 HttpResponseMessage response = await client.PutAsync($"http://localhost:8000/docks/{dock.Id}", content);
-                
+
 
                 if (response.IsSuccessStatusCode) {
-                    OnSaveSuccess?.Invoke(this, EventArgs.Empty);
+                    //OnSaveSuccess?.Invoke(this, EventArgs.Empty);
                 } else {
                     ShowError($"Error en el servidor ({response.StatusCode}). Verifique los datos.");
                 }

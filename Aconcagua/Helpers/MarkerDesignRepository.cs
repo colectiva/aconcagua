@@ -54,10 +54,18 @@ namespace Aconcagua.Helpers {
         /// <returns></returns>
         public async Task RefreshDocks() {
             s.Log("Actualizando muelles...");
+            await _dockService
+                .List()
+                .Debug()
+                .Ok(list => {
+                    foreach (var dock in list) AddOrUpdate(dock);
+                })
+                .RunAsync();
+            /*
             var docks = await _dockService.GetDocksAsync();
             foreach (var dock in docks) {
                 AddOrUpdate(dock);
-            }
+            } // */
             s.Log("Carga completa.");
         }
 
@@ -123,13 +131,16 @@ namespace Aconcagua.Helpers {
                     Owner = window
                 };
                 if (confirmDialog.ShowDialog() == true) {
-                    var res = await _dockService.deleteAsync(selectedDock.Id);
-                    if (res == true) {
-                        Remove(selectedDock.Id);
-                        s.Log("Muelle eliminado correctamente.");
-                    } else {
-                        s.Log("Hubo un error al eliminar el muelle. Intente nuevamente.");
-                    }
+                    await _dockService
+                        .Delete(selectedDock.Id)
+                        .Debug()
+                        .NoContent(_status => {
+                            if(((int)_status) >= 200 || ((int)_status) < 300){
+                                Remove(selectedDock.Id);
+                                s.Log("Muelle eliminado correctamente.");
+                            }
+                        })
+                        .RunAsync();
                 }
             };
             markerControl.OnItineraryCreationRequested += (_s, selectedDock) => {

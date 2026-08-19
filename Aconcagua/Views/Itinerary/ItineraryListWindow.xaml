@@ -12,7 +12,14 @@
             <ColumnDefinition Width="1.5*" />
         </Grid.ColumnDefinitions>
 
-        <local:ItineraryPropertiesView x:Name="propertiesView" Visibility="Collapsed" Grid.Column="1" />
+        <local:ItineraryPropertiesView 
+            x:Name="propertiesView" 
+            Visibility="Collapsed" 
+            Grid.Column="1"
+            EditRequested="propertiesView_EditRequested"
+            DeleteRequested="propertiesView_DeleteRequested"
+            ReloadStopoversRequested="propertiesView_ReloadStopoversRequested"
+            />
 
         <ScrollViewer Grid.Column="0">
             <ListBox x:Name="LstItineraries" 

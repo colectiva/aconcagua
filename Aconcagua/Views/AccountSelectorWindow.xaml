@@ -1,0 +1,45 @@
+﻿<Window x:Class="Aconcagua.Views.AccountSelectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views"
+        mc:Ignorable="d" xmlns:helpers="clr-namespace:Aconcagua.Helpers"
+        Title="Cuentas guardadas" Height="300" Width="350"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+    <Window.Resources>
+        <helpers:StringToColorConverter x:Key="ColorConverter" />
+    </Window.Resources>
+    <Grid Margin="0">
+        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ListBox d:ItemsSource="{d:SampleData ItemCount=3}" x:Name="LstAccounts" Grid.Row="0" Margin="0,0,0,10" MouseDoubleClick="LstAccounts_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+
+                        <!-- Avatar Circular -->
+                        <Border Width="36" Height="36" CornerRadius="18" d:Background="CadetBlue" Background="{Binding Email, Converter={StaticResource ColorConverter}}" Margin="0,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="@" d:Text="@" Padding="0,0,0,4" Foreground="White" FontSize="16" FontWeight="SemiBold" 
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Email}" d:Text="usuario@empresa.com" FontWeight="Medium" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding BaseUrl}" d:Text="http://dev.colectiva.com"  Foreground="Gray"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,10,10" HorizontalAlignment="Right">
+            <Button Content="Iniciar sesión con otra cuenta" Padding="10,4" Click="BtnNewLogin_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

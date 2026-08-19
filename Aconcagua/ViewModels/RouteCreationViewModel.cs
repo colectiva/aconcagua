@@ -87,14 +87,13 @@ namespace Aconcagua.ViewModels {
                 startTime: TimeOnly.FromTimeSpan(StartTime)
             );
 
-            var data = await routeService.Create(request);
-            if(data != null) {
-                OnSuccess?.Invoke(this, data);
-            } else {
-                System.Windows.MessageBox.Show($"Error al crear la ruta.", "Error", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-            }
+            await routeService
+                .Create(request)
+                .Ok(data => {
+                    OnSuccess?.Invoke(this, data);
+                })
+                .RunAsync();
             this.IsSaving = false;
-            // Lógica para guardar...
         }
     }
 

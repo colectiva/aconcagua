@@ -17,6 +17,11 @@ namespace Aconcagua.Views.Route {
     /// Interaction logic for RoutePropertiesView.xaml
     /// </summary>
     public partial class RoutePropertiesView : UserControl {
+
+        public event EventHandler EditRequested;
+        public event EventHandler DeleteRequested;
+        public event EventHandler ReloadSchedulesRequested;
+
         public RoutePropertiesView() {
             InitializeComponent();
         }
@@ -48,6 +53,17 @@ namespace Aconcagua.Views.Route {
             var view = new ListCollectionView(items);
 
             PropList.ItemsSource = view;
+        }
+        private void BtnEdit_Click(object sender, RoutedEventArgs e) {
+            EditRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e) {
+            DeleteRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void Hyperlink_Reload_Click(object sender, RoutedEventArgs e) {
+            ReloadSchedulesRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

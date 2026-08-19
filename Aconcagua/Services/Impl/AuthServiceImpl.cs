@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Windows;
 
 namespace Aconcagua.Services.Impl {
     public class LoginRequest {
@@ -21,27 +22,41 @@ namespace Aconcagua.Services.Impl {
 
     public class AuthServiceImpl : AuthService {
         private readonly HttpClient _httpClient;
+        public bool IsAuthenticated { get; private set; }
         public string Token { get; private set; }
-        public bool IsAuthenticated => !string.IsNullOrEmpty(Token);
+
+        public string BaseUrl { get; private set; } = "http://localhost:8000";
+
+        public void SetBaseUrl(string url) {
+            BaseUrl = url.TrimEnd('/');
+        }
 
         public AuthServiceImpl(HttpClient httpClient) {
             _httpClient = httpClient;
         }
 
-        public async Task<bool> LoginAsync(string email, string password) {
-            var request = new LoginRequest { Email = email, Password = password };
-            var response = await _httpClient.PostAsJsonAsync("login", request);
 
-            if (!response.IsSuccessStatusCode)
+        public async Task<bool> LoginAsync(string email, string password, string baseUrl) {
+            try {
+                var request = new LoginRequest { Email = email, Password = password };
+                var response = await _httpClient.PostAsJsonAsync($"{baseUrl}/login", request);
+
+                if (!response.IsSuccessStatusCode)
+                    return false;
+
+                var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                if (result?.Token != null) {
+                    Token = result.Token;
+                    SetBaseUrl(baseUrl);
+                    IsAuthenticated = true;
+                    return true;
+                }
+
                 return false;
-
-            var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
-            if (result?.Token != null) {
-                Token = result.Token;
-                return true;
+            } catch(Exception err) {
+                MessageBox.Show($"Error: {err.Message}", "Error");
+                return false;
             }
-
-            return false;
         }
 
         public void Logout() {

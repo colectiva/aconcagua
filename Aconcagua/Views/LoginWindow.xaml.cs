@@ -1,4 +1,5 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Helpers;
+using Aconcagua.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,12 +17,13 @@ namespace Aconcagua.Views {
     /// Interaction logic for LoginWindow.xaml
     /// </summary>
     public partial class LoginWindow : Window {
-
         private readonly AuthService _authService;
+        private readonly CredentialManager _credentialManager;
 
         public LoginWindow(AuthService authService) {
             InitializeComponent();
             _authService = authService;
+            _credentialManager = new CredentialManager();
         }
 
         private async void BtnLogin_Click(object sender, RoutedEventArgs e) {
@@ -30,19 +32,32 @@ namespace Aconcagua.Views {
 
             string email = TxtEmail.Text.Trim();
             string password = TxtPassword.Password;
+            string baseUrl = TxtBaseUrl.Text.Trim(); // <-- Nueva URL
 
-            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password)) {
-                ShowError("Ingresa tu correo y contraseña.");
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(baseUrl)) {
+                ShowError("Completa todos los campos.");
                 BtnLogin.IsEnabled = true;
                 return;
             }
+            _authService.SetBaseUrl(baseUrl);
 
-            bool success = await _authService.LoginAsync(email, password);
+            // IMPORTANTE: Aquí debes inyectar o configurar la nueva `baseUrl` 
+            // en tu AuthService / HttpClient antes de hacer el LoginAsync.
+            // _authService.SetBaseUrl(baseUrl); 
+
+            bool success = await _authService.LoginAsync(email, password, baseUrl);
 
             if (success) {
+                if (ChkRemember.IsChecked == true) {
+                    _credentialManager.SaveAccount(new SavedAccount {
+                        Email = email,
+                        Password = password,
+                        BaseUrl = baseUrl
+                    });
+                }
                 DialogResult = true;
             } else {
-                ShowError("Credenciales inválidas.");
+                ShowError("Credenciales inválidas o servidor no alcanzable.");
                 BtnLogin.IsEnabled = true;
             }
         }

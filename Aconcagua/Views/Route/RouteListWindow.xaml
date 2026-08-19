@@ -12,7 +12,14 @@
             <ColumnDefinition Width="1*" />
             <ColumnDefinition Width="1.5*" />
         </Grid.ColumnDefinitions>
-        <local:RoutePropertiesView x:Name="routePropertiesView" Visibility="Collapsed" Grid.Column="1" />
+        <local:RoutePropertiesView 
+            x:Name="routePropertiesView" 
+            Visibility="Collapsed" 
+            Grid.Column="1"
+            EditRequested="routePropertiesView_EditRequested"
+            DeleteRequested="routePropertiesView_DeleteRequested" 
+            ReloadSchedulesRequested="routePropertiesView_ReloadSchedulesRequested"
+            />
         <ScrollViewer Grid.Column="0">
             <ListBox x:Name="LstRoutes" 
      BorderThickness="1" 
