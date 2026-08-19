@@ -117,7 +117,7 @@ namespace Aconcagua.Models {
         }
 
         public ApiRequest<R, T2> Map<T2>(Func<T, T2> mapper) {
-            return new ApiRequest<R, T2>(
+            var req = new ApiRequest<R, T2>(
                 _client,
                 Url,
                 Method,
@@ -126,6 +126,10 @@ namespace Aconcagua.Models {
                 Payload = Payload,
                 _log = _log
             };
+            foreach (var q in _query) {
+                req.Query(q.Key, q.Value);
+            }
+            return req;
         }
 
         public async Task RunAsync() {

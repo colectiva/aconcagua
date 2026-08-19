@@ -146,6 +146,7 @@ namespace Aconcagua.Services.Impl {
             return _apiService
                 .Get<ApiResponse<List<DockDto>>>("/docks/nearby")
                 .Query(new { latitude, longitude, size })
+                .Debug()
                 .Map(raw => {
                     var list = new List<Dock>();
                     if (raw != null) { foreach (var dock in raw.Data) { list.Add(Dock.Create(dock)); } }

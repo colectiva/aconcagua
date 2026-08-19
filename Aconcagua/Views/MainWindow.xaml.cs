@@ -192,9 +192,6 @@ namespace Aconcagua {
                     }
                     s.Log($"Se trazaron rutas a los {data.Count} muelles más cercanos.");
                 })
-                .FatalError(err => {
-                    s.LongLog($"Error: {err.Message}");
-                })
                 .RunAsync();
 
             /*
