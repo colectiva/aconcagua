@@ -22,6 +22,7 @@ namespace Aconcagua.Services.Impl {
 
         public DockServiceImpl(HttpClient httpClient, AuthService authService) {
             _httpClient = httpClient;
+            _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
             _authService = authService;
             _apiService = new ApiServiceImpl(_httpClient, _authService);
         }
@@ -36,7 +37,7 @@ namespace Aconcagua.Services.Impl {
 
         public ApiRequest<DockDto, Dock> Create(DockCreationRequest request) {
             return _apiService
-                .Post<DockDto>("/docks/")
+                .Post<DockDto>("/api/docks")
                 .Json()
                 .SetPayload(request)
                 .Map(Dock.Create);
@@ -44,7 +45,7 @@ namespace Aconcagua.Services.Impl {
 
         public ApiRequest<DockDto,Dock> Update(int id, DockCreationRequest request) {
             return _apiService
-                .Put<DockDto>($"/docks/{id}")
+                .Put<DockDto>($"/api/docks/{id}")
                 .Json()
                 .SetPayload(request)
                 .Map(Dock.Create);
@@ -52,8 +53,36 @@ namespace Aconcagua.Services.Impl {
 
         public ApiRequest<string, string> Delete(int id) {
             return _apiService
-                .Delete<string>($"/docks/{id}")
+                .Delete<string>($"/api/docks/{id}")
                 .ExpectNoContent();
+        }
+
+        public ApiRequest<ApiResponse<List<DockDto>>, List<Models.Dock>> List() {
+            return _apiService
+                .Get<ApiResponse<List<DockDto>>>("/api/docks")
+                .Map(raw => {
+                    var list = new List<Dock>();
+                    foreach (var dock in raw.Data) {
+                        if (dock != null)
+                            list.Add(Dock.Create(dock));
+                    }
+                    return list;
+                });
+        }
+
+        public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Models.Dock>> SpringList() {
+            return _apiService
+                .Get<SpringPageRes<EmbeddedDocks>>("/api/docks")
+                .Json()
+                .Map(raw => {
+                    var page = new Page<Dock>();
+                    foreach (var dock in raw.Embedded.Docks) {
+                        if (dock != null)
+                            page.Content.Add(Dock.Create(dock));
+                    }
+                    page.Pageable = raw.Page;
+                    return page;
+                });
         }
 
         [Obsolete]
@@ -96,18 +125,7 @@ namespace Aconcagua.Services.Impl {
             }
         }
 
-        public ApiRequest<ApiResponse<List<DockDto>>,List<Models.Dock>> List() {
-            return _apiService
-                .Get<ApiResponse<List<DockDto>>>("/docks/")
-                .Map(raw => {
-                    var list = new List<Dock>();
-                    foreach (var dock in raw.Data) {
-                        if (dock != null)
-                            list.Add(Dock.Create(dock));
-                    }
-                    return list;
-                });
-        }
+        
 
         [Obsolete]
         public async Task<List<Dock>> GetDocksAsync() {
@@ -140,17 +158,24 @@ namespace Aconcagua.Services.Impl {
             return true;
         }
 
-        public ApiRequest<ApiResponse<List<DockDto>>, List<Models.Dock>> FindNearestDocks(PointLatLng position, int size) {
+        public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Models.Dock>> FindNearestDocks(PointLatLng position, int size) {
             string latitude = position.Lat.ToString(CultureInfo.InvariantCulture);
             string longitude = position.Lng.ToString(CultureInfo.InvariantCulture);
             return _apiService
-                .Get<ApiResponse<List<DockDto>>>("/docks/nearby")
-                .Query(new { latitude, longitude, size })
+                .Get<SpringPageRes<EmbeddedDocks>>("/api/docks/search/findNearby")
+                .Query(new { lat = latitude, lng = longitude, size })
                 .Debug()
                 .Map(raw => {
-                    var list = new List<Dock>();
-                    if (raw != null) { foreach (var dock in raw.Data) { list.Add(Dock.Create(dock)); } }
-                    return list;
+                    var page = new Page<Dock>();
+                    foreach (var dock in raw.Embedded.Docks) {
+                        if (dock != null){
+                            var ds = Dock.Create(dock);
+                            ds.Distance = new Distance(GeoCalculator.GetDistance(position, ds.Position));
+                            page.Content.Add(ds);
+                        }
+                    }
+                    page.Pageable = raw.Page;
+                    return page;
                 });
         }
 

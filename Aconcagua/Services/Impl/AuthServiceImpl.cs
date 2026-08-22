@@ -26,7 +26,7 @@ namespace Aconcagua.Services.Impl {
         public bool IsAuthenticated { get; private set; }
         public string Token { get; private set; }
 
-        public string BaseUrl { get; private set; } = "http://localhost:8000";
+        public string BaseUrl { get; private set; } = "http://localhost:8081";
 
 
         public void SetBaseUrl(string url) {

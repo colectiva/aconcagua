@@ -7,8 +7,11 @@ using System.Text;
 namespace Aconcagua.Services {
     public interface DockService {
 
-        ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> FindNearestDocks(PointLatLng position, int count);
+        ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Models.Dock>> FindNearestDocks(PointLatLng position, int count);
         ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> List();
+
+        ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringList();
+
         ApiRequest<DockDto, Dock> Create(DockCreationRequest request);
         ApiRequest<DockDto, Dock> Update(int id, DockCreationRequest request);
         ApiRequest<string, string> Delete(int id);

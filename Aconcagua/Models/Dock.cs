@@ -25,6 +25,11 @@ namespace Aconcagua.Models {
     }
 
     public class Dock {
+
+        public string BuildURI(string baseUrl) {
+            return $"{baseUrl.TrimEnd('/', '\\')}/docks/${Id}";
+        }
+
         public int Id { get; set; }
         public string Name { get; set; }
         public double Latitude { get; set; }
@@ -66,5 +71,11 @@ namespace Aconcagua.Models {
 
         public DockCreationRequest() { }
     }
+
+
+    public class EmbeddedDocks {
+        public List<DockDto> Docks { get; set; }
+    }
+
 
 }
