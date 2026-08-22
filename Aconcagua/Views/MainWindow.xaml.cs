@@ -389,7 +389,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="data"></param>
-        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, ItineraryDto? data) {
+        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Itinerary? data) {
             Dispatcher.Invoke(() => {
                 var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
                 CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;

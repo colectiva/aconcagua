@@ -31,6 +31,13 @@ namespace Aconcagua.Models {
 
     }
 
+    public class SpringRes<E> {
+        [JsonPropertyName("_embedded")]
+        public E Embedded { get; set; }
+
+        public SpringRes() { }
+    }
+
 
 
 

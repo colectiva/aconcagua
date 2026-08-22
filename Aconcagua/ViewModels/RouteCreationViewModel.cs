@@ -16,7 +16,7 @@ namespace Aconcagua.ViewModels {
 
         private string _itineraryText = "N/A";
 
-        private ItineraryDto _itinerary;
+        private Models.Itinerary _itinerary;
         public string ItineraryText {
             get => _itineraryText;
             set { _itineraryText = value; OnPropertyChanged(); }
@@ -63,7 +63,7 @@ namespace Aconcagua.ViewModels {
         public ICommand CreateCommand { get; }
         public event EventHandler<Route>? OnSuccess;
 
-        public RouteCreationViewModel(ItineraryDto itinerary, RouteService routeService) {
+        public RouteCreationViewModel(Models.Itinerary itinerary, RouteService routeService) {
             if (itinerary != null) {
                 this._itinerary = itinerary;
                 this.routeService = routeService;

@@ -25,7 +25,7 @@ namespace Aconcagua.Views.Itinerary {
         private Models.Dock dock;
         private int? existingId { get; set; } = null;
         
-        public ItineraryDto? CreatedItinerary { get; private set; }
+        public Models.Itinerary? CreatedItinerary { get; private set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -64,13 +64,11 @@ namespace Aconcagua.Views.Itinerary {
             this.IsBusy = true;
 
             await _itineraryService
-                .Find(this.existingId ?? 0)
+                .SpringFind(this.existingId ?? 0)
                 .Ok(data => {
                     if (data == null) { DialogResult = false; return; }
-                    this.dock = new Models.Dock() {
-                        Id = data.Id
-                    };
-                    dockNameTxt.Text = $"Punto de partida: Muelle #{data.DockId}";
+                    this.dock = data.Dock;
+                    dockNameTxt.Text = $"Punto de partida: {data.Dock.Name}";
                     nameTxt.Text = data.Name;
                     descriptionTxt.Text = data.Description;
                 })
@@ -99,7 +97,7 @@ namespace Aconcagua.Views.Itinerary {
             var description = descriptionTxt.Text;
 
             await _itineraryService
-                .Create(dock.Id, name, description)
+                .SpringCreate(dock.Id, name, description)
                 .Ok(r => {
                     CreatedItinerary = r;
                     DialogResult = true;
@@ -117,7 +115,7 @@ namespace Aconcagua.Views.Itinerary {
             var description = descriptionTxt.Text;
 
             await _itineraryService
-                .Update(existingId.Value, dock.Id, name, description)
+                .SpringUpdate(existingId.Value, dock.Id, name, description)
                 .Ok(r => {
                     CreatedItinerary = r;
                     DialogResult = true;

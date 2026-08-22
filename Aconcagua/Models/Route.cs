@@ -172,7 +172,7 @@ namespace Aconcagua.Models {
         }
 
         public RouteCreationRequest(
-            ItineraryDto itinerary,
+            Models.Itinerary itinerary,
             string description,
             Availability availability,
             Company company,
