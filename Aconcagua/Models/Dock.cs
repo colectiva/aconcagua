@@ -18,8 +18,9 @@ namespace Aconcagua.Models {
         [JsonConverter(typeof(DoubleOrStringConverter))]
         [JsonPropertyName("distance")]
         public double? Distance { get; set; }
-        // "updated_at"
-        [JsonPropertyName("updated_at")]
+        [JsonPropertyName("createdAt")]
+        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
 
     }

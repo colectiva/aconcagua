@@ -40,10 +40,10 @@ namespace Aconcagua.Views.Route {
 
         private async void CargarRutas() {
             await _routeService
-                .List()
+                .SpringList()
                 .Debug()
                 .Ok(list => {
-                    LstRoutes.ItemsSource = list;
+                    LstRoutes.ItemsSource = list.Content;
                 })
                 .RunAsync();
         }
@@ -85,8 +85,8 @@ namespace Aconcagua.Views.Route {
 
             if (confirmacion == MessageBoxResult.Yes) {
                 await _routeService
-                    .Delete(selected.Id)
-                    .NoContent(status => {
+                    .SpringDelete(selected.Id)
+                    .Ok(x => {
                         if (LstRoutes.ItemsSource is List<Models.Route> listaActual) {
                             listaActual.Remove(selected);
                             LstRoutes.Items.Refresh();

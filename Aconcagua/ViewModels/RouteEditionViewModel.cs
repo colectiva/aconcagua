@@ -16,6 +16,13 @@ namespace Aconcagua.ViewModels {
 
         public Route route { get; set; }
 
+
+        private string _name = "";
+        public string Name {
+            get => _name;
+            set { _name = value; OnPropertyChanged(); }
+        }
+
         private string _description = "";
         public string Description {
             get => _description;
@@ -65,9 +72,10 @@ namespace Aconcagua.ViewModels {
             UpdateUI();
         }
 
+
         public async Task Load(int id) {
             await routeService
-                .Find(id)
+                .SpringFind(id)
                 .Ok(x => {
                     this.route = x;
                     UpdateUI();
@@ -77,6 +85,7 @@ namespace Aconcagua.ViewModels {
 
         public void UpdateUI() {
             if (this.route == null) { return; }
+            Name = route.Name;
             Description = route.Description;
             Availability = route.Availability;
             SelectedCompany = route.Company;
@@ -90,12 +99,14 @@ namespace Aconcagua.ViewModels {
         private async Task ExecuteCreate() {
             this.IsSaving = true;
             var request = new RouteUpdateRequest(
-                description: Description,
-                availability: Availability,
-                company: SelectedCompany!
+                _name: Name,
+                _description: Description,
+                _availability: Availability,
+                _companyURI: SelectedCompany!.Id,
+                itineraryId: route.Itinerary.Id
             );
             await routeService
-                .Update(route.Id, request)
+                .SpringUpdate(route.Id, request)
                 .Ok(data => {
                     OnSuccess?.Invoke(this, data);
                 })

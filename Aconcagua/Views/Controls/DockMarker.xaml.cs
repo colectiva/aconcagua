@@ -33,7 +33,7 @@ namespace Aconcagua.Views.Controls {
         public event EventHandler<Models.Dock> OnManageSchedulesRequested;
         private bool isFirstStopover = false;
         private readonly Dictionary<int, Models.Stopover> _stopovers = new();
-        private readonly Dictionary<int, Models.ScheduleDto> _schedules = new();
+        private readonly Dictionary<int, Models.Schedule> _schedules = new();
 
         private readonly DockService _dockService;
 
@@ -136,11 +136,11 @@ namespace Aconcagua.Views.Controls {
         }
 
 
-        public void AddSchedule(Models.ScheduleDto schedule) {
+        public void AddSchedule(Models.Schedule schedule) {
             AddOrUpdateSchedule(schedule);
         }
 
-        public void AddOrUpdateSchedule(Models.ScheduleDto schedule) {
+        public void AddOrUpdateSchedule(Models.Schedule schedule) {
             _schedules[schedule.Id] = schedule;
             RefreshSchedulesUI();
         }

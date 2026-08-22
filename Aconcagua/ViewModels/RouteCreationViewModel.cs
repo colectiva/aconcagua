@@ -22,6 +22,12 @@ namespace Aconcagua.ViewModels {
             set { _itineraryText = value; OnPropertyChanged(); }
         }
 
+        private string _name = "";
+        public string Name {
+            get => _name;
+            set { _name = value; OnPropertyChanged(); }
+        }
+
         private string _description = "";
         public string Description {
             get => _description;
@@ -80,15 +86,16 @@ namespace Aconcagua.ViewModels {
         private async Task ExecuteCreate() {
             this.IsSaving = true;
             var request = new RouteCreationRequest(
-                itinerary: _itinerary,
-                description: Description,
-                availability: Availability,
-                company: SelectedCompany!,
-                startTime: TimeOnly.FromTimeSpan(StartTime)
+                _itineraryURI: _itinerary.Id,
+                _description: Description,
+                _name: Name,
+                _availability: Availability,
+                _companyURI: SelectedCompany!.Id,
+                _startTime: TimeOnly.FromTimeSpan(StartTime)
             );
 
             await routeService
-                .Create(request)
+                .SpringCreate(request)
                 .Ok(data => {
                     OnSuccess?.Invoke(this, data);
                 })

@@ -10,9 +10,9 @@ namespace Aconcagua.Models {
         [JsonPropertyName("dock")]
         public DockDto Dock { get; set; }
 
-        [JsonPropertyName("created_at")]
+        [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
-        [JsonPropertyName("updated_at")]
+        [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
 
         public ItineraryDto() { }
