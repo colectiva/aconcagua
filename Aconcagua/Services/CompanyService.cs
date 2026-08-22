@@ -5,6 +5,10 @@ using System.Text;
 
 namespace Aconcagua.Services {
     public interface CompanyService {
+
+        ApiRequest<SpringPageRes<EmbeddedCompanies>, Page<Company>> SpringList();
+
+        [Obsolete]
         Task<List<Company>> List();
 
     }

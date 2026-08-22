@@ -9,12 +9,28 @@ namespace Aconcagua.Services.Impl {
     public class CompanyServiceImpl : CompanyService {
         private readonly HttpClient _httpClient;
         private readonly AuthService _authService;
+        private readonly ApiService api;
 
         public CompanyServiceImpl(HttpClient httpClient, AuthService authService) {
             this._httpClient = httpClient;
             this._authService = authService;
+            this.api = new ApiServiceImpl(_httpClient, _authService);
         }
 
+        public ApiRequest<SpringPageRes<EmbeddedCompanies>, Page<Company>> SpringList() {
+            return api
+                .Get<SpringPageRes<EmbeddedCompanies>>("/api/companies")
+                .Json()
+                .Map(res => {
+                    var page = new Page<Company>();
+                    foreach (var item in res.Embedded.Companies) {
+                        page.Content.Add(item);
+                    }
+                    return page;
+                });
+        }
+
+        [Obsolete]
         public async Task<List<Company>> List() {
             try {
                 var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/companies/");
@@ -26,6 +42,8 @@ namespace Aconcagua.Services.Impl {
                 return new List<Company>();
             }
         }
+
+
 
     }
 }
