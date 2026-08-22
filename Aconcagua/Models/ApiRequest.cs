@@ -26,7 +26,7 @@ namespace Aconcagua.Models {
         private Action<T>? _onSuccess;
         private Action<HttpStatusCode>? _onEmptyResponse;
         private Action<ApiUnprocessableEntityErrorResponse>? _onValidationError;
-        private Action<ApiFatalErrorResponse>? _onFatalError = ErrorHandler.Default();
+        private Action<ApiFatalErrorResponse>? _onFatalError = ErrorHandler.Detailed(HttpErrorTemplate.Default());
         private bool _expectNoContent;
 
         public ApiRequest(
@@ -217,11 +217,12 @@ namespace Aconcagua.Models {
                         $"<--- EXCEPCIÓN: {ex.Message}\n"
                     );
                 }
-                _onFatalError?.Invoke(
-                    new ApiFatalErrorResponse {
-                        Message = $"Error de conexión: {ex.Message}"
-                    }
-                );
+                _onFatalError?.Invoke(new ApiFatalErrorResponse {
+                    Status = null,
+                    Message = ex.GetType().Name,
+                    Exception = $"{ex.GetType().Name}: {ex.Message}",
+                    File = ex.StackTrace
+                });
             }
         }
     }

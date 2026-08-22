@@ -16,7 +16,7 @@ namespace Aconcagua.Models {
 
     public class ApiFatalErrorResponse {
         [JsonIgnore]
-        public HttpStatusCode Status { get; set; }
+        public HttpStatusCode? Status { get; set; }
 
         [JsonPropertyName("message")]
         public string? Message { get; set; }
@@ -35,6 +35,13 @@ namespace Aconcagua.Models {
 
         public ApiFatalErrorResponse() { }
 
+        public string PrintFullError() {
+            var header = $"[{Status?.ToString()??""}] {Message}\nExcepción: {Exception} en {File}:{Line}\n\nTraza:\n";
+            var traceOutput = Trace != null ? string.Join(Environment.NewLine, Trace) : "Sin traza.";
+
+            return header + traceOutput;
+        }
+
     }
 
     public class ApiErrorTrace {
@@ -52,6 +59,14 @@ namespace Aconcagua.Models {
 
         [JsonPropertyName("type")]
         public string? Type { get; set; }
+
+        public override string ToString() {
+            var location = File != null ? $"{File}:{Line??0}" : "Ubicación desconocida";
+            var method = Class != null ? $"{Class}.{Function}()" : Function;
+
+            return $"[{Type ?? "Error"}] {method} en {location}";
+        }
+
     }
     public class ApiResponse<T> {
 

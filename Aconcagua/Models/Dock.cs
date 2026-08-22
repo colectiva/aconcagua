@@ -10,7 +10,9 @@ namespace Aconcagua.Models {
     public class DockDto {
         public int Id { get; set; }
         public string Name { get; set; }
+        [JsonConverter(typeof(DoubleOrStringConverter))]
         public double Latitude { get; set; }
+        [JsonConverter(typeof(DoubleOrStringConverter))]
         public double Longitude { get; set; }
 
         [JsonConverter(typeof(DoubleOrStringConverter))]

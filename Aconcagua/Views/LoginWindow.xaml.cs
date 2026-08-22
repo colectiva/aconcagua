@@ -2,6 +2,7 @@
 using Aconcagua.Services;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -45,21 +46,26 @@ namespace Aconcagua.Views {
             // en tu AuthService / HttpClient antes de hacer el LoginAsync.
             // _authService.SetBaseUrl(baseUrl); 
 
-            bool success = await _authService.LoginAsync(email, password, baseUrl);
+            await _authService
+                .Login(email, password, baseUrl)
+                .Ok(data => {
+                    if (ChkRemember.IsChecked == true) {
+                        _credentialManager.SaveAccount(new SavedAccount {
+                            Email = email,
+                            Password = password,
+                            BaseUrl = baseUrl
+                        });
+                    }
+                    DialogResult = true;
+                })
+                .FatalError(err => {
+                    BtnLogin.IsEnabled = true;
+                    Debug.WriteLine($"EXCEPTION MESSAGE $$: {err.Message}");
+                    Debug.WriteLine($"EXCEPTION EXCEPTI $$: {err.Exception}");
+                    ErrorHandler.Detailed(HttpErrorTemplate.Default().With(err))(err);
+                })
+                .RunAsync();
 
-            if (success) {
-                if (ChkRemember.IsChecked == true) {
-                    _credentialManager.SaveAccount(new SavedAccount {
-                        Email = email,
-                        Password = password,
-                        BaseUrl = baseUrl
-                    });
-                }
-                DialogResult = true;
-            } else {
-                ShowError("Credenciales inválidas o servidor no alcanzable.");
-                BtnLogin.IsEnabled = true;
-            }
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e) {

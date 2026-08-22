@@ -41,7 +41,7 @@ namespace Aconcagua.Views.Itinerary {
                 .Ok(data => {
                     LstItineraries.ItemsSource = data;
                 })
-                .FatalError(ErrorHandler.Default())
+                .FatalError(ErrorHandler.Detailed())
                 .RunAsync();
         }
 

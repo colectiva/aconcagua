@@ -33,6 +33,7 @@ namespace Aconcagua {
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayService _mos;
+        private readonly PolygonHelper _polygonHelper;
         private readonly ShareHelper sh;
         private readonly StatusLogger s;
         #endregion
@@ -64,6 +65,8 @@ namespace Aconcagua {
             _itineraryService = itineraryService;
             _routeService = routeService;
             _queryService = queryService;
+            _polygonHelper = new PolygonHelper(MapControl);
+            _polygonHelper.OnPolygonRightClicked += PolygonHelper_OnPolygonRightClicked;
 
             s = new StatusLogger(this);
             sh = new ShareHelper(s);
@@ -83,6 +86,35 @@ namespace Aconcagua {
 
 
         #region Eventos
+
+        private void MapControl_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+            if (_polygonHelper.IsDrawing) {
+                var mousePosition = e.GetPosition(MapControl);
+                var latLng = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
+                _polygonHelper.AddPoint(latLng);
+                e.Handled = true;
+            }
+        }
+
+        private void BtnStartDrawing_Click(object sender, RoutedEventArgs e) {
+            _polygonHelper.StartDrawing();
+            this.EndDrawingPolygon_MenuItem.Visibility = Visibility.Visible;
+            this.StartDrawingPolygon_MenuItem.Visibility = Visibility.Collapsed;
+            s.Log("Modo dibujo activado. Haz clic izquierdo para añadir puntos.");
+        }
+
+        private void BtnFinishDrawing_Click(object sender, RoutedEventArgs e) {
+            this.EndDrawingPolygon_MenuItem.Visibility = Visibility.Collapsed;
+            this.StartDrawingPolygon_MenuItem.Visibility = Visibility.Visible;
+            _polygonHelper.FinishDrawing("Zona Norte"); // Puedes abrir un InputBox para pedir el nombre
+            s.Log("Polígono guardado.");
+        }
+
+        private void PolygonHelper_OnPolygonRightClicked(PolygonModel polygon, PointLatLng clickPosition) {
+            // Aquí puedes abrir un menú contextual específico para el polígono
+            s.Log($"Clic derecho en polígono: {polygon.Name}");
+            // Ejemplo: _polygonHelper.DeletePolygon(polygon.Id);
+        }
 
         #region Eventos de MarkerRepository
 
@@ -431,6 +463,8 @@ namespace Aconcagua {
             MapControl.DragButton = MouseButton.Left;
             MapControl.IgnoreMarkerOnMouseWheel = true;
             MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
+            MapControl.PreviewMouseLeftButtonDown += MapControl_MouseLeftButtonDown;
+
         }
         #endregion
 

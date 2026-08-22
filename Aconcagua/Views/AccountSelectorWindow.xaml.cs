@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Helpers;
 using Aconcagua.Services;
+using System.Buffers.Text;
 using System.Windows;
 using System.Windows.Input;
 
@@ -25,6 +26,19 @@ namespace Aconcagua.Views {
                 // Aquí deberías configurar tu HttpClient/Servicios para usar 'selected.BaseUrl' antes de loguear
 
                 this.IsEnabled = false;
+
+                await _authService
+                    .Login(selected.Email, selected.Password, selected.BaseUrl)
+                    .Ok(data => {
+                        DialogResult = true;
+                    })
+                    .FatalError(err => {
+                        IsEnabled = true;
+                        ErrorHandler.Detailed(HttpErrorTemplate.Default())(err);
+                    })
+                    .RunAsync();
+
+                /*
                 bool success = await _authService.LoginAsync(selected.Email, selected.Password, selected.BaseUrl);
 
                 if (success) {
@@ -32,7 +46,7 @@ namespace Aconcagua.Views {
                 } else {
                     MessageBox.Show("Error al iniciar sesión con las credenciales guardadas.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     this.IsEnabled = true;
-                }
+                } //*/
             }
         }
 
