@@ -17,11 +17,15 @@ namespace Aconcagua.Services.Impl {
         private readonly AuthService _authService;
         private readonly ApiService api;
 
+        private readonly Paginator<Itinerary> paginator;
+
         public ItineraryServiceImpl(HttpClient httpClient, AuthService authService) {
             _httpClient = httpClient;
             _authService = authService;
             _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
             this.api = new ApiServiceImpl(httpClient, authService);
+
+
         }
 
         public string BuildDockURI(int dockId) {
@@ -36,6 +40,22 @@ namespace Aconcagua.Services.Impl {
             return api
                 .Get<SpringPageRes<EmbeddedItineraries>>("/api/itineraries")
                 .Json()
+                .Map(raw => {
+                    var page = new Page<Itinerary>();
+                    foreach (var el in raw.Embedded.Itineraries) {
+                        if (el != null)
+                            page.Content.Add(new Itinerary(el));
+                    }
+                    page.Pageable = raw.Page;
+                    return page;
+                });
+        }
+
+        public ApiRequest<SpringPageRes<EmbeddedItineraries>, Page<Itinerary>> SpringPage(int page, int size) {
+            return api
+                .Get<SpringPageRes<EmbeddedItineraries>>("/api/itineraries")
+                .Json()
+                .Query(new { page, size })
                 .Map(raw => {
                     var page = new Page<Itinerary>();
                     foreach (var el in raw.Embedded.Itineraries) {

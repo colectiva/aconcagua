@@ -63,6 +63,23 @@ namespace Aconcagua.Services.Impl {
                     return page;
                 });
         }
+
+        public ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringPage(int page, int size) {
+            return api
+                .Get<SpringPageRes<EmbeddedRoute>>("/api/routes")
+                .Query(new { projection = "populated", page, size })
+                .Json()
+                .Debug()
+                .Map(res => {
+                    var page = new Page<Route>();
+                    foreach (var item in res.Embedded.Routes) {
+                        page.Content.Add(new Route(item));
+                    }
+                    page.Pageable = res.Page;
+                    return page;
+                });
+        }
+
         public ApiRequest<SpringPageRes<EmbeddedSchedules>, Page<Schedule>> SpringGetSchedules(int id) {
             return api
                 .Get<SpringPageRes<EmbeddedSchedules>>($"/api/routes/{id}/schedules")

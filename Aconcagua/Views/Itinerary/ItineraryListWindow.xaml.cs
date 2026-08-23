@@ -27,30 +27,47 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly StatusLogger w;
 
+        private readonly Paginator<Models.Itinerary> paginator;
+
         public ItineraryListWindow(ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
             InitializeComponent();
             _itineraryService = itineraryService;
             w = statusLogger;
             this.itineraryLocalRepository = itineraryLocalRepository;
+
+            this.paginator = new Paginator<Models.Itinerary>().Loader(async (page, size) => {
+                var p = new Page<Models.Itinerary>();
+                await _itineraryService
+                    .SpringPage(page, size)
+                    .Debug()
+                    .Ok(c => {
+                        p = c;
+                    })
+                    .RunAsync();
+                return p;
+            });
+            MainPaginatorControl.Paginator = this.paginator;
+            LstItineraries.ItemsSource = paginator.Items;
             CargarItinerarios();
         }
 
         private async void CargarItinerarios() {
-            await _itineraryService
+            await paginator.Load();
+            /* await _itineraryService
                 .SpringList()
                 .Ok(data => {
                     LstItineraries.ItemsSource = data.Content;
                 })
                 .FatalError(ErrorHandler.Detailed())
-                .RunAsync();
+                .RunAsync(); //*/
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (LstItineraries.SelectedItem is Models.Itinerary seleccionado) {
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
-                propertiesView.Visibility = Visibility.Visible;
-                propertiesView.Load(seleccionado);
                 await itineraryLocalRepository.LoadItinerary(seleccionado);
+                // propertiesView.Visibility = Visibility.Visible;
+                // propertiesView.Load(seleccionado);
             }
             return;
         }
@@ -122,6 +139,39 @@ namespace Aconcagua.Views.Itinerary {
             if (current == null) return;
             await itineraryLocalRepository.DownloadStopovers();
 
+        }
+
+        private async void NextPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Next();
+        }
+
+        private async void PrevPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Previous();
+
+        }
+
+        private async void LastPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Last();
+
+        }
+
+        private async void FirstPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.First();
+
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e) {
+
+        }
+
+        private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
+            var current = itineraryLocalRepository.current;
+            if (current == null) return;
+            var window = new ItineraryPropertiesWindow(current, _itineraryService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            window.Show();
         }
     }
 }

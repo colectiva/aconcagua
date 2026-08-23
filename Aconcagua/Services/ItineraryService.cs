@@ -8,6 +8,7 @@ namespace Aconcagua.Services {
 
         ApiRequest<ItineraryDto, Itinerary> SpringFind(int id);
         ApiRequest<SpringPageRes<EmbeddedItineraries>, Page<Itinerary>> SpringList();
+        ApiRequest<SpringPageRes<EmbeddedItineraries>, Page<Itinerary>> SpringPage(int page, int size);
         ApiRequest<ItineraryDto, Itinerary> SpringCreate(int dockId, string name, string description);
         ApiRequest<ItineraryDto, Itinerary> SpringUpdate(int id, int dockId, string name, string description);
         ApiRequest<ItineraryDto, Itinerary> SpringDelete(int id);

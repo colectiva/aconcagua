@@ -1,7 +1,9 @@
 ﻿using Aconcagua.Helpers;
+using Aconcagua.Models;
 using Aconcagua.Services;
 using GMap.NET.WindowsPresentation;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
@@ -26,6 +28,8 @@ namespace Aconcagua.Views.Route {
         private readonly RouteLocalRepository _routeLocalRepository;
         private readonly StatusLogger w;
 
+        private readonly Paginator<Models.Route> paginator;
+
         public RouteListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, RouteService routeService, StatusLogger statusLogger, RouteLocalRepository routeLocalRepository, CompanyService companyService) {
             InitializeComponent();
             _companyService = companyService;
@@ -34,27 +38,52 @@ namespace Aconcagua.Views.Route {
             _markerDesignRepository = markerDesignRepository;
             w = statusLogger;
             _routeLocalRepository = routeLocalRepository;
-
+            paginator = new Paginator<Models.Route>()
+                .Loader(async (page, size) => {
+                    var p = new Page<Models.Route>();
+                    await _routeService
+                        .SpringPage(page, size)
+                        .Debug()
+                        .Ok(c => { p = c; })
+                        .RunAsync();
+                    return p;
+                });
+            LstRoutes.ItemsSource = paginator.Items;
+            MainPaginatorControl.Paginator = this.paginator;
             CargarRutas();
         }
 
         private async void CargarRutas() {
-            await _routeService
+            await this.paginator.Load();
+            /* await _routeService
                 .SpringList()
                 .Debug()
                 .Ok(list => {
                     LstRoutes.ItemsSource = list.Content;
                 })
-                .RunAsync();
+                .RunAsync(); // */
+        }
+
+        private void openProps() {
+
+            if (LstRoutes.SelectedItem is Models.Route selected) {
+                var window = new RoutePropertiesWindow(selected) {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                window.Show();
+            }
         }
 
         private async void LstRoutes_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (LstRoutes.SelectedItem is Models.Route seleccionado) {
+            if (LstRoutes.SelectedItem is Models.Route seleccionado){
+                await _routeLocalRepository.LoadRoute(seleccionado);
+            }
+            /* if (LstRoutes.SelectedItem is Models.Route seleccionado) {
                 w.Log($"Ruta seleccionada: #{seleccionado.Id}");
                 routePropertiesView.Visibility = Visibility.Visible;
                 routePropertiesView.Load(seleccionado);
-                await _routeLocalRepository.LoadRoute(seleccionado);
-            }
+            } //*/
         }
 
         private void Edit(Models.Route selected) {
@@ -131,6 +160,10 @@ namespace Aconcagua.Views.Route {
             var selected = _routeLocalRepository.current;
             if (selected == null) return;
             await _routeLocalRepository.DownloadSchedules();
+        }
+
+        private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
+            openProps();
         }
     }
 }

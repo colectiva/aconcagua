@@ -4,29 +4,37 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" Icon="/Assets/favicon.ico"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Itinerary"
+        xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Itinerarios"  Height="480" Width="700">
+        Title="Itinerarios"  Height="250" Width="320">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1*" />
-            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <local:ItineraryPropertiesView 
+        <!--<local:ItineraryPropertiesView 
             x:Name="propertiesView" 
             Visibility="Collapsed" 
             Grid.Column="1"
             EditRequested="propertiesView_EditRequested"
             DeleteRequested="propertiesView_DeleteRequested"
             ReloadStopoversRequested="propertiesView_ReloadStopoversRequested"
-            />
+            /> -->
 
-        <ScrollViewer Grid.Column="0">
-            <ListBox x:Name="LstItineraries" 
-         BorderThickness="1" 
-         BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
-         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-         SelectionChanged="LstItineraries_SelectionChanged">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <controls:PaginatorControl HorizontalAlignment="Stretch" Height="30"
+                                       BorderThickness="0,1,0,0"
+                                       BorderBrush="LightGray" Grid.Row="1" Margin="0,0" x:Name="MainPaginatorControl" />
+            <ListBox Grid.Row="0" x:Name="LstItineraries" 
+                     BorderThickness="1" 
+                     BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="LstItineraries_SelectionChanged">
 
                 <ListBox.ItemContainerStyle>
                     <!-- Estilo para que el ítem ocupe todo el ancho y tenga cursor de mano -->
@@ -49,6 +57,8 @@
                                 <ContextMenu>
                                     <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
                                     <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
+                                    <Separator />
+                                    <MenuItem Header="Propiedades" x:Name="PropertiesItem" Click="PropertiesItem_Click" />
                                 </ContextMenu>
                             </Border.ContextMenu>
                             <StackPanel>
@@ -71,6 +81,6 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </ScrollViewer>
+        </Grid>
     </Grid>
 </Window>

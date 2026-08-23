@@ -7,11 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>favicon.ico</ApplicationIcon>
-	<VersionPrefix>2.0.0</VersionPrefix>
+	<VersionPrefix>2.1.0</VersionPrefix>
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="Assets\favicon.ico" />
+    <None Remove="Views\App\Aconcagua.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,6 +21,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\favicon.ico" />
+    <Resource Include="Views\App\Aconcagua.png" />
   </ItemGroup>
 
   <ItemGroup>
