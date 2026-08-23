@@ -37,16 +37,16 @@ namespace Aconcagua.Views.Itinerary {
 
         private async void CargarItinerarios() {
             await _itineraryService
-                .List()
+                .SpringList()
                 .Ok(data => {
-                    LstItineraries.ItemsSource = data;
+                    LstItineraries.ItemsSource = data.Content;
                 })
                 .FatalError(ErrorHandler.Detailed())
                 .RunAsync();
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (LstItineraries.SelectedItem is ItineraryDto seleccionado) {
+            if (LstItineraries.SelectedItem is Models.Itinerary seleccionado) {
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
                 propertiesView.Visibility = Visibility.Visible;
                 propertiesView.Load(seleccionado);
@@ -55,7 +55,7 @@ namespace Aconcagua.Views.Itinerary {
             return;
         }
 
-        private void Edit(ItineraryDto selected) {
+        private void Edit(Models.Itinerary selected) {
             Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
             var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
                 Owner = this,
@@ -72,12 +72,12 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Itinerary selected) {
                 Edit(selected);
             }
         }
 
-        private async Task Delete(ItineraryDto selected) {
+        private async Task Delete(Models.Itinerary selected) {
             var confirmacion = MessageBox.Show(
                     $"¿Eliminar el itinerario '{selected.Name}'?",
                     "Confirmar eliminación",
@@ -86,9 +86,9 @@ namespace Aconcagua.Views.Itinerary {
 
             if (confirmacion == MessageBoxResult.Yes) {
                 await _itineraryService
-                    .Delete(selected.Id)
-                    .NoContent(s => {
-                        if (LstItineraries.ItemsSource is List<ItineraryDto> listaActual) {
+                    .SpringDelete(selected.Id)
+                    .Ok(s => {
+                        if (LstItineraries.ItemsSource is List<Models.Itinerary> listaActual) {
                             listaActual.Remove(selected);
                             LstItineraries.Items.Refresh();
                             itineraryLocalRepository.ClearCurrentItinerary();
@@ -100,7 +100,7 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is ItineraryDto selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Itinerary selected) {
                 await Delete(selected);
             }
         }

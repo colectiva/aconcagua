@@ -17,10 +17,10 @@ namespace Aconcagua.Helpers {
         private readonly GMapControl mapControl;
         private readonly ItineraryService itineraryService;
         private readonly MarkerDesignRepository markerDesignRepository;
-        public ItineraryDto? current { get; set; }
+        public Itinerary? current { get; set; }
         private readonly Dictionary<int, Stopover> _repository = new();
 
-        public event EventHandler<ItineraryDto?>? OnItineraryStateChanged;
+        public event EventHandler<Itinerary?>? OnItineraryStateChanged;
 
 
         public ItineraryLocalRepository(MapOverlayService mos, GMapControl mapControl, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
@@ -33,12 +33,12 @@ namespace Aconcagua.Helpers {
         public void ClearCurrentItinerary() {
             markerDesignRepository.ToggleItineraryMode(false);
             foreach (var stopover in _repository.Values) {
-                var dockMarker = markerDesignRepository.GetById(stopover.DockId);
+                var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
                 dockMarker?.RemoveStopover(stopover.Id);
             }
             if(current != null) {
 
-                DockMarker marker = markerDesignRepository.GetById(current.DockId);
+                DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
                 marker.ClearStopovers();
             }
             _repository.Clear();
@@ -50,7 +50,7 @@ namespace Aconcagua.Helpers {
         public void RemoveStopover(int stopoverId) {
             if (_repository.TryGetValue(stopoverId, out var stopover)) {
                 // Sacarlo del mapa
-                var dockMarker = markerDesignRepository.GetById(stopover.DockId);
+                var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
                 dockMarker?.RemoveStopover(stopoverId);
 
                 // Sacarlo de la memoria
@@ -60,22 +60,27 @@ namespace Aconcagua.Helpers {
 
         public async Task LoadItinerary(int itineraryId) {
             ClearCurrentItinerary(); // Borra el anterior si había uno
-
-            current = await itineraryService.findById(itineraryId);
-            if (current != null) {
-                markerDesignRepository.ToggleItineraryMode(true);
+            await itineraryService
+                .SpringFind(itineraryId)
+                .Ok(el => {
+                    current = el;
+                    if (current != null) {
+                        markerDesignRepository.ToggleItineraryMode(true);
+                        OnItineraryStateChanged?.Invoke(this, current);
+                    }
+                })
+                .RunAsync();
+            if(current != null)
                 await DownloadStopovers();
-                OnItineraryStateChanged?.Invoke(this, current);
-            }
         }
 
-        public async Task LoadItinerary(ItineraryDto data) {
+        public async Task LoadItinerary(Itinerary data) {
             ClearCurrentItinerary();
             current = data;
             if (current != null) {
                 OnItineraryStateChanged?.Invoke(this, current);
                 markerDesignRepository.ToggleItineraryMode(true);
-                DockMarker marker = markerDesignRepository.GetById(current.DockId);
+                DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
                 marker.setFirstStopover();
                 foreach (var m in markerDesignRepository.GetAllMarkers()) {
                     DockMarker dockMarker = m.Shape as DockMarker;
@@ -88,7 +93,8 @@ namespace Aconcagua.Helpers {
 
         public bool NeedsUpdate(Stopover stopover) {
             if (_repository.TryGetValue(stopover.Id, out var existing)) {
-                return existing.UpdatedAt != stopover.UpdatedAt;
+                return true;
+                //return existing.UpdatedAt != stopover.UpdatedAt;
             }
             return true;
         }
@@ -99,7 +105,7 @@ namespace Aconcagua.Helpers {
             _repository[stopover.Id] = stopover;
 
             // Buscar el control del muelle en el mapa y pasarle la data
-            var dockMarker = markerDesignRepository.GetById(stopover.DockId);
+            var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
             if (dockMarker != null) {
                 dockMarker.AddOrUpdateStopover(stopover);
             }
@@ -117,7 +123,7 @@ namespace Aconcagua.Helpers {
         public async Task DownloadStopovers() {
             if (current == null) return;
             await itineraryService
-                .GetStopovers(current.Id)
+                .SpringGetStopovers(current.Id)
                 .Ok(list => list.ForEach(AddOrUpdate))
                 .RunAsync();
         }

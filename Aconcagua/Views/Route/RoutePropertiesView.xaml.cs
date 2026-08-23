@@ -30,6 +30,7 @@ namespace Aconcagua.Views.Route {
 
             var items = new[] {
                 // new { Category = "Descripción", Name = "Descripción", Value = "Ruta a la montaña" },
+                new { Category = "Descripción", Name = "Nombre", Value = data.Name },
                 new { Category = "Descripción", Name = "Descripción", Value = data.Description },
                 new { Category = "Descripción", Name = "ID", Value = data.Id.ToString() },
                 new { Category = "Descripción", Name = "Disponibilidad", Value = data.Availability.ToString() },

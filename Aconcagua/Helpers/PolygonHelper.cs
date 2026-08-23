@@ -29,7 +29,7 @@ namespace Aconcagua.Helpers {
 
         public PolygonHelper(GMapControl mapControl) {
             _mapControl = mapControl;
-            LoadFromFile();
+            // LoadFromFile();
         }
 
         #region Dibujo

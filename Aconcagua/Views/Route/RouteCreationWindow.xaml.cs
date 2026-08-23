@@ -24,7 +24,7 @@ namespace Aconcagua.Views.Route {
         public Models.Route? Created { get; set; } = null;
         public RouteCreationViewModel ViewModel { get; set; }
 
-        public RouteCreationWindow(ItineraryDto itinerary, CompanyService companyService, RouteService routeService) {
+        public RouteCreationWindow(Models.Itinerary itinerary, CompanyService companyService, RouteService routeService) {
             InitializeComponent();
             this.companyService = companyService;
             ViewModel = new RouteCreationViewModel(itinerary, routeService);

@@ -52,7 +52,12 @@ namespace Aconcagua.Views.Company {
 
         public async void LoadDataAsync(CompanyService companyService) {
             IsBusy = true;
-            CmbCompanies.ItemsSource = await companyService.List();
+            await companyService
+                .SpringList()
+                .Ok(page => {
+                    CmbCompanies.ItemsSource = page.Content;
+                })
+                .RunAsync();
             IsBusy = false;
         }
 

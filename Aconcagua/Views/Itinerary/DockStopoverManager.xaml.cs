@@ -22,7 +22,7 @@ namespace Aconcagua.Views.Itinerary {
     /// </summary>
     public partial class DockStopoverManager : Window, INotifyPropertyChanged, LoggableWindow {
         private readonly Models.Dock _targetDock;
-        private readonly ItineraryDto _currentItinerary;
+        private readonly Models.Itinerary _currentItinerary;
         private readonly ItineraryService _itineraryService;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
@@ -47,7 +47,7 @@ namespace Aconcagua.Views.Itinerary {
         // Propiedad invertida para enlazar fácil al IsEnabled
         public bool IsNotBusy => !IsBusy;
 
-        public DockStopoverManager(Models.Dock dock, ItineraryDto currentItinerary, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
+        public DockStopoverManager(Models.Dock dock, Models.Itinerary currentItinerary, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
             InitializeComponent();
             _targetDock = dock;
             _currentItinerary = currentItinerary;
@@ -63,10 +63,10 @@ namespace Aconcagua.Views.Itinerary {
         private async void LoadDataAsync() {
             IsBusy = true;
             await _itineraryService
-                .GetStopovers(_currentItinerary.Id)
+                .SpringGetStopovers(_currentItinerary.Id)
                 .Ok(allStopovers => {
                     // _stopovers = allStopovers.Where(s => s.DockId == _targetDock.Id).ToList();
-                    _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.DockId == _targetDock.Id));
+                    _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.Dock.Id == _targetDock.Id));
                     _markerDesignRepository.Find(_targetDock.Id, marker => {
                         marker.ClearStopovers();
                         foreach (var stopover in _stopovers) {
@@ -86,7 +86,7 @@ namespace Aconcagua.Views.Itinerary {
             TimeSpan? val = TxtDistanceInput.Value;
             if (val == null) return;
             await _itineraryService
-                .AddStopover(_currentItinerary.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
+                .SpringAddStopover(_currentItinerary.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
                 .Debug()
                 .Ok(stopover => {
                     logger.Log("Parada registrada con éxito!");
@@ -129,7 +129,7 @@ namespace Aconcagua.Views.Itinerary {
             if (LstStopovers.SelectedItem is Stopover selected) {
                 Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");
                 await _itineraryService
-                    .DeleteStopover(selected.Id)
+                    .SpringDeleteStopover(selected.Id)
                     .NoContent(status => {
                         int ppl = ((int)status);
                         if (ppl >= 200 && ppl < 300) {

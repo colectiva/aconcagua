@@ -214,15 +214,15 @@ namespace Aconcagua {
             await _dockService
                 .FindNearestDocks(_rightClickPosition, 5)
                 .Ok(data => {
-                    if (data == null || data.Count == 0) {
+                    if (data == null || data.Content.Count == 0) {
                         s.Log("No se encontraron muelles cercanos.");
                         return;
                     }
-                    foreach (var dock in data) {
+                    foreach (var dock in data.Content) {
                         _markerRepository.AddOrUpdate(dock);
                         _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
                     }
-                    s.Log($"Se trazaron rutas a los {data.Count} muelles más cercanos.");
+                    s.Log($"Se trazaron rutas a los {data.Content.Count} muelles más cercanos.");
                 })
                 .RunAsync();
 
@@ -361,7 +361,7 @@ namespace Aconcagua {
         /// <param name="e"></param>
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
             ConfigureMap();
-            OpenLoginModal();
+             // OpenLoginModal(); // TODO: Habilitar cuando se implemente autenticación
             await _markerRepository.RefreshDocks();
         }
 
@@ -389,7 +389,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="data"></param>
-        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, ItineraryDto? data) {
+        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Itinerary? data) {
             Dispatcher.Invoke(() => {
                 var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
                 CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;

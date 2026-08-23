@@ -7,6 +7,41 @@ using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models {
 
+    public class Page<T> {
+        public List<T> Content { get; set; } = new List<T>();
+        public PageData Pageable { get; set; }
+
+        public Page() { }
+
+    }
+
+    public class PageData {
+        public int Number { get; set; }
+        public int Size { get; set; }
+        public int TotalElements { get; set; }
+        public int TotalPages { get; set; }
+        public PageData() { }
+    }
+
+    public class SpringPageRes<E> {
+        [JsonPropertyName("_embedded")]
+        public E Embedded { get; set; }
+        public PageData Page { get; set; }
+        public SpringPageRes() { }
+
+    }
+
+    public class SpringRes<E> {
+        [JsonPropertyName("_embedded")]
+        public E Embedded { get; set; }
+
+        public SpringRes() { }
+    }
+
+
+
+
+
     public class ApiUnprocessableEntityErrorResponse {
         [JsonPropertyName("message")]
         public string? Message { get; set; }

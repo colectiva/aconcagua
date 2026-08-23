@@ -26,7 +26,7 @@ namespace Aconcagua.Services.Impl {
         public bool IsAuthenticated { get; private set; }
         public string Token { get; private set; }
 
-        public string BaseUrl { get; private set; } = "http://localhost:8000";
+        public string BaseUrl { get; private set; } = "http://localhost:8081";
 
 
         public void SetBaseUrl(string url) {
@@ -41,7 +41,7 @@ namespace Aconcagua.Services.Impl {
         public async Task<bool> LoginAsync(string email, string password, string baseUrl) {
             try {
                 var request = new LoginRequest { Email = email, Password = password };
-                var response = await _httpClient.PostAsJsonAsync($"{baseUrl}/login", request);
+                var response = await _httpClient.PostAsJsonAsync($"{baseUrl}/api/login", request);
 
                 if (!response.IsSuccessStatusCode)
                     return false;
@@ -63,7 +63,7 @@ namespace Aconcagua.Services.Impl {
 
         public ApiRequest<LoginResponse, LoginResponse> Login(string email, string password, string baseUrl) {
             return ApiRequest
-                .Create<LoginResponse, LoginResponse>(_httpClient, $"{baseUrl}/login", HttpMethod.Post)
+                .Create<LoginResponse, LoginResponse>(_httpClient, $"{baseUrl}/api/login", HttpMethod.Post)
                 .SetPayload(new LoginRequest { Email = email, Password = password })
                 .Json()
                 .Debug()

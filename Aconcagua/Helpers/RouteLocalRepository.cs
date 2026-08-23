@@ -18,7 +18,7 @@ namespace Aconcagua.Helpers {
         private readonly MarkerDesignRepository markerDesignRepository;
 
         public Route? current { get; set; }
-        private readonly Dictionary<int, ScheduleDto> _repository = new();
+        private readonly Dictionary<int, Schedule> _repository = new();
 
         public event EventHandler<Route?>? OnRouteStateChanged;
 
@@ -33,7 +33,7 @@ namespace Aconcagua.Helpers {
             markerDesignRepository.ToggleRouteMode(false); // Asumiendo que crearás este método similar a ToggleItineraryMode
 
             foreach (var schedule in _repository.Values) {
-                var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+                var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
                 dockMarker?.RemoveSchedule(schedule.Id); // Necesitarás agregar este método en DockMarker
             }
 
@@ -44,7 +44,7 @@ namespace Aconcagua.Helpers {
 
         public void RemoveSchedule(int scheduleId) {
             if (_repository.TryGetValue(scheduleId, out var schedule)) {
-                var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+                var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
                 dockMarker?.RemoveSchedule(scheduleId);
                 _repository.Remove(scheduleId);
             }
@@ -53,7 +53,7 @@ namespace Aconcagua.Helpers {
         public async Task LoadRoute(int routeId) {
             ClearCurrentRoute();
             await routeService
-                .Find(routeId)
+                .SpringFind(routeId)
                 .Ok(x => { 
                     current = x;
                 })
@@ -82,19 +82,19 @@ namespace Aconcagua.Helpers {
             }
         }
 
-        public bool NeedsUpdate(ScheduleDto schedule) {
+        public bool NeedsUpdate(Schedule schedule) {
             if (_repository.TryGetValue(schedule.Id, out var existing)) {
-                return existing.UpdatedAt != schedule.UpdatedAt;
+                return true; // return existing.UpdatedAt != schedule.UpdatedAt;
             }
             return true;
         }
 
-        public void AddOrUpdate(ScheduleDto schedule) {
+        public void AddOrUpdate(Schedule schedule) {
             if (!NeedsUpdate(schedule)) return;
 
             _repository[schedule.Id] = schedule;
 
-            var dockMarker = markerDesignRepository.GetById(schedule.DockId);
+            var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
             if (dockMarker != null) {
                 Debug.WriteLine($"Schedule #{schedule.Id} en AddOrUpdate.");
                 dockMarker.AddOrUpdateSchedule(schedule); // Necesitarás este método en DockMarker
@@ -116,9 +116,9 @@ namespace Aconcagua.Helpers {
         public async Task DownloadSchedules() {
             if (current == null) return;
             await routeService
-                .GetSchedules(current.Id)
+                .SpringGetSchedules(current.Id)
                 .Ok(list => {
-                    foreach (var schedule in list) {
+                    foreach (var schedule in list.Content) {
                         AddOrUpdate(schedule);
                     }
                 })
