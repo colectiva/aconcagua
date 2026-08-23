@@ -43,13 +43,11 @@ namespace Aconcagua.Models {
         public int Id { get; set; }
         [JsonConverter(typeof(DoubleOrStringConverter))]
         public double Distance { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
-        [JsonPropertyName("itinerary_id")]
+        [JsonIgnore]
         public int ItineraryId { get; set; }
         [JsonPropertyName("itinerary")]
         public ItineraryDto Itinerary { get; set; }
-        [JsonPropertyName("dock_id")]
+        [JsonIgnore]
         public int DockId { get; set; }
         [JsonPropertyName("dock")]
         public DockDto Dock { get; set; }
@@ -60,12 +58,7 @@ namespace Aconcagua.Models {
     public class Stopover {
         public int Id { get; set; }
         public TimeSpan Distance { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
-        public int Order { get; set; }
-        public int ItineraryId { get; set; }
-        public int DockId { get; set; }
-        public ItineraryDto Itinerary { get; set; }
+        public Itinerary Itinerary { get; set; }
         public Models.Dock Dock { get; set; }
 
         public Stopover() { }
@@ -73,13 +66,13 @@ namespace Aconcagua.Models {
         public Stopover(StopoverDto dto) {
             Id = dto.Id;
             Distance = TimeSpan.FromSeconds(dto.Distance);
-            CreatedAt = dto.CreatedAt;
-            UpdatedAt = dto.UpdatedAt;
-            ItineraryId = dto.ItineraryId;
-            Itinerary = dto.Itinerary;
-            DockId = dto.DockId;
+            Itinerary = new Itinerary(dto.Itinerary);
             Dock = Models.Dock.Create(dto.Dock);
         }
+    }
+
+    public class EmbeddedStopovers {
+        public List<StopoverDto> Stopovers { get; set; }
     }
 
 }

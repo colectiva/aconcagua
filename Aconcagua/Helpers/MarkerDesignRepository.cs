@@ -55,10 +55,10 @@ namespace Aconcagua.Helpers {
         public async Task RefreshDocks() {
             s.Log("Actualizando muelles...");
             await _dockService
-                .List()
+                .SpringList()
                 .Debug()
                 .Ok(list => {
-                    foreach (var dock in list) AddOrUpdate(dock);
+                    foreach (var dock in list.Content) AddOrUpdate(dock);
                 })
                 .RunAsync();
             /*

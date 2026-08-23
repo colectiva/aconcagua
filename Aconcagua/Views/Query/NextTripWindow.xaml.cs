@@ -78,10 +78,14 @@ namespace Aconcagua.Views.Query {
                 Weekday = (char)CbWeekday.SelectedValue
             };
 
-            var viajes = await _queryService.FindNextTrip(request);
-            LstTrips.ItemsSource = viajes;
+            await _queryService
+                .SpringFindNextTrip(request)
+                .Ok(x => {
+                    LstTrips.ItemsSource = x;
+                    _logger.Log($"Se encontraron {x.Count} resultados.");
+                })
+                .RunAsync();
 
-            _logger.Log($"Se encontraron {viajes.Count} resultados.");
         }
 
         private void BtnSearch_Click(object sender, RoutedEventArgs e) {

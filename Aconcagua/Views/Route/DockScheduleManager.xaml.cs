@@ -23,7 +23,7 @@ namespace Aconcagua.Views.Route {
         private readonly MarkerDesignRepository _markerDesignRepository;
 
         // private List<ScheduleDto> _schedules = new();
-        private ObservableCollection<ScheduleDto> _schedules = new();
+        private ObservableCollection<Schedule> _schedules = new();
         TextBlock LoggableWindow.LogText => this.LogText;
         private readonly StatusLogger logger;
 
@@ -58,9 +58,10 @@ namespace Aconcagua.Views.Route {
             IsBusy = true;
 
             await _routeService
-                .GetSchedules(_currentRoute.Id)
-                .Ok(allSchedules => {
-                    _schedules = new ObservableCollection<ScheduleDto>(allSchedules.Where(s => s.DockId == _targetDock.Id).OrderBy(s => s.Time));
+                .SpringGetSchedules(_currentRoute.Id)
+                .Ok(x => {
+                    var allSchedules = x.Content;
+                    _schedules = new ObservableCollection<Schedule>(allSchedules.Where<Schedule>(s => s.Dock.Id == _targetDock.Id).OrderBy(s => s.Time));
                     _markerDesignRepository.Find(_targetDock.Id, marker => {
                         marker.ClearSchedules(); 
                         foreach (var schedule in _schedules) {
@@ -84,7 +85,7 @@ namespace Aconcagua.Views.Route {
             }
             TimeOnly timeOnly = TimeOnly.FromDateTime(val.Value);
             await _routeService
-                .CreateSchedule(_currentRoute.Id, _targetDock.Id, timeOnly)
+                .SpringCreateSchedule(_currentRoute.Id, _targetDock.Id, timeOnly)
                 .Ok(createdSchedule => {
                     logger.Log("Horario registrado con éxito!"); 
                     TxtTimeInput.Text = "00:00:00";
@@ -102,13 +103,13 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is ScheduleDto selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Schedule selected) {
                 IsBusy = true;
                 logger.Log("Eliminando horario...");
 
                 await _routeService
-                    .DeleteSchedule(selected.Id)
-                    .NoContent(status => {
+                    .SpringDeleteSchedule(selected.Id)
+                    .Ok(s => {
                         logger.Log("Horario eliminado con éxito!");
                         IsBusy = false;
                         _schedules.Remove(selected);

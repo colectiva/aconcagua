@@ -13,8 +13,15 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
+            <TextBlock Margin="0,5,0,0">Nombre:</TextBlock>
+            <xctk:WatermarkTextBox x:Name="nameTxt" Watermark="Ej.: Recorrido 456-1"
+                   TextWrapping="Wrap" 
+                   AcceptsReturn="True"
+                   Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                   VerticalScrollBarVisibility="Auto"
+                   Grid.Row="1" Margin="0,5" />
             <TextBlock Margin="0,5,0,0">Descripción:</TextBlock>
-            <xctk:WatermarkTextBox x:Name="descriptionTxt" Watermark="Ej: Tigre a Paraná matutino de los martes"
+            <xctk:WatermarkTextBox x:Name="descriptionTxt" Watermark="Ej.: Tigre a Paraná matutino de los martes"
                    TextWrapping="Wrap" 
                    AcceptsReturn="True"
                    Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"

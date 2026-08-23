@@ -48,19 +48,22 @@
                                     <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
                                 </ContextMenu>
                             </Border.ContextMenu>
-                            <StackPanel Orientation="Horizontal">
-                                <!-- Descripción de la Ruta -->
-                                <TextBlock Text="{Binding Id}" 
-                            FontSize="10" 
-                            Foreground="#666666" 
-                            Margin="3"
-                            TextTrimming="CharacterEllipsis" 
-                            />
-                                <!-- Título de la Ruta -->
+                            <StackPanel Orientation="Vertical">
+
+                                <!-- Título en negrita -->
+                                <TextBlock Text="{Binding Name}" 
+                                   FontWeight="SemiBold" 
+                                   FontSize="13" 
+                                   Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
+                                   TextTrimming="CharacterEllipsis"/>
+
+                                <!-- Descripción secundaria -->
                                 <TextBlock Text="{Binding Description}" 
-                           FontSize="12" Margin="2"
-                           Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
-                           TextTrimming="CharacterEllipsis"/>
+                                   FontSize="11" 
+                                   Foreground="#666666" 
+                                   Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis" 
+                                   />
 
 
                             </StackPanel>

@@ -141,7 +141,7 @@ namespace Aconcagua.Models {
                 if (this._accept != null) requestMessage.Headers.Add("Accept", this._accept);
 
                 // Request log
-                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {Url}");
+                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {BuildUrl()}");
                 if (Payload != null) {
                     requestMessage.Content = JsonContent.Create(Payload);
                     if (_log) System.Diagnostics.Debug.WriteLine($"---> Body: {JsonSerializer.Serialize(Payload)}");
@@ -214,8 +214,10 @@ namespace Aconcagua.Models {
             } catch (Exception ex) {
                 if (_log) {
                     System.Diagnostics.Debug.WriteLine(
-                        $"<--- EXCEPCIÓN: {ex.Message}\n"
+                        $"<--- EXCEPCIÓN: {ex.Message}\n{ex.StackTrace}"
                     );
+
+                    
                 }
                 _onFatalError?.Invoke(new ApiFatalErrorResponse {
                     Status = null,
@@ -223,6 +225,7 @@ namespace Aconcagua.Models {
                     Exception = $"{ex.GetType().Name}: {ex.Message}",
                     File = ex.StackTrace
                 });
+                //throw ex;
             }
         }
     }

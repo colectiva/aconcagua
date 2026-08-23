@@ -18,13 +18,19 @@ namespace Aconcagua.Models {
         [JsonConverter(typeof(DoubleOrStringConverter))]
         [JsonPropertyName("distance")]
         public double? Distance { get; set; }
-        // "updated_at"
-        [JsonPropertyName("updated_at")]
+        [JsonPropertyName("createdAt")]
+        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
 
     }
 
     public class Dock {
+
+        public string BuildURI(string baseUrl) {
+            return $"{baseUrl.TrimEnd('/', '\\')}/docks/${Id}";
+        }
+
         public int Id { get; set; }
         public string Name { get; set; }
         public double Latitude { get; set; }
@@ -66,5 +72,11 @@ namespace Aconcagua.Models {
 
         public DockCreationRequest() { }
     }
+
+
+    public class EmbeddedDocks {
+        public List<DockDto> Docks { get; set; }
+    }
+
 
 }

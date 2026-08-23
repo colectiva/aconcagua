@@ -11,12 +11,36 @@ namespace Aconcagua.Services.Impl {
     public class QueryServiceImpl : QueryService {
         private readonly HttpClient _httpClient;
         private readonly AuthService _authService;
+        private readonly ApiService api;
 
         public QueryServiceImpl(HttpClient httpClient, AuthService authService) {
             this._httpClient = httpClient;
             this._authService = authService;
+            _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
+            this.api = new ApiServiceImpl(_httpClient, _authService);
         }
 
+        public ApiRequest<List<NextTripDto>, List<NextTrip>> SpringFindNextTrip(NextTripRequest request) {
+            return api
+                .Get<List<NextTripDto>>($"/api/next-trips")
+                .Query(new {
+                    origin = request.OriginId,
+                    destination = request.DestinationId,
+                    time = request.Time.ToShortTimeString(),
+                    weekday = request.Weekday
+                })
+                .Json()
+                .Debug()
+                .Map(arr => {
+                    var list = new List<NextTrip>();
+                    foreach (var item in arr) {
+                        list.Add(new NextTrip(item));
+                    }
+                    return list;
+                });
+        }
+
+        [Obsolete]
         public async Task<List<NextTrip>> FindNextTrip(NextTripRequest request) {
             try {
                 var url = $"{_authService.BaseUrl}/trips/search?origin={request.OriginId}&destination={request.DestinationId}&time={request.Time.ToShortTimeString()}&weekday={request.Weekday}";

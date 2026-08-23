@@ -24,14 +24,14 @@ namespace Aconcagua.Views.Itinerary {
             InitializeComponent();
         }
 
-        public void Load(Models.ItineraryDto data) {
+        public void Load(Models.Itinerary data) {
 
             var items = new[] {
                 // new { Category = "Descripción", Name = "Descripción", Value = "Ruta a la montaña" },
                 new { Category = "Registro", Name = "Nombre", Value = data.Name },
                 new { Category = "Registro", Name = "Description", Value = data.Description.ToString() },
                 new { Category = "Registro", Name = "ID", Value = data.Id.ToString() },
-                new { Category = "Punto de partida", Name = "ID del muelle", Value = data.DockId.ToString() },
+                new { Category = "Punto de partida", Name = "ID del muelle", Value = data.Dock.Id.ToString() },
                 new { Category = "Origen", Name = "Fecha de creación", Value = data.CreatedAt.ToLongDateString() },
                 new { Category = "Origen", Name = "Última modificación", Value = data.UpdatedAt.ToLongDateString() }
             };

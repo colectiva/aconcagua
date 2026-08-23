@@ -23,7 +23,6 @@ namespace Aconcagua.Views {
 
         private async void LstAccounts_MouseDoubleClick(object sender, MouseButtonEventArgs e) {
             if (LstAccounts.SelectedItem is SavedAccount selected) {
-                // Aquí deberías configurar tu HttpClient/Servicios para usar 'selected.BaseUrl' antes de loguear
 
                 this.IsEnabled = false;
 

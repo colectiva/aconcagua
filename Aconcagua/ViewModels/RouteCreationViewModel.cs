@@ -16,10 +16,16 @@ namespace Aconcagua.ViewModels {
 
         private string _itineraryText = "N/A";
 
-        private ItineraryDto _itinerary;
+        private Models.Itinerary _itinerary;
         public string ItineraryText {
             get => _itineraryText;
             set { _itineraryText = value; OnPropertyChanged(); }
+        }
+
+        private string _name = "";
+        public string Name {
+            get => _name;
+            set { _name = value; OnPropertyChanged(); }
         }
 
         private string _description = "";
@@ -63,7 +69,7 @@ namespace Aconcagua.ViewModels {
         public ICommand CreateCommand { get; }
         public event EventHandler<Route>? OnSuccess;
 
-        public RouteCreationViewModel(ItineraryDto itinerary, RouteService routeService) {
+        public RouteCreationViewModel(Models.Itinerary itinerary, RouteService routeService) {
             if (itinerary != null) {
                 this._itinerary = itinerary;
                 this.routeService = routeService;
@@ -80,15 +86,16 @@ namespace Aconcagua.ViewModels {
         private async Task ExecuteCreate() {
             this.IsSaving = true;
             var request = new RouteCreationRequest(
-                itinerary: _itinerary,
-                description: Description,
-                availability: Availability,
-                company: SelectedCompany!,
-                startTime: TimeOnly.FromTimeSpan(StartTime)
+                _itineraryURI: _itinerary.Id,
+                _description: Description,
+                _name: Name,
+                _availability: Availability,
+                _companyURI: SelectedCompany!.Id,
+                _startTime: TimeOnly.FromTimeSpan(StartTime)
             );
 
             await routeService
-                .Create(request)
+                .SpringCreate(request)
                 .Ok(data => {
                     OnSuccess?.Invoke(this, data);
                 })
