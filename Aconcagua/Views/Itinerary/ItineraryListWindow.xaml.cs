@@ -27,22 +27,39 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly StatusLogger w;
 
+        private readonly Paginator<Models.Itinerary> paginator;
+
         public ItineraryListWindow(ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
             InitializeComponent();
             _itineraryService = itineraryService;
             w = statusLogger;
             this.itineraryLocalRepository = itineraryLocalRepository;
+
+            this.paginator = new Paginator<Models.Itinerary>().Loader(async (page, size) => {
+                var p = new Page<Models.Itinerary>();
+                await _itineraryService
+                    .SpringPage(page, size)
+                    .Debug()
+                    .Ok(c => {
+                        p = c;
+                    })
+                    .RunAsync();
+                return p;
+            });
+
+            LstItineraries.ItemsSource = paginator.Items;
             CargarItinerarios();
         }
 
         private async void CargarItinerarios() {
-            await _itineraryService
+            await paginator.Load();
+            /* await _itineraryService
                 .SpringList()
                 .Ok(data => {
                     LstItineraries.ItemsSource = data.Content;
                 })
                 .FatalError(ErrorHandler.Detailed())
-                .RunAsync();
+                .RunAsync(); //*/
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
@@ -121,6 +138,25 @@ namespace Aconcagua.Views.Itinerary {
             var current = itineraryLocalRepository.current;
             if (current == null) return;
             await itineraryLocalRepository.DownloadStopovers();
+
+        }
+
+        private async void NextPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Next();
+        }
+
+        private async void PrevPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Previous();
+
+        }
+
+        private async void LastPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.Last();
+
+        }
+
+        private async void FirstPageBtn_Click(object sender, RoutedEventArgs e) {
+            await this.paginator.First();
 
         }
     }

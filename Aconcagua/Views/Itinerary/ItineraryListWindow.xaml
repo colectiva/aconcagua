@@ -22,55 +22,67 @@
             />
 
         <ScrollViewer Grid.Column="0">
-            <ListBox x:Name="LstItineraries" 
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Margin="5" Orientation="Horizontal">
+                    <Button Margin="10,0,5,0" x:Name="FirstPageBtn" Click="FirstPageBtn_Click">Ft.</Button>
+                    <Button Margin="5,0,5,0" x:Name="PrevPageBtn" Click="PrevPageBtn_Click">Pv.</Button>
+                    <Button Margin="5,0,5,0" x:Name="NextPageBtn" Click="NextPageBtn_Click">Sg.</Button>
+                    <Button Margin="5,0,10,0" x:Name="LastPageBtn" Click="LastPageBtn_Click">Lt.</Button>
+                </StackPanel>
+                <ListBox Grid.Row="1" x:Name="LstItineraries" 
          BorderThickness="1" 
          BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
          SelectionChanged="LstItineraries_SelectionChanged">
 
-                <ListBox.ItemContainerStyle>
-                    <!-- Estilo para que el ítem ocupe todo el ancho y tenga cursor de mano -->
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="Margin" Value="0,0,0,0"/>
-                        <Setter Property="Cursor" Value="Hand"/>
-                    </Style>
-                </ListBox.ItemContainerStyle>
+                    <ListBox.ItemContainerStyle>
+                        <!-- Estilo para que el ítem ocupe todo el ancho y tenga cursor de mano -->
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,0,0"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
 
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <!-- Contenedor con apariencia de tarjeta/filas -->
-                        <Border Padding="8,6" 
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Contenedor con apariencia de tarjeta/filas -->
+                            <Border Padding="8,6" 
                     Background="Transparent"
                     BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" 
                     BorderThickness="0,0,0,1">
-                            <Border.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
-                                    <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
-                                </ContextMenu>
-                            </Border.ContextMenu>
-                            <StackPanel>
-                                <!-- Título en negrita -->
-                                <TextBlock Text="{Binding Name}" 
+                                <Border.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
+                                        <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <StackPanel>
+                                    <!-- Título en negrita -->
+                                    <TextBlock Text="{Binding Name}" 
                                FontWeight="SemiBold" 
                                FontSize="13" 
                                Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
                                TextTrimming="CharacterEllipsis"/>
 
-                                <!-- Descripción secundaria -->
-                                <TextBlock Text="{Binding Description}" 
+                                    <!-- Descripción secundaria -->
+                                    <TextBlock Text="{Binding Description}" 
                                FontSize="11" 
                                Foreground="#666666" 
                                Margin="0,2,0,0"
                                TextTrimming="CharacterEllipsis" 
                                />
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </Window>
