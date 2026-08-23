@@ -1,0 +1,37 @@
+﻿<Window x:Class="Aconcagua.Views.App.VersionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="Versión" Height="360" Width="290">
+
+    <Border Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" BorderBrush="Gray" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Imagen de fondo (pasa por detrás de la barra) -->
+            <Image Grid.Row="0" Source="/Views/App/Aconcagua.png" Stretch="UniformToFill" />
+
+            <!-- Barra de título personalizada (Oscura y 60% transparente) -->
+            <Grid Grid.Row="0" VerticalAlignment="Top" Height="30" Background="#A0000000" MouseLeftButtonDown="BarraTitulo_MouseLeftButtonDown">
+                <TextBlock Text="Versión" Foreground="White" VerticalAlignment="Center" Margin="10,0" />
+                <!-- Botón de cerrar opcional para la nueva barra -->
+                <Button Content="&#xE711;" HorizontalAlignment="Right" Width="30" Background="Transparent" Foreground="White" FontFamily="Segoe MDL2 Assets" BorderThickness="0" Click="Cerrar_Click"/>
+            </Grid>
+
+            <StackPanel Grid.Row="1" HorizontalAlignment="Left" Margin="10"  Orientation="Vertical">
+                <TextBlock Margin="0,5,0,0" FontWeight="Medium" FontSize="16">Aconcagua</TextBlock>
+                <TextBlock Margin="0,5,0,0" x:Name="VersionText" FontSize="12">Versión 2.0.0 Balcarce</TextBlock>
+                <Separator Margin="0,5,0,0" />
+                <TextBlock Margin="0,5,0,0" FontSize="12">Máximo Canedo @ La Colectiva</TextBlock>
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+                <Button x:Name="AcceptBtn" Click="AcceptBtn_Click" Padding="10,0" Height="26">Aceptar</Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

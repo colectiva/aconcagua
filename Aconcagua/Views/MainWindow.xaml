@@ -35,8 +35,10 @@
                 <MenuItem Header="_Listar" x:Name="RoutesListMenuItem" Click="RoutesListMenuItem_Click" />
                 <MenuItem Header="_Limpiar" x:Name="RoutesClearMenuItem" Click="RoutesClearMenuItem_Click" />
             </MenuItem>
-            <MenuItem Header="_Cuenta">
+            <MenuItem Header="_Más">
                 <MenuItem Header="_Iniciar sesión" x:Name="LoginMenuItem" Click="LoginMenuItem_Click" />
+                <Separator />
+                <MenuItem Header="Versión" x:Name="VersionMenuItem" Click="VersionMenuItem_Click" />
             </MenuItem>
             
         </Menu>

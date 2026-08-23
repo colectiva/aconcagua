@@ -2,6 +2,7 @@
 using Aconcagua.Models;
 using Aconcagua.Services;
 using Aconcagua.Views;
+using Aconcagua.Views.App;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using Aconcagua.Views.Itinerary;
@@ -361,7 +362,7 @@ namespace Aconcagua {
         /// <param name="e"></param>
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
             ConfigureMap();
-             // OpenLoginModal(); // TODO: Habilitar cuando se implemente autenticación
+            OpenLoginModal(); // TODO: Habilitar cuando se implemente autenticación
             await _markerRepository.RefreshDocks();
         }
 
@@ -541,6 +542,13 @@ namespace Aconcagua {
 
         #endregion
 
+        private void VersionMenuItem_Click(object sender, RoutedEventArgs e) {
+            var window = new VersionWindow() {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            window.ShowDialog();
+        }
     }
 
 }

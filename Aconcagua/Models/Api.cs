@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Aconcagua.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
@@ -9,6 +10,7 @@ namespace Aconcagua.Models {
 
     public class Page<T> {
         public List<T> Content { get; set; } = new List<T>();
+        [JsonConverter(typeof(PageDataJsonConverter))]
         public PageData Pageable { get; set; }
 
         public Page() { }
@@ -26,6 +28,7 @@ namespace Aconcagua.Models {
     public class SpringPageRes<E> {
         [JsonPropertyName("_embedded")]
         public E Embedded { get; set; }
+        [JsonPropertyName("page")]
         public PageData Page { get; set; }
         public SpringPageRes() { }
 

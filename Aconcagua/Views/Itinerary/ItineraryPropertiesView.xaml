@@ -15,7 +15,7 @@
 
         <TabControl Grid.Row="0" Background="White">
             <TabItem Header="Detalles">
-                <ListView x:Name="PropList" BorderThickness="0" Margin="5">
+                <ListView x:Name="PropList" BorderThickness="0" Margin="0">
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="Propiedad" DisplayMemberBinding="{Binding Name}" Width="150"/>
@@ -39,16 +39,16 @@
             </TabItem>
         </TabControl>
 
-        <!-- Enlace inferior -->
+        <!-- Enlace inferior
         <TextBlock Grid.Row="1" Margin="0,15,0,15">
         <Hyperlink Foreground="#0066CC" TextDecorations="None" Click="Hyperlink_Click">Volver a cargar paradas</Hyperlink>
-        </TextBlock>
+        </TextBlock> -->
 
-        <!-- Botones -->
+        <!-- Botones
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
             <Button Content="Editar" Width="75" x:Name="EditBtn" Click="EditBtn_Click" Margin="0,0,10,0" Padding="0,2"/>
             <Button Content="Eliminar" Width="75" x:Name="DelBtn" Click="DelBtn_Click" Margin="0,0,10,0" Padding="0,2"/>
-        </StackPanel>
+        </StackPanel> -->
     </Grid>
     
 </UserControl>

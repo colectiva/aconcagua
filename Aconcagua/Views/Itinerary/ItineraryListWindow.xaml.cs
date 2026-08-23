@@ -46,7 +46,7 @@ namespace Aconcagua.Views.Itinerary {
                     .RunAsync();
                 return p;
             });
-
+            MainPaginatorControl.Paginator = this.paginator;
             LstItineraries.ItemsSource = paginator.Items;
             CargarItinerarios();
         }
@@ -65,9 +65,9 @@ namespace Aconcagua.Views.Itinerary {
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (LstItineraries.SelectedItem is Models.Itinerary seleccionado) {
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
-                propertiesView.Visibility = Visibility.Visible;
-                propertiesView.Load(seleccionado);
                 await itineraryLocalRepository.LoadItinerary(seleccionado);
+                // propertiesView.Visibility = Visibility.Visible;
+                // propertiesView.Load(seleccionado);
             }
             return;
         }
@@ -158,6 +158,20 @@ namespace Aconcagua.Views.Itinerary {
         private async void FirstPageBtn_Click(object sender, RoutedEventArgs e) {
             await this.paginator.First();
 
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e) {
+
+        }
+
+        private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
+            var current = itineraryLocalRepository.current;
+            if (current == null) return;
+            var window = new ItineraryPropertiesWindow(current, _itineraryService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+            window.Show();
         }
     }
 }
