@@ -264,9 +264,10 @@ namespace Aconcagua {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
-            window.Owner = this;
-            window.Show();
+            var itineraryControl = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
+            SidePanelContent.Content = itineraryControl;
+            SidePanelContainer.Visibility = Visibility.Visible;
+            UpdatePanelsLayout();
         }
 
         /// <summary>
@@ -562,6 +563,50 @@ namespace Aconcagua {
                 WindowStartupLocation = WindowStartupLocation.CenterScreen
             };
             window.Show();
+        }
+
+        public void UpdatePanelsLayout() {
+            bool isTopVisible = SidePanelContainer.Visibility == Visibility.Visible;
+            bool isBottomVisible = R1PanelContainer.Visibility == Visibility.Visible;
+
+            if (isTopVisible && isBottomVisible) {
+                // AMBOS VISIBLES: Repartir el espacio y mostrar el splitter
+                TopRowDefinition.Height = new GridLength(1.5, GridUnitType.Star);
+                BottomRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                SplitterRowDefinition.Height = GridLength.Auto;
+                VerticalGridSplitter.Visibility = Visibility.Visible;
+            } else if (isTopVisible) {
+                // SOLO SUPERIOR: Ocupar todo el espacio
+                TopRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                BottomRowDefinition.Height = new GridLength(0);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            } else if (isBottomVisible) {
+                // SOLO INFERIOR: Ocupar todo el espacio
+                TopRowDefinition.Height = new GridLength(0);
+                BottomRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            } else {
+                // NINGUNO VISIBLE
+                TopRowDefinition.Height = new GridLength(0);
+                BottomRowDefinition.Height = new GridLength(0);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        public void CloseSidePanel(string p) {
+            if(p == "R0") {
+                SidePanelContent.Content = null;
+                SidePanelContainer.Visibility = Visibility.Collapsed;
+            } else if(p == "R1") {
+                R1PanelContainer.Visibility = Visibility.Collapsed;
+                R1PanelContent.Content = null;
+            }
+
+            UpdatePanelsLayout();
+        }
+
+        private void SidePanelContainer_Close(object sender, Views.Shared.Controls.PanelCloseEventArgs e) {
+            CloseSidePanel(e.PanelName);
         }
     }
 

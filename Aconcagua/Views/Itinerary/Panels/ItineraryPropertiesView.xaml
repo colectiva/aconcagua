@@ -4,16 +4,19 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Itinerary"
+        xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="450" >
     <Grid Margin="10" Background="#F0F0F0">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <shared:PanelHeader Grid.Row="0" Title="Propiedades" Panel="R1" />
 
-        <TabControl Grid.Row="0" Background="White">
+        <TabControl Grid.Row="1" Background="White">
             <TabItem Header="Detalles">
                 <ListView x:Name="PropList" BorderThickness="0" Margin="0">
                     <ListView.View>

@@ -21,7 +21,7 @@ namespace Aconcagua.Views.Itinerary {
     /// <summary>
     /// Interaction logic for DockStopoverManager.xaml
     /// </summary>
-    public partial class DockStopoverManager : Window, INotifyPropertyChanged, LoggableWindow {
+    public partial class DockStopoverManager : UserControl, INotifyPropertyChanged, LoggableWindow {
         private readonly Models.Classic.Dock _targetDock;
         private readonly Models.Classic.Itinerary _currentItinerary;
         private readonly ItineraryService _itineraryService;
@@ -57,7 +57,7 @@ namespace Aconcagua.Views.Itinerary {
             DataContext = this;
             logger = new StatusLogger(this);
             TxtDistanceInput.Text = "00:00:00";
-            Title = $"Paradas para: {dock.Name}";
+            this.panelHeader.Title = $"Paradas para: {dock.Name}";
             LoadDataAsync();
         }
 

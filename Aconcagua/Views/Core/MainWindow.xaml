@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
         xmlns:local="clr-namespace:Aconcagua"
         mc:Ignorable="d" Icon="/Assets/favicon.ico"
         xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
@@ -13,11 +14,14 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <Menu DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Menu Grid.Row="0" Grid.ColumnSpan="2" DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
             <MenuItem Header="_Mapa">
                 <MenuItem Header="_Limpiar" Click="Menu_ClearDocks" />
                 <Separator />
-                <!-- Submenú de capas dinámico -->
                 <MenuItem x:Name="MenuCapas" Header="_Capas">
                     <MenuItem Header="(Sin capas activas)" IsEnabled="False" />
                 </MenuItem>
@@ -43,7 +47,7 @@
             </MenuItem>
             
         </Menu>
-        <gmap:GMapControl Grid.Row="1" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
+        <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
             <gmap:GMapControl.ContextMenu>
                 <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
                     <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
@@ -62,8 +66,42 @@
                 </ContextMenu>
             </gmap:GMapControl.ContextMenu>
         </gmap:GMapControl>
+        <Grid Grid.Row="1" Grid.Column="1" x:Name="RightPanelsGrid">
+            <Grid.RowDefinitions>
+                <!-- Fila para el panel superior -->
+                <RowDefinition Height="*" x:Name="TopRowDefinition" />
+                <!-- Fila para el splitter vertical (se oculta si no hay 2 paneles) -->
+                <RowDefinition Height="Auto" x:Name="SplitterRowDefinition" />
+                <!-- Fila para el panel inferior -->
+                <RowDefinition Height="*" x:Name="BottomRowDefinition" />
+            </Grid.RowDefinitions>
 
-        <StatusBar Grid.Row="2">
+            <!-- 1. Panel Superior (R0) -->
+            <Border Grid.Row="0" x:Name="SidePanelContainer" 
+            Width="320" Visibility="Collapsed" 
+            BorderBrush="Gray" BorderThickness="1,0,0,0" 
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            shared:PanelHeader.Close="SidePanelContainer_Close">
+                <ContentControl x:Name="SidePanelContent" />
+            </Border>
+
+            <!-- 2. GridSplitter Vertical (Entre Panel Superior e Inferior) -->
+            <GridSplitter Grid.Row="1" x:Name="VerticalGridSplitter"
+                  Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                  Background="LightGray" Visibility="Collapsed" />
+
+            <!-- 3. Panel Inferior (R1) -->
+            <Border Grid.Row="2" x:Name="R1PanelContainer" 
+            Width="320" Visibility="Collapsed" 
+            BorderBrush="Gray" BorderThickness="1,0,0,0" 
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            shared:PanelHeader.Close="SidePanelContainer_Close">
+                <ContentControl x:Name="R1PanelContent" />
+            </Border>
+        </Grid>
+
+
+        <StatusBar Grid.Row="2" Grid.ColumnSpan="2">
             <StatusBarItem>
                 <TextBlock x:Name="LogText" Text="Listo" FontSize="12" VerticalAlignment="Center"/>
             </StatusBarItem>
