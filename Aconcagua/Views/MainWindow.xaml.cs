@@ -7,6 +7,7 @@ using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
+using Aconcagua.Views.Security;
 using GMap.NET;
 using GMap.NET.MapProviders;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,7 @@ namespace Aconcagua {
         private readonly ItineraryService _itineraryService;
         private readonly QueryService _queryService;
         private readonly RouteService _routeService;
+        private readonly SecurityService _securityService;
         #endregion
 
         #region Servicios locales
@@ -58,7 +60,7 @@ namespace Aconcagua {
 
         #endregion
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService, SecurityService securityService) {
             InitializeComponent();
             _authService = authService;
             _companyService = companyService;
@@ -66,6 +68,7 @@ namespace Aconcagua {
             _itineraryService = itineraryService;
             _routeService = routeService;
             _queryService = queryService;
+            _securityService = securityService;
             _polygonHelper = new PolygonHelper(MapControl);
             _polygonHelper.OnPolygonRightClicked += PolygonHelper_OnPolygonRightClicked;
 
@@ -548,6 +551,14 @@ namespace Aconcagua {
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
             window.ShowDialog();
+        }
+
+        private void AccountsMenuItem_Click(object sender, RoutedEventArgs e) {
+            var window = new UserListWindow(this._securityService) {
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            window.Show();
         }
     }
 

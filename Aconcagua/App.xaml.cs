@@ -35,6 +35,7 @@ namespace Aconcagua {
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();
             services.AddHttpClient<RouteService, RouteServiceImpl>();
             services.AddHttpClient<QueryService, QueryServiceImpl>();
+            services.AddHttpClient<SecurityService, SecurityServiceImpl>();
 
             /* 
             // 1. Registrar servicios

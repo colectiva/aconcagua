@@ -1,0 +1,81 @@
+﻿<Window x:Class="Aconcagua.Views.Security.UserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Security"
+        xmlns:ctrl="clr-namespace:Aconcagua.Views.Controls"
+        mc:Ignorable="d"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Title="Permisos" Height="350" Width="500">
+
+    <ScrollViewer>
+        <WrapPanel Margin="5,5">
+
+            <GroupBox Header="Mapa" Margin="5,5" Padding="5,0" MinWidth="200">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Map.Editor" ToolTip="Allor" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Editar el mapa
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Dock.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar muelles
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Dock.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Eliminar muelles
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+
+            <GroupBox Header="Usuarios" Margin="5,5" MinWidth="200" Padding="5,0">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Users.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar usuarios
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Role.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar roles
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+
+            <GroupBox Header="Itinerarios" Margin="5,5" MinWidth="200" Padding="5,0">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Itinerary.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Stopovers.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Gestionar paradas
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Itinerary.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Eliminar
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+
+            <GroupBox Header="Rutas" Margin="5,5" MinWidth="200" Padding="5,0">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Route.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Schedule.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Gestionar horarios
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Route.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Eliminar
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+
+
+            <GroupBox Header="Empresas de transporte fluvial" Margin="5,5" MinWidth="200" Padding="5,0">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Company.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Company.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Eliminar
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+        </WrapPanel>
+    </ScrollViewer>
+</Window>

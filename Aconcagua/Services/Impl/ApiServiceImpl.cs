@@ -63,53 +63,53 @@ namespace Aconcagua.Services.Impl {
 
 
         public ApiRequest<R, T> Request<R, T>(string relativeUrl, HttpMethod method) {
-            return new ApiRequest<R, T>(this._client, $"{_authService.BaseUrl}{relativeUrl}", method);
+            return new ApiRequest<R, T>(this._client, $"{_authService.BaseUrl}{relativeUrl}", method).Authenticate(_authService.Token);
         }
 
         public ApiRequest<R, R> Request<R>(string relativeUrl, HttpMethod method) {
-            return new ApiRequest<R, R>(this._client, $"{_authService.BaseUrl}{relativeUrl}", method);
+            return new ApiRequest<R, R>(this._client, $"{_authService.BaseUrl}{relativeUrl}", method).Authenticate(_authService.Token);
         }
 
         public ApiRequest<R, T> Get<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Get);
         }
-        public ApiRequest<R, R> Get<R>(string relativeUrl) { return Get<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Get<R>(string relativeUrl) { return Get<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Head<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Head);
         }
-        public ApiRequest<R, R> Head<R>(string relativeUrl) { return Head<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Head<R>(string relativeUrl) { return Head<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Post<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Post);
         }
-        public ApiRequest<R, R> Post<R>(string relativeUrl) { return Post<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Post<R>(string relativeUrl) { return Post<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Put<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Put);
         }
-        public ApiRequest<R, R> Put<R>(string relativeUrl) { return Put<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Put<R>(string relativeUrl) { return Put<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Patch<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Patch);
         }
-        public ApiRequest<R, R> Patch<R>(string relativeUrl) { return Patch<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Patch<R>(string relativeUrl) { return Patch<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Delete<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Delete);
         }
-        public ApiRequest<R, R> Delete<R>(string relativeUrl) { return Delete<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Delete<R>(string relativeUrl) { return Delete<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
 
         public ApiRequest<R, T> Options<R, T>(string relativeUrl) {
             return new ApiRequest<R, T>(_client, $"{_authService.BaseUrl}{relativeUrl}", HttpMethod.Options);
         }
-        public ApiRequest<R, R> Options<R>(string relativeUrl) { return Options<R, R>(relativeUrl); }
+        public ApiRequest<R, R> Options<R>(string relativeUrl) { return Options<R, R>(relativeUrl).Authenticate(_authService.Token); }
 
     }
 

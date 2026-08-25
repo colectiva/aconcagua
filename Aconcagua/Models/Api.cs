@@ -1,6 +1,8 @@
 ﻿using Aconcagua.Helpers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text;
@@ -10,7 +12,6 @@ namespace Aconcagua.Models {
 
     public class Page<T> {
         public List<T> Content { get; set; } = new List<T>();
-        [JsonConverter(typeof(PageDataJsonConverter))]
         public PageData Pageable { get; set; }
 
         public Page() { }
@@ -23,6 +24,10 @@ namespace Aconcagua.Models {
         public int TotalElements { get; set; }
         public int TotalPages { get; set; }
         public PageData() { }
+
+        public override string ToString() {
+            return $"PageData {{ Number = {Number}, Size = {Size}, TotalElements = {TotalElements}, TotalPages = {TotalPages} }}";
+        }
     }
 
     public class SpringPageRes<E> {
@@ -31,6 +36,32 @@ namespace Aconcagua.Models {
         [JsonPropertyName("page")]
         public PageData Page { get; set; }
         public SpringPageRes() { }
+
+    }
+
+    public class SpringControlledPageRes<E> {
+        [Required]
+        public List<E> Content { get; set; } = new List<E>();
+        public bool Empty { get; set; }
+        public bool First { get; set; }
+        public bool Last { get; set; }
+        public int Number { get; set; }
+        public int NumberOfElements { get; set; }
+        public int Size { get; set; }
+        public int TotalElements { get; set; }
+        public int TotalPages { get; set; }
+
+        [JsonIgnore]
+        public PageData Page { get {
+                var p =  new PageData() {
+                    Number = this.Number,
+                    Size = this.Size,
+                    TotalElements = this.TotalElements,
+                    TotalPages = this.TotalPages
+                };
+                Debug.WriteLine($"129A: {p}");
+                return p;
+            } }
 
     }
 

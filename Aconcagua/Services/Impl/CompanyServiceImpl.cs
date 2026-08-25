@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
@@ -14,6 +15,8 @@ namespace Aconcagua.Services.Impl {
         public CompanyServiceImpl(HttpClient httpClient, AuthService authService) {
             this._httpClient = httpClient;
             this._authService = authService;
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _authService.Token);
             this.api = new ApiServiceImpl(_httpClient, _authService);
         }
 
