@@ -1,6 +1,7 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
+using Aconcagua.Views.Shared.Map;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -17,8 +18,8 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Route {
     public partial class DockScheduleManager : Window, INotifyPropertyChanged, LoggableWindow {
-        private readonly Models.Dock _targetDock;
-        private readonly Models.Route _currentRoute;
+        private readonly Models.Classic.Dock _targetDock;
+        private readonly Models.Classic.Route _currentRoute;
         private readonly RouteService _routeService;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
@@ -41,7 +42,7 @@ namespace Aconcagua.Views.Route {
 
         public bool IsNotBusy => !IsBusy;
 
-        public DockScheduleManager(Models.Dock dock, Models.Route currentRoute, RouteService routeService, MarkerDesignRepository markerDesignRepository) {
+        public DockScheduleManager(Models.Classic.Dock dock, Models.Classic.Route currentRoute, RouteService routeService, MarkerDesignRepository markerDesignRepository) {
             InitializeComponent();
             _targetDock = dock;
             _currentRoute = currentRoute;

@@ -1,5 +1,5 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using GMap.NET;
 using System;
 using System.Collections.Generic;
@@ -19,11 +19,11 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Controls {
     public partial class DockEditForm : UserControl {
-        private readonly Models.Dock dock;
+        private readonly Models.Classic.Dock dock;
         private readonly DockService _dockService;
 
         // Eventos para notificar a la ventana o vista contenedora
-        public event EventHandler<Models.Dock> OnSaveSuccess;
+        public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
 
         public DockEditForm() {
@@ -31,7 +31,7 @@ namespace Aconcagua.Views.Controls {
         }
 
         // Constructor inyectando el ID y el servicio
-        public DockEditForm(Models.Dock _dock, DockService dockService) : this() {
+        public DockEditForm(Models.Classic.Dock _dock, DockService dockService) : this() {
             dock = _dock;
             _dockService = dockService;
             TxtName.Text = dock.Name;

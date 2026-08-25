@@ -3,7 +3,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using Aconcagua.Models.Security;
+using Aconcagua.Models.Api.Security;
 
 namespace Aconcagua.Views.Controls {
     public class AuthorityCheckBox : CheckBox {

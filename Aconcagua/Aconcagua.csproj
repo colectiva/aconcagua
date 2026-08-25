@@ -32,7 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\NewFolder\" />
     <Folder Include="Views\Controls\Map\" />
   </ItemGroup>
 

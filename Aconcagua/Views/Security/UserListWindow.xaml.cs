@@ -1,6 +1,6 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Models.Security;
-using Aconcagua.Services;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Api.Security;
+using Aconcagua.Services.Api;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -15,7 +15,7 @@ namespace Aconcagua.Views.Security {
             InitializeComponent();
             this.securityService = securityService;
             this.paginator.Loader(async (page, size) => {
-                var p = new Models.Page<User>();
+                var p = new Models.Api.Page<User>();
                 await this.securityService
                     .Page(page, size)
                     .Ok(res => {

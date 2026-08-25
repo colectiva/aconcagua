@@ -1,5 +1,4 @@
-﻿using Aconcagua.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Windows;
@@ -26,7 +25,7 @@ namespace Aconcagua.Views.Route {
             InitializeComponent();
         }
 
-        public void Load(Models.Route data) {
+        public void Load(Models.Classic.Route data) {
 
             var items = new[] {
                 // new { Category = "Descripción", Name = "Descripción", Value = "Ruta a la montaña" },
@@ -50,7 +49,7 @@ namespace Aconcagua.Views.Route {
         }
 
         public void Unload() {
-            var items = new List<Models.Route>();
+            var items = new List<Models.Classic.Route>();
             var view = new ListCollectionView(items);
 
             PropList.ItemsSource = view;

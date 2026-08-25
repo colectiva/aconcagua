@@ -1,5 +1,4 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,7 +17,7 @@ namespace Aconcagua.Views.Itinerary {
     /// </summary>
     public partial class ItineraryPropertiesWindow : Window {
 
-        public ItineraryPropertiesWindow(Models.Itinerary data, ItineraryService itineraryService) {
+        public ItineraryPropertiesWindow(Models.Classic.Itinerary data, ItineraryService itineraryService) {
             InitializeComponent();
             // this.Title = "Propie";
             propertiesView.Load(data);

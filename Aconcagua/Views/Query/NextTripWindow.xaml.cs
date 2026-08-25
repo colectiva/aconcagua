@@ -1,28 +1,19 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Models.Queries;
-using Aconcagua.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Api.Queries;
+using Aconcagua.Services.Api;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Query {
     public partial class NextTripWindow : Window, LoggableWindow {
-        private readonly Models.Dock _origin;
-        private readonly Models.Dock _destination;
+        private readonly Models.Classic.Dock _origin;
+        private readonly Models.Classic.Dock _destination;
         private readonly QueryService _queryService;
         private readonly StatusLogger _logger;
 
         TextBlock LoggableWindow.LogText => this.LogText;
 
-        public NextTripWindow(Models.Dock origin, Models.Dock destination, QueryService queryService) {
+        public NextTripWindow(Models.Classic.Dock origin, Models.Classic.Dock destination, QueryService queryService) {
             InitializeComponent();
             _origin = origin;
             _destination = destination;

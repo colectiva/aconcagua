@@ -1,5 +1,5 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

@@ -1,5 +1,5 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using GMap.NET;
 using System;
 using System.Collections.Generic;
@@ -24,7 +24,7 @@ namespace Aconcagua.Views.Controls {
         private PointLatLng _position { get; set; }
         private readonly DockService _dockService;
 
-        public event EventHandler<Models.Dock> OnSaveSuccess;
+        public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
 
         public DockCreateForm() {

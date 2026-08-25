@@ -1,4 +1,4 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,16 +20,16 @@ namespace Aconcagua.Views.Company {
         public static readonly DependencyProperty SelectedProperty =
                 DependencyProperty.Register(
                     nameof(Selected),
-                    typeof(Models.Company),
+                    typeof(Models.Classic.Company),
                     typeof(CompanySelector),
                     new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        public Models.Company Selected {
-            get => (Models.Company)GetValue(SelectedProperty);
+        public Models.Classic.Company Selected {
+            get => (Models.Classic.Company)GetValue(SelectedProperty);
             set => SetValue(SelectedProperty, value);
         }
 
-        public event EventHandler<Models.Company> OnCompanySelected;
+        public event EventHandler<Models.Classic.Company> OnCompanySelected;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -62,7 +62,7 @@ namespace Aconcagua.Views.Company {
         }
 
         private void CmbCompanies_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (CmbCompanies.SelectedItem is Models.Company selected) {
+            if (CmbCompanies.SelectedItem is Models.Classic.Company selected) {
                 Selected = selected;
                 OnCompanySelected?.Invoke(this, selected);
             }

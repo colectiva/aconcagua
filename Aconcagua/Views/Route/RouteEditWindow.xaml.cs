@@ -1,4 +1,4 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Services.Classic;
 using Aconcagua.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace Aconcagua.Views.Route {
     public partial class RouteEditWindow : Window {
 
         private readonly CompanyService companyService;
-        public Models.Route File;
+        public Models.Classic.Route File;
 
         public RouteEditionViewModel ViewModel { get; set; }
         public RouteEditWindow(CompanyService companyService) {
@@ -28,7 +28,7 @@ namespace Aconcagua.Views.Route {
             this.CmbCompanies.LoadDataAsync(companyService);
         }
 
-        private void CompanySelector_OnCompanySelected(object sender, Models.Company e) {
+        private void CompanySelector_OnCompanySelected(object sender, Models.Classic.Company e) {
             ViewModel.SelectedCompany = e;
         }
 
@@ -50,7 +50,7 @@ namespace Aconcagua.Views.Route {
 
         }
 
-        public RouteEditWindow(Models.Route data, RouteService rs, CompanyService cs) : this(cs) {
+        public RouteEditWindow(Models.Classic.Route data, RouteService rs, CompanyService cs) : this(cs) {
             ViewModel = new RouteEditionViewModel(data, rs);
             ViewModel.OnSuccess += (s, e) => {
                 MessageBox.Show($"Se modificó la ruta #{e.Id}. ", $"Éxito");

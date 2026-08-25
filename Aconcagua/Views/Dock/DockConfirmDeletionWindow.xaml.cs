@@ -15,7 +15,7 @@ namespace Aconcagua.Views.Dock {
     /// Interaction logic for DockConfirmDeletionWindow.xaml
     /// </summary>
     public partial class DockConfirmDeletionWindow : Window {
-        public DockConfirmDeletionWindow(Models.Dock dock) {
+        public DockConfirmDeletionWindow(Models.Classic.Dock dock) {
             InitializeComponent();
             TxtMessage.Text = $"¿Está seguro que desea eliminar el muelle '{dock.Name}'?\n\nEsta acción no se puede deshacer.";
         }

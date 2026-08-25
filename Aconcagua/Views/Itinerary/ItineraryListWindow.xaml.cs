@@ -1,8 +1,10 @@
-﻿using Aconcagua.Helpers;
+﻿using Aconcagua.Core.App;
 using Aconcagua.Models;
-using Aconcagua.Services;
+using Aconcagua.Models.Api;
+using Aconcagua.Services.Classic;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Route;
+using Aconcagua.Views.Shared.Map;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections.Generic;
@@ -27,7 +29,7 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly StatusLogger w;
 
-        private readonly Paginator<Models.Itinerary> paginator;
+        private readonly Paginator<Models.Classic.Itinerary> paginator;
 
         public ItineraryListWindow(ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
             InitializeComponent();
@@ -35,8 +37,8 @@ namespace Aconcagua.Views.Itinerary {
             w = statusLogger;
             this.itineraryLocalRepository = itineraryLocalRepository;
 
-            this.paginator = new Paginator<Models.Itinerary>().Loader(async (page, size) => {
-                var p = new Page<Models.Itinerary>();
+            this.paginator = new Paginator<Models.Classic.Itinerary>().Loader(async (page, size) => {
+                var p = new Page<Models.Classic.Itinerary>();
                 await _itineraryService
                     .SpringPage(page, size)
                     .Debug()
@@ -63,7 +65,7 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (LstItineraries.SelectedItem is Models.Itinerary seleccionado) {
+            if (LstItineraries.SelectedItem is Models.Classic.Itinerary seleccionado) {
                 w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
                 await itineraryLocalRepository.LoadItinerary(seleccionado);
                 // propertiesView.Visibility = Visibility.Visible;
@@ -72,7 +74,7 @@ namespace Aconcagua.Views.Itinerary {
             return;
         }
 
-        private void Edit(Models.Itinerary selected) {
+        private void Edit(Models.Classic.Itinerary selected) {
             Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
             var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
                 Owner = this,
@@ -89,12 +91,12 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Itinerary selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Classic.Itinerary selected) {
                 Edit(selected);
             }
         }
 
-        private async Task Delete(Models.Itinerary selected) {
+        private async Task Delete(Models.Classic.Itinerary selected) {
             var confirmacion = MessageBox.Show(
                     $"¿Eliminar el itinerario '{selected.Name}'?",
                     "Confirmar eliminación",
@@ -105,7 +107,7 @@ namespace Aconcagua.Views.Itinerary {
                 await _itineraryService
                     .SpringDelete(selected.Id)
                     .Ok(s => {
-                        if (LstItineraries.ItemsSource is List<Models.Itinerary> listaActual) {
+                        if (LstItineraries.ItemsSource is List<Models.Classic.Itinerary> listaActual) {
                             listaActual.Remove(selected);
                             LstItineraries.Items.Refresh();
                             itineraryLocalRepository.ClearCurrentItinerary();
@@ -117,7 +119,7 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Itinerary selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Classic.Itinerary selected) {
                 await Delete(selected);
             }
         }

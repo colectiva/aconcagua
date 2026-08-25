@@ -1,5 +1,5 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using GMap.NET;
 using System;
 using System.Collections.Generic;
@@ -54,7 +54,7 @@ namespace Aconcagua.Views.Test {
         }
 
 
-        private void MiCompanySelector_OnCompanySelected(object sender, Models.Company e) {
+        private void MiCompanySelector_OnCompanySelected(object sender, Models.Classic.Company e) {
             //TestValue.Text = e.Name;
         }
 

@@ -15,7 +15,7 @@ namespace Aconcagua.Views.Route {
     /// Interaction logic for RoutePropertiesWindow.xaml
     /// </summary>
     public partial class RoutePropertiesWindow : Window {
-        public RoutePropertiesWindow(Models.Route data) {
+        public RoutePropertiesWindow(Models.Classic.Route data) {
             InitializeComponent();
             this.propertiesView.Load(data);
         }

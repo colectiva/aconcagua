@@ -1,5 +1,5 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -16,7 +16,7 @@ namespace Aconcagua.ViewModels {
 
         private string _itineraryText = "N/A";
 
-        private Models.Itinerary _itinerary;
+        private Itinerary _itinerary;
         public string ItineraryText {
             get => _itineraryText;
             set { _itineraryText = value; OnPropertyChanged(); }
@@ -69,7 +69,7 @@ namespace Aconcagua.ViewModels {
         public ICommand CreateCommand { get; }
         public event EventHandler<Route>? OnSuccess;
 
-        public RouteCreationViewModel(Models.Itinerary itinerary, RouteService routeService) {
+        public RouteCreationViewModel(Itinerary itinerary, RouteService routeService) {
             if (itinerary != null) {
                 this._itinerary = itinerary;
                 this.routeService = routeService;

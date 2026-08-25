@@ -1,4 +1,5 @@
-﻿using Aconcagua.Services;
+﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
 using Aconcagua.Views.Dock;
 using System;
 using System.Collections.Generic;
@@ -21,23 +22,23 @@ namespace Aconcagua.Views.Controls {
     /// </summary>
     public partial class DockMarker : UserControl {
 
-        public Models.Dock DockData { get; private set; }
+        public Models.Classic.Dock DockData { get; private set; }
 
         // Evento personalizado que se dispara al hacer clic
-        public event EventHandler<Models.Dock> OnCalculateTripRequested;
-        public event EventHandler<Models.Dock> OnDockLeftClicked;
-        public event EventHandler<Models.Dock> OnEditRequested;
-        public event EventHandler<Models.Dock> OnDeleteRequested;
-        public event EventHandler<Models.Dock> OnManageStopoversRequested;
-        public event EventHandler<Models.Dock> OnItineraryCreationRequested;
-        public event EventHandler<Models.Dock> OnManageSchedulesRequested;
+        public event EventHandler<Models.Classic.Dock> OnCalculateTripRequested;
+        public event EventHandler<Models.Classic.Dock> OnDockLeftClicked;
+        public event EventHandler<Models.Classic.Dock> OnEditRequested;
+        public event EventHandler<Models.Classic.Dock> OnDeleteRequested;
+        public event EventHandler<Models.Classic.Dock> OnManageStopoversRequested;
+        public event EventHandler<Models.Classic.Dock> OnItineraryCreationRequested;
+        public event EventHandler<Models.Classic.Dock> OnManageSchedulesRequested;
         private bool isFirstStopover = false;
-        private readonly Dictionary<int, Models.Stopover> _stopovers = new();
-        private readonly Dictionary<int, Models.Schedule> _schedules = new();
+        private readonly Dictionary<int, Stopover> _stopovers = new();
+        private readonly Dictionary<int, Schedule> _schedules = new();
 
         private readonly DockService _dockService;
 
-        public DockMarker(Models.Dock dock, DockService dockService) {
+        public DockMarker(Models.Classic.Dock dock, DockService dockService) {
             InitializeComponent();
             _dockService = dockService;
             DockData = dock;
@@ -51,7 +52,7 @@ namespace Aconcagua.Views.Controls {
             this.StartingBadge.Visibility = Visibility.Visible;
         }
 
-        public void AddStopover(Models.Stopover stopover) {
+        public void AddStopover(Stopover stopover) {
             AddOrUpdateStopover(stopover);
         }
 
@@ -72,7 +73,7 @@ namespace Aconcagua.Views.Controls {
             StopoversList.Visibility = Visibility.Visible;
         }
 
-        public void AddOrUpdateStopover(Models.Stopover stopover) {
+        public void AddOrUpdateStopover(Stopover stopover) {
             _stopovers[stopover.Id] = stopover;
             RefreshStopoversUI();
         }
@@ -136,11 +137,11 @@ namespace Aconcagua.Views.Controls {
         }
 
 
-        public void AddSchedule(Models.Schedule schedule) {
+        public void AddSchedule(Schedule schedule) {
             AddOrUpdateSchedule(schedule);
         }
 
-        public void AddOrUpdateSchedule(Models.Schedule schedule) {
+        public void AddOrUpdateSchedule(Schedule schedule) {
             _schedules[schedule.Id] = schedule;
             RefreshSchedulesUI();
         }

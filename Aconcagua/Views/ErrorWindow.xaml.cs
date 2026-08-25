@@ -1,4 +1,4 @@
-﻿using Aconcagua.Models;
+﻿using Aconcagua.Models.Api;
 using System.Windows;
 using System.Windows.Media;
 

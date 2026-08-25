@@ -1,6 +1,9 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Classic;
+using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
+using Aconcagua.Services.Classic;
+using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views;
 using Aconcagua.Views.App;
 using Aconcagua.Views.Controls;
@@ -8,9 +11,9 @@ using Aconcagua.Views.Dock;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using Aconcagua.Views.Security;
+using Aconcagua.Views.Shared.Map;
 using GMap.NET;
 using GMap.NET.MapProviders;
-using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -35,7 +38,7 @@ namespace Aconcagua {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly MarkerDesignRepository _markerRepository;
-        private readonly MapOverlayService _mos;
+        private readonly MapOverlayServiceImpl _mos;
         private readonly PolygonHelper _polygonHelper;
         private readonly ShareHelper sh;
         private readonly StatusLogger s;
@@ -51,7 +54,7 @@ namespace Aconcagua {
         /// <summary>
         /// Muelle de origen para consulta de próximo horario
         /// </summary>
-        private Models.Dock? _pendingTripOrigin = null;
+        private Models.Classic.Dock? _pendingTripOrigin = null;
 
         /// <summary>
         /// Coordenadas del último click derecho del mouse
@@ -75,7 +78,7 @@ namespace Aconcagua {
             s = new StatusLogger(this);
             sh = new ShareHelper(s);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
-            _mos = new MapOverlayService(MapControl);
+            _mos = new MapOverlayServiceImpl(MapControl);
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
             this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
             this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
@@ -122,11 +125,11 @@ namespace Aconcagua {
 
         #region Eventos de MarkerRepository
 
-        private void MarkerRepository_OnCalculateTripOriginSelected(Models.Dock originDock) {
+        private void MarkerRepository_OnCalculateTripOriginSelected(Models.Classic.Dock originDock) {
             SelectOriginOfTrip(originDock);
         }
 
-        private void MarkerRepository_OnDockLeftClicked(Models.Dock destinationDock) {
+        private void MarkerRepository_OnDockLeftClicked(Models.Classic.Dock destinationDock) {
             SelectDestinationOfTrip(destinationDock);
         }
 
@@ -393,7 +396,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="data"></param>
-        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Itinerary? data) {
+        private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Itinerary? data) {
             Dispatcher.Invoke(() => {
                 var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
                 CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;
@@ -415,7 +418,7 @@ namespace Aconcagua {
         /// Selecciona el primer muelle para calcular próximo viaje
         /// </summary>
         /// <param name="originDock">Muelle de inicio</param>
-        private void SelectOriginOfTrip(Models.Dock originDock) {
+        private void SelectOriginOfTrip(Models.Classic.Dock originDock) {
             _pendingTripOrigin = originDock;
             MapControl.Cursor = Cursors.Cross;
             s.Log($"Origen: {originDock.Name}. Haz clic izquierdo en el muelle de destino.");
@@ -425,7 +428,7 @@ namespace Aconcagua {
         /// Selecciona el muelle de destino para calcular próximo viaje
         /// </summary>
         /// <param name="destinationDock">Muelle de destino</param>
-        private void SelectDestinationOfTrip(Models.Dock destinationDock) {
+        private void SelectDestinationOfTrip(Models.Classic.Dock destinationDock) {
             if (_pendingTripOrigin != null) {
 
                 if (_pendingTripOrigin.Id == destinationDock.Id) {

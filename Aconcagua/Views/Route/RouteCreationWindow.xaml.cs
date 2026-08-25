@@ -1,5 +1,4 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Services.Classic;
 using Aconcagua.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -21,10 +20,10 @@ namespace Aconcagua.Views.Route {
 
         private readonly CompanyService companyService;
 
-        public Models.Route? Created { get; set; } = null;
+        public Models.Classic.Route? Created { get; set; } = null;
         public RouteCreationViewModel ViewModel { get; set; }
 
-        public RouteCreationWindow(Models.Itinerary itinerary, CompanyService companyService, RouteService routeService) {
+        public RouteCreationWindow(Models.Classic.Itinerary itinerary, CompanyService companyService, RouteService routeService) {
             InitializeComponent();
             this.companyService = companyService;
             ViewModel = new RouteCreationViewModel(itinerary, routeService);
@@ -38,7 +37,7 @@ namespace Aconcagua.Views.Route {
             DataContext = ViewModel;
         }
 
-        private void CompanySelector_OnCompanySelected(object sender, Models.Company e) {
+        private void CompanySelector_OnCompanySelected(object sender, Models.Classic.Company e) {
             ViewModel.SelectedCompany = e;
         }
 

@@ -1,6 +1,7 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Classic;
+using Aconcagua.Services.Classic;
+using Aconcagua.Views.Shared.Map;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -21,8 +22,8 @@ namespace Aconcagua.Views.Itinerary {
     /// Interaction logic for DockStopoverManager.xaml
     /// </summary>
     public partial class DockStopoverManager : Window, INotifyPropertyChanged, LoggableWindow {
-        private readonly Models.Dock _targetDock;
-        private readonly Models.Itinerary _currentItinerary;
+        private readonly Models.Classic.Dock _targetDock;
+        private readonly Models.Classic.Itinerary _currentItinerary;
         private readonly ItineraryService _itineraryService;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
@@ -47,7 +48,7 @@ namespace Aconcagua.Views.Itinerary {
         // Propiedad invertida para enlazar fácil al IsEnabled
         public bool IsNotBusy => !IsBusy;
 
-        public DockStopoverManager(Models.Dock dock, Models.Itinerary currentItinerary, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
+        public DockStopoverManager(Models.Classic.Dock dock, Models.Classic.Itinerary currentItinerary, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
             InitializeComponent();
             _targetDock = dock;
             _currentItinerary = currentItinerary;

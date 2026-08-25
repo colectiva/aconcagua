@@ -4,12 +4,12 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views"
-        mc:Ignorable="d" xmlns:helpers="clr-namespace:Aconcagua.Helpers"
+        mc:Ignorable="d" xmlns:converters="clr-namespace:Aconcagua.Views.Shared.Converters"
         Title="Cuentas guardadas" Height="300" Width="350"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
     <Window.Resources>
-        <helpers:StringToColorConverter x:Key="ColorConverter" />
+        <converters:StringToColorConverter x:Key="ColorConverter" />
     </Window.Resources>
     <Grid Margin="0">
         

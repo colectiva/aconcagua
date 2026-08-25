@@ -1,5 +1,6 @@
-﻿using Aconcagua.Helpers;
-using Aconcagua.Services;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Core.Network;
+using Aconcagua.Services.Api;
 using System.Buffers.Text;
 using System.Windows;
 using System.Windows.Input;

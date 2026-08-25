@@ -1,5 +1,4 @@
-﻿using Aconcagua.Models;
-using Aconcagua.Services;
+﻿using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -22,10 +21,10 @@ namespace Aconcagua.Views.Itinerary {
 
         private readonly ItineraryService _itineraryService;
 
-        private Models.Dock dock;
+        private Models.Classic.Dock dock;
         private int? existingId { get; set; } = null;
         
-        public Models.Itinerary? CreatedItinerary { get; private set; }
+        public Models.Classic.Itinerary? CreatedItinerary { get; private set; }
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -40,7 +39,7 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         public bool IsNotBusy => !IsBusy;
-        public CreateItineraryWindow(Models.Dock dock, ItineraryService itineraryService) {
+        public CreateItineraryWindow(Models.Classic.Dock dock, ItineraryService itineraryService) {
             InitializeComponent();
             DataContext = this;
             this._itineraryService = itineraryService;

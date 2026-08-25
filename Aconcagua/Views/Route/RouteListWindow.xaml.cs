@@ -1,6 +1,8 @@
-﻿using Aconcagua.Helpers;
+﻿using Aconcagua.Core.App;
 using Aconcagua.Models;
-using Aconcagua.Services;
+using Aconcagua.Models.Api;
+using Aconcagua.Services.Classic;
+using Aconcagua.Views.Shared.Map;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections;
@@ -28,7 +30,7 @@ namespace Aconcagua.Views.Route {
         private readonly RouteLocalRepository _routeLocalRepository;
         private readonly StatusLogger w;
 
-        private readonly Paginator<Models.Route> paginator;
+        private readonly Paginator<Models.Classic.Route> paginator;
 
         public RouteListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, RouteService routeService, StatusLogger statusLogger, RouteLocalRepository routeLocalRepository, CompanyService companyService) {
             InitializeComponent();
@@ -38,9 +40,9 @@ namespace Aconcagua.Views.Route {
             _markerDesignRepository = markerDesignRepository;
             w = statusLogger;
             _routeLocalRepository = routeLocalRepository;
-            paginator = new Paginator<Models.Route>()
+            paginator = new Paginator<Models.Classic.Route>()
                 .Loader(async (page, size) => {
-                    var p = new Page<Models.Route>();
+                    var p = new Page<Models.Classic.Route>();
                     await _routeService
                         .SpringPage(page, size)
                         .Debug()
@@ -66,7 +68,7 @@ namespace Aconcagua.Views.Route {
 
         private void openProps() {
 
-            if (LstRoutes.SelectedItem is Models.Route selected) {
+            if (LstRoutes.SelectedItem is Models.Classic.Route selected) {
                 var window = new RoutePropertiesWindow(selected) {
                     Owner = this,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner
@@ -76,7 +78,7 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void LstRoutes_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (LstRoutes.SelectedItem is Models.Route seleccionado){
+            if (LstRoutes.SelectedItem is Models.Classic.Route seleccionado){
                 await _routeLocalRepository.LoadRoute(seleccionado);
             }
             /* if (LstRoutes.SelectedItem is Models.Route seleccionado) {
@@ -86,7 +88,7 @@ namespace Aconcagua.Views.Route {
             } //*/
         }
 
-        private void Edit(Models.Route selected) {
+        private void Edit(Models.Classic.Route selected) {
             var window = new RouteEditWindow(selected, _routeService, _companyService) {
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
@@ -105,7 +107,7 @@ namespace Aconcagua.Views.Route {
             }
         }
 
-        private async Task Delete(Models.Route selected) {
+        private async Task Delete(Models.Classic.Route selected) {
             var confirmacion = MessageBox.Show(
                     $"¿Eliminar la ruta #{selected.Id}?",
                     "Confirmar eliminación",
@@ -116,7 +118,7 @@ namespace Aconcagua.Views.Route {
                 await _routeService
                     .SpringDelete(selected.Id)
                     .Ok(x => {
-                        if (LstRoutes.ItemsSource is List<Models.Route> listaActual) {
+                        if (LstRoutes.ItemsSource is List<Models.Classic.Route> listaActual) {
                             listaActual.Remove(selected);
                             LstRoutes.Items.Refresh();
                             if (_routeLocalRepository.current?.Id == selected.Id) {
@@ -130,7 +132,7 @@ namespace Aconcagua.Views.Route {
         }
 
         private void MenuItemEdit_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Classic.Route selected) {
                 Debug.WriteLine($"MenuItemEdit (Ruta): selected id is {selected.Id}");
                 Edit(selected);
                 
@@ -138,7 +140,7 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Route selected) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Classic.Route selected) {
                 await Delete(selected);
             }
         }
