@@ -84,31 +84,36 @@ namespace Aconcagua.Models {
     }
 
     public class ApiFatalErrorResponse {
+
         [JsonIgnore]
         public HttpStatusCode? Status { get; set; }
+
+        public DateTime Timestamp { get; set; }
+
+        public string? Error { get; set; }
 
         [JsonPropertyName("message")]
         public string? Message { get; set; }
 
-        [JsonPropertyName("exception")]
-        public string? Exception { get; set; }
-
-        [JsonPropertyName("file")]
-        public string? File { get; set; }
-
-        [JsonPropertyName("line")]
-        public int? Line { get; set; }
+        public string? Path { get; set; }
 
         [JsonPropertyName("trace")]
-        public List<ApiErrorTrace>? Trace { get; set; }
+        public string? Trace { get; set; }
+
+
 
         public ApiFatalErrorResponse() { }
 
         public string PrintFullError() {
-            var header = $"[{Status?.ToString()??""}] {Message}\nExcepción: {Exception} en {File}:{Line}\n\nTraza:\n";
-            var traceOutput = Trace != null ? string.Join(Environment.NewLine, Trace) : "Sin traza.";
-
-            return header + traceOutput;
+            return new StringBuilder()
+                .AppendLine($"Código de error: {Status}")
+                .AppendLine($"Error: {Error ?? "No informado."}")
+                .AppendLine($"Mensaje: {Message ?? "No informado."}")
+                .AppendLine(Timestamp.ToString())
+                .AppendLine($"Origen: {Path ?? "No informado."}")
+                .AppendLine($"Traza: ")
+                .Append(Trace??"")
+                .ToString();
         }
 
     }

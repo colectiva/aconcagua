@@ -35,11 +35,7 @@ namespace Aconcagua.Views
             if (template.Subtitle != null) this.txtSubtitle.Text = template.Subtitle;
             else this.txtSubtitle.Text = error.Message??"";
 
-            if (error.Trace != null) {
-                this.txtFullError.Text = error.PrintFullError();
-            } else if (error.Exception != null) { 
-                this.txtFullError.Text = error.Exception;
-            } else this.txtFullError.Text = "";
+            this.txtFullError.Text = error.PrintFullError();
 
         }
 

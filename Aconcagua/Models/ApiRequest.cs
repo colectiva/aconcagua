@@ -235,8 +235,8 @@ namespace Aconcagua.Models {
                 _onFatalError?.Invoke(new ApiFatalErrorResponse {
                     Status = null,
                     Message = ex.GetType().Name,
-                    Exception = $"{ex.GetType().Name}: {ex.Message}",
-                    File = ex.StackTrace
+                    Error = $"{ex.GetType().Name}: {ex.Message}",
+                    Trace = ex.StackTrace
                 });
                 //throw ex;
             }

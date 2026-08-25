@@ -60,8 +60,6 @@ namespace Aconcagua.Views {
                 })
                 .FatalError(err => {
                     BtnLogin.IsEnabled = true;
-                    Debug.WriteLine($"EXCEPTION MESSAGE $$: {err.Message}");
-                    Debug.WriteLine($"EXCEPTION EXCEPTI $$: {err.Exception}");
                     ErrorHandler.Detailed(HttpErrorTemplate.Default().With(err))(err);
                 })
                 .RunAsync();
