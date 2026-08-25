@@ -19,6 +19,8 @@ namespace Aconcagua.Models {
         private readonly Dictionary<string, object?> _query = new();
         private string? _accept { get; set; }
 
+        private string? _token { get; set; }
+
         private bool _log;
 
         private readonly Func<R, T> _mapper;
@@ -42,6 +44,11 @@ namespace Aconcagua.Models {
 
         public ApiRequest<R, T> ExpectNoContent() {
             _expectNoContent = true;
+            return this;
+        }
+
+        public ApiRequest<R, T> Authenticate(string token) {
+            this._token = token;
             return this;
         }
 
@@ -129,6 +136,8 @@ namespace Aconcagua.Models {
             foreach (var q in _query) {
                 req.Query(q.Key, q.Value);
             }
+            if(this._token != null) 
+                req._token = this._token;
             return req;
         }
 
@@ -139,6 +148,10 @@ namespace Aconcagua.Models {
                     BuildUrl()
                 );
                 if (this._accept != null) requestMessage.Headers.Add("Accept", this._accept);
+                if (this._token != null) {
+                    requestMessage.Headers.Add("Authorization", $"Bearer {this._token}");
+                    if (_log) System.Diagnostics.Debug.WriteLine($"---> Token: {this._token}");
+                }
 
                 // Request log
                 if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {BuildUrl()}");

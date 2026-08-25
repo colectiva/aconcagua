@@ -15,6 +15,8 @@ namespace Aconcagua.Services.Impl {
             this._httpClient = httpClient;
             this._authService = authService;
             _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _authService.Token);
             this.api = new ApiServiceImpl(httpClient, authService);
         }
 

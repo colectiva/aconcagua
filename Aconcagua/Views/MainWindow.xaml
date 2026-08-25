@@ -37,6 +37,7 @@
             </MenuItem>
             <MenuItem Header="_Más">
                 <MenuItem Header="_Iniciar sesión" x:Name="LoginMenuItem" Click="LoginMenuItem_Click" />
+                <MenuItem Header="_Cuentas" x:Name="AccountsMenuItem" Click="AccountsMenuItem_Click" />
                 <Separator />
                 <MenuItem Header="Versión" x:Name="VersionMenuItem" Click="VersionMenuItem_Click" />
             </MenuItem>
