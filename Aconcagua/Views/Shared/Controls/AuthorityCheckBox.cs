@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Aconcagua.Models.Api.Security;
 
-namespace Aconcagua.Views.Controls {
+namespace Aconcagua.Views.Shared.Controls {
     public class AuthorityCheckBox : CheckBox {
         // Bandera para evitar que al cambiar el check visualmente se dispare tu API
         private bool _isUpdatingState = false;

@@ -1,13 +1,12 @@
-﻿<Window x:Class="Aconcagua.Views.Route.DockScheduleManager"
+﻿<Window x:Class="Aconcagua.Views.Itinerary.DockStopoverManager"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Aconcagua.Views.Route" Icon="/Assets/favicon.ico"
-        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-        xmlns:mock="clr-namespace:Aconcagua.Views.Mock"
+        xmlns:mock="clr-namespace:Aconcagua.Views.Test.Mock"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Icon="/Assets/favicon.ico"
+        xmlns:local="clr-namespace:Aconcagua.Views.Itinerary" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Horarios" Height="200" Width="300" d:DataContext="{d:DesignInstance mock:MockSchedules, IsDesignTimeCreatable=True}">
+        Title="DockStopoverManager" Height="200" Width="300" d:DataContext="{d:DesignInstance mock:MockStopovers, IsDesignTimeCreatable=True}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -19,21 +18,17 @@
                 <RowDefinition Height="30" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0">
+            <Grid Grid.Row="0" Margin="10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-
-                <!-- Cambiado a TimePicker para seleccionar la hora del día -->
-                <xctk:TimePicker IsEnabled="{Binding IsNotBusy}" Grid.Column="0" x:Name="TxtTimeInput" Margin="10,0,5,5" Format="Custom" FormatString="HH:mm" />
-
-                <Button IsEnabled="{Binding IsNotBusy}" Grid.Column="1" x:Name="BtnAddSchedule" Content="  Añadir  " Margin="5,0,10,5" Click="BtnAddSchedule_Click" />
+                <xctk:TimeSpanUpDown IsEnabled="{Binding IsNotBusy}" Grid.Column="0" x:Name="TxtDistanceInput" Margin="0,0,5,5" Value="00:15:00" Minimum="00:00:00" Maximum="23:59:00" />
+                <Button IsEnabled="{Binding IsNotBusy}" Grid.Column="1" x:Name="BtnAddStopover" Content="  Añadir  " Margin="5,0,0,5" Click="BtnAddStopover_Click" />
             </Grid>
-
-            <!-- ListBox d:ItemsSource="{Binding Schedules}" x:Name="LstSchedules" IsEnabled="{Binding IsNotBusy}" Margin="0,5,0,0" Grid.Row="1" 
-                     SelectionChanged="LstSchedules_SelectionChanged" 
-                     HorizontalContentAlignment="Stretch">
+            <!-- ListBox d:ItemsSource="{Binding Stopovers}" x:Name="LstStopovers" IsEnabled="{Binding IsNotBusy}" Margin="0,5,0,0" Grid.Row="1" 
+                 SelectionChanged="LstStopovers_SelectionChanged" 
+                 HorizontalContentAlignment="Stretch">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border Background="Transparent" Padding="0,2">
@@ -44,17 +39,16 @@
                             </Border.ContextMenu>
 
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Horario: " FontWeight="Bold" FontSize="11"/>
-                                <TextBlock Text="{Binding Time, StringFormat={}{0:HH:mm}}" FontSize="11"/>
+                                <TextBlock Text="Parada: " FontWeight="Bold" FontSize="11"/>
+                                <TextBlock Text="{Binding Distance}" FontSize="11"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
             -->
-
-            <ListBox d:ItemsSource="{Binding Schedules}" x:Name="LstSchedules" IsEnabled="{Binding IsNotBusy}" Margin="0" Grid.Row="1" 
-         SelectionChanged="LstSchedules_SelectionChanged" 
+            <ListBox d:ItemsSource="{Binding Stopovers}" x:Name="LstStopovers" IsEnabled="{Binding IsNotBusy}" Margin="0" Grid.Row="1" 
+         SelectionChanged="LstStopovers_SelectionChanged" 
          HorizontalContentAlignment="Stretch"
          ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="White">
 
@@ -77,10 +71,10 @@
 
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                 <!-- Icono pequeño opcional de reloj -->
-                                <TextBlock Text="🕝 " FontSize="16" Foreground="#009688" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                <TextBlock Text="⏱ " FontSize="16" Foreground="#0066CC" VerticalAlignment="Center" Margin="0,0,5,0" />
                                 <StackPanel Orientation="Vertical">
-                                    <TextBlock Text="{Binding Time, StringFormat={}{0:HH:mm}}" FontSize="14"  Foreground="Black" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Horario" FontSize="12"  Foreground="#777" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Distance}" FontSize="14"  Foreground="Black" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Parada" FontSize="12"  Foreground="#777" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -97,7 +91,6 @@
                 </ListBox.ItemContainerStyle>
             </ListBox>
         </Grid>
-
         <StatusBar Padding="10,0,10,0" Grid.Row="1">
             <TextBlock x:Name="LogText" Text="Listo." />
         </StatusBar>

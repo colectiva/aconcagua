@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <None Remove="Assets\favicon.ico" />
-    <None Remove="Views\App\Aconcagua.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,7 +20,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\favicon.ico" />
-    <Resource Include="Views\App\Aconcagua.png" />
+    <Resource Include="Views\Core\Aconcagua.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,7 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Views\Controls\Map\" />
+    <Folder Include="Views\Dock\Panels\" />
   </ItemGroup>
 
 </Project>

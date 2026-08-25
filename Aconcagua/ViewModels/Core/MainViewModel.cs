@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 
-namespace Aconcagua.ViewModels {
+namespace Aconcagua.ViewModels.Core {
     public class MainViewModel {
     }
 }

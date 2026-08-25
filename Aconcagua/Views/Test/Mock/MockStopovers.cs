@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Aconcagua.Views.Mock {
+namespace Aconcagua.Views.Test.Mock {
     public class MockStopover {
         public string Distance { get; set; }
         public MockStopover() { }

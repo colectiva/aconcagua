@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Aconcagua.Views.Mock {
+namespace Aconcagua.Views.Test.Mock {
     public class MockSchedule {
         public TimeOnly Time { get; set; }
         public MockSchedule() { }

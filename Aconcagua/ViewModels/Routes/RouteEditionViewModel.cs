@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Input;
 
-namespace Aconcagua.ViewModels {
+namespace Aconcagua.ViewModels.Routes {
     public class RouteEditionViewModel : INotifyPropertyChanged {
         private readonly RouteService routeService;
         public event PropertyChangedEventHandler? PropertyChanged;
