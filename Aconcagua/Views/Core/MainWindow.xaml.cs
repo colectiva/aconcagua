@@ -3,6 +3,7 @@ using Aconcagua.Models.Classic;
 using Aconcagua.Models.Map;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
+using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views;
 using Aconcagua.Views.App;
@@ -24,64 +25,56 @@ namespace Aconcagua {
     /// </summary>
     public partial class MainWindow : Window, LoggableWindow {
 
-        #region Servicios
         private readonly AuthService _authService;
         private readonly CompanyService _companyService;
         private readonly DockService _dockService;
         private readonly ItineraryService _itineraryService;
         private readonly QueryService _queryService;
         private readonly RouteService _routeService;
-        private readonly SecurityService _securityService;
-        #endregion
 
-        #region Servicios locales
         public readonly ItineraryLocalRepository itineraryLocalRepository;
         public readonly RouteLocalRepository routeLocalRepository;
         public readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayServiceImpl _mos;
-        private readonly PolygonHelper _polygonHelper;
         private readonly ShareHelper sh;
         private readonly StatusLogger s;
-        #endregion
 
-        #region Elementos del UI
+        private readonly MapService _mapService;
+
         TextBlock LoggableWindow.LogText => this.LogText;
 
-        #endregion
 
-        #region Propiedades
-
-        /// <summary>
-        /// Muelle de origen para consulta de próximo horario
-        /// </summary>
         private Models.Classic.Dock? _pendingTripOrigin = null;
 
-        /// <summary>
-        /// Coordenadas del último click derecho del mouse
-        /// </summary>
         private PointLatLng _rightClickPosition { get; set; }
 
-        #endregion
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService, SecurityService securityService) {
+        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService, SecurityService securityService, MapService mapService) {
             InitializeComponent();
+
+            _mapService = mapService;
+            _mapService.Init(MapControl);
+
             _authService = authService;
             _companyService = companyService;
             _dockService = dockService;
             _itineraryService = itineraryService;
             _routeService = routeService;
             _queryService = queryService;
-            _securityService = securityService;
-            _polygonHelper = new PolygonHelper(MapControl);
-            _polygonHelper.OnPolygonRightClicked += PolygonHelper_OnPolygonRightClicked;
+
+
 
             s = new StatusLogger(this);
             sh = new ShareHelper(s);
             _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
             _mos = new MapOverlayServiceImpl(MapControl);
+
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
+
             this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
             this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
+            
+            
             this.routeLocalRepository.OnRouteStateChanged += RouteLocalRepository_OnRouteStateChanged;
             _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
             this.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
@@ -92,6 +85,7 @@ namespace Aconcagua {
 
         }
 
+        [Obsolete] // Menu
         public void OpenDockPanel() {
             var panel = new Aconcagua.Views.Dock.Panels.DockPanel(_dockService, _markerRepository);
             SidePanelContent.Content = panel;
@@ -100,22 +94,14 @@ namespace Aconcagua {
 
         }
 
+        [Obsolete] // RouteLocalRepository, Menu
         private void RouteLocalRepository_OnRouteStateChanged(object? sender, Models.Classic.Route? e) {
             this.mainMenu.RouteLocalRepository_OnRouteStateChanged(sender, e);
         }
 
+        /* // TODO: Implementar en el menú principal
 
-        #region Eventos
-
-        private void MapControl_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
-            if (_polygonHelper.IsDrawing) {
-                var mousePosition = e.GetPosition(MapControl);
-                var latLng = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
-                _polygonHelper.AddPoint(latLng);
-                e.Handled = true;
-            }
-        }
-
+        [Obsolete] // Menu, Map, Polygon
         private void BtnStartDrawing_Click(object sender, RoutedEventArgs e) {
             _polygonHelper.StartDrawing();
             this.EndDrawingPolygon_MenuItem.Visibility = Visibility.Visible;
@@ -123,32 +109,32 @@ namespace Aconcagua {
             s.Log("Modo dibujo activado. Haz clic izquierdo para añadir puntos.");
         }
 
+        [Obsolete] // Menu, Map, Polygon
         private void BtnFinishDrawing_Click(object sender, RoutedEventArgs e) {
             this.EndDrawingPolygon_MenuItem.Visibility = Visibility.Collapsed;
             this.StartDrawingPolygon_MenuItem.Visibility = Visibility.Visible;
             _polygonHelper.FinishDrawing("Zona Norte"); // Puedes abrir un InputBox para pedir el nombre
             s.Log("Polígono guardado.");
-        }
+        } // */
 
-        private void PolygonHelper_OnPolygonRightClicked(PolygonModel polygon, PointLatLng clickPosition) {
-            s.Log($"Clic derecho en polígono: {polygon.Name}");
-        }
+        
 
-        #region Eventos de MarkerRepository
 
+
+        [Obsolete] // Trip
         private void MarkerRepository_OnCalculateTripOriginSelected(Models.Classic.Dock originDock) {
             SelectOriginOfTrip(originDock);
         }
 
+
+        [Obsolete] // Trip
         private void MarkerRepository_OnDockLeftClicked(Models.Classic.Dock destinationDock) {
             SelectDestinationOfTrip(destinationDock);
         }
 
 
-        /// <summary>
-        /// Al iniciar un itinerario en un muelle: Abre la ventana <em>CreateItineraryWindow</em>
-        /// </summary>
-        /// <param name="dockMarker"></param>
+
+        [Obsolete] // Menu (?)
         private async void MarkerRepository_OnItineraryCreationRequested(DockMarker dockMarker) {
             var createWindow = new CreateItineraryWindow(dockMarker.DockData, _itineraryService) {
                 Owner = this,
@@ -169,28 +155,17 @@ namespace Aconcagua {
             }
         }
 
-        #endregion
 
-        #region Menú Contextual
-
-        /// <summary>
-        /// Al abrir el menú contextual: Captura la latitud y longitud del puntero
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        [Obsolete] // Map
         private void MapContextMenu_Opened(object sender, RoutedEventArgs e) {
             var mousePosition = Mouse.GetPosition(MapControl);
             _rightClickPosition = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
 
         }
 
-        #region Opciones
 
-        /// <summary>
-        /// Opción "Nuevo muelle": Abre la ventana de creación de muelles
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Map
         private async void MenuNewDock_Click(object sender, RoutedEventArgs e) {
             var editWindow = new DockCreateWindow(_rightClickPosition, _dockService) {
                 Owner = this
@@ -201,29 +176,20 @@ namespace Aconcagua {
             }
         }
 
-        /// <summary>
-        /// Opción "Muelles" -> "Actualizar": Actualiza los muelles.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         public async Task Menu_RefreshDocks(object sender, RoutedEventArgs e) {
             await _markerRepository.RefreshDocks();
         }
 
-        /// <summary>
-        /// Opción "Muelles" -> "Limpiar": Elimina todos los marcadores de muelles
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu, Map
         public void Menu_ClearDocks(object sender, RoutedEventArgs e) {
             _markerRepository.Clear();
         }
 
-        /// <summary>
-        /// Opción "Muelles cercanos": Busca y señala la distancia entre el puntero y los cinco muelles más cercanos.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu, Map
         private async void ContextMenu_getNearestDocksFromLocation(object sender, RoutedEventArgs e) {
             s.Log("Cargando...");
             _mos.ClearGroup("nearest_docks");
@@ -242,36 +208,16 @@ namespace Aconcagua {
                 })
                 .RunAsync();
 
-            /*
-            List<Models.Dock> nearestDocks = await _dockService.NearestDocks(_rightClickPosition, 5);
-
-            if (nearestDocks == null || nearestDocks.Count == 0) {
-                s.Log("No se encontraron muelles cercanos.");
-                return;
-            }
-
-            foreach (var dock in nearestDocks) {
-                _markerRepository.AddOrUpdate(dock);
-                _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
-            }
-
-            s.Log($"Se trazaron rutas a los {nearestDocks.Count} muelles más cercanos."); //*/
         }
 
-        /// <summary>
-        /// Opción "Cuenta" -> "Iniciar sesión"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Login
         private void LoginMenuItem_Click(object sender, RoutedEventArgs e) {
             OpenLoginModal();
         }
 
-        /// <summary>
-        /// Opción "Itinerarios" -> "Listar"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         public void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
             var itineraryControl = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
             SidePanelContent.Content = itineraryControl;
@@ -279,62 +225,44 @@ namespace Aconcagua {
             UpdatePanelsLayout();
         }
 
-        /// <summary>
-        /// Opción "Copiar coordenadas" -> "Google Maps"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         private void CopyCoords_GMap_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.coordsToGoogleMapString(_rightClickPosition));
         }
 
 
-        /// <summary>
-        /// Opción "Copiar coordenadas" -> "Formato Humano"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         private void CopyCoords_Human_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintCoords(_rightClickPosition));
         }
 
 
-        /// <summary>
-        /// Opción "Copiar coordenadas" -> "Latitud"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         private void CopyCoords_Lat_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintLat(_rightClickPosition));
         }
 
 
-        /// <summary>
-        /// Opción "Copiar coordenadas" -> "Longitud"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         private void CopyCoords_Lon_Click(object sender, RoutedEventArgs e) {
             sh.Copy(Culture.prettyPrintLng(_rightClickPosition));
         }
 
 
 
-        /// <summary>
-        /// Opción "Itinerarios" -> "Limpiar": Limpia los marcadores hechos por el itinerario seleccionado.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         private void ItineraryClearMenuItem_Click(object sender, RoutedEventArgs e) {
             itineraryLocalRepository.ClearCurrentItinerary();
         }
 
 
-        /// <summary>
-        /// Opción "Crear ruta": Abre la ventana <em>RouteCreationWindow</em>.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         public async Task CreateRouteFromSelectedItineraryMenuItem_Click() {
             if (itineraryLocalRepository.current == null) return;
             var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
@@ -346,11 +274,8 @@ namespace Aconcagua {
             }
         }
 
-        /// <summary>
-        /// Opción "Rutas" -> "Listar": Abre una <em>RouteListWindow</em>.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
+        [Obsolete] // Menu
         public void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
             var itineraryControl = new RouteListWindow(this.MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
             R1PanelContent.Content = null;
@@ -360,6 +285,7 @@ namespace Aconcagua {
             UpdatePanelsLayout();
         }
 
+        [Obsolete] // Menu
         public void ItineraryPropertiesShow() {
             if(itineraryLocalRepository.current != null) {
                 var panel = new ItineraryPropertiesView();
@@ -370,6 +296,7 @@ namespace Aconcagua {
             }
         }
 
+        [Obsolete] // Menu
         public void RoutePropertiesShow() {
             if (routeLocalRepository.current != null) {
                 var panel = new RoutePropertiesView();
@@ -380,36 +307,20 @@ namespace Aconcagua {
             }
         }
 
-        /// <summary>
-        /// Opción "Rutas" -> "Limpiar"
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        [Obsolete] // Menu
         private void RoutesClearMenuItem_Click(object sender, RoutedEventArgs e) {
             routeLocalRepository.ClearCurrentRoute();
         }
 
-        #endregion
-
-        #region Eventos del mapa
 
 
-        /// <summary>
-        /// Al cargar el mapa: Comienza la carga inicial de muelles
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
-            ConfigureMap();
-            OpenLoginModal(); // TODO: Habilitar cuando se implemente autenticación
+            // ConfigureMap();
+            OpenLoginModal();
             await _markerRepository.RefreshDocks();
-            // TODO BORRAR
-            // ItinerariesListMenuItem_Click(null, null);
         }
 
-        /// <summary>
-        /// Al hacer zoom en el mapa: Visibiliza u oculta las etiquetas de los marcadores de los muelles
-        /// </summary>
+        [Obsolete]
         private void MapControl_OnMapZoomChanged() {
             bool showLabels = MapControl.Zoom >= 15;
 
@@ -420,45 +331,23 @@ namespace Aconcagua {
             }
         }
 
-        #endregion
 
-        #endregion
 
-        #region Eventos de ItineraryLocalRepository
-
-        /// <summary>
-        /// Al cambiar el estado del itinerario seleccionado: Visibiliza u oculta opciones del menú contextual.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="data"></param>
+        [Obsolete]
         private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Itinerary? data) {
             this.mainMenu.ItineraryLocalRepository_OnItineraryStateChanged(sender, data);
         }
 
 
-
-        #endregion
-
-        #endregion
-
-        #region Métodos
-
-        #region Consultas: Próximo Viaje
-
-        /// <summary>
-        /// Selecciona el primer muelle para calcular próximo viaje
-        /// </summary>
-        /// <param name="originDock">Muelle de inicio</param>
+        [Obsolete]
         private void SelectOriginOfTrip(Models.Classic.Dock originDock) {
             _pendingTripOrigin = originDock;
             MapControl.Cursor = Cursors.Cross;
             s.Log($"Origen: {originDock.Name}. Haz clic izquierdo en el muelle de destino.");
         }
 
-        /// <summary>
-        /// Selecciona el muelle de destino para calcular próximo viaje
-        /// </summary>
-        /// <param name="destinationDock">Muelle de destino</param>
+
+        [Obsolete]
         private void SelectDestinationOfTrip(Models.Classic.Dock destinationDock) {
             if (_pendingTripOrigin != null) {
 
@@ -479,38 +368,8 @@ namespace Aconcagua {
                 MapControl.Cursor = Cursors.Arrow;
             }
         }
-        #endregion
-
-        #region Menú Contextual
-
-        /// <summary>
-        /// Configura el mapa
-        /// </summary>
-        private void ConfigureMap() {
-            MapControl.Manager.Mode = AccessMode.ServerAndCache;
-            GMapProvider.WebProxy = null;
-
-            MapControl.MapProvider = GMapProviders.BingSatelliteMap;
-            MapControl.CenterPosition = new PointLatLng(-34.385424, -58.561434);
-            MapControl.ShowCenter = false;
-            MapControl.InvertedMouseWheelZooming = false;
-            MapControl.MinZoom = 2;
-            MapControl.MaxZoom = 18;
-            MapControl.Zoom = 15;
-            MapControl.CanDragMap = true;
-            MapControl.DragButton = MouseButton.Left;
-            MapControl.IgnoreMarkerOnMouseWheel = true;
-            MapControl.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
-            MapControl.PreviewMouseLeftButtonDown += MapControl_MouseLeftButtonDown;
-
-        }
-        #endregion
-
-        #region Seguridad
-
-        /// <summary>
-        /// Abre la ventana de inicio de sesión
-        /// </summary>
+        
+        [Obsolete]
         public void OpenLoginModal() {
             var credentialManager = new CredentialManager();
             var savedAccounts = credentialManager.LoadAccounts();
@@ -530,12 +389,9 @@ namespace Aconcagua {
                 s.Log("¡Bienvenido! Has iniciado sesión correctamente.");
             }
         }
-        #endregion
+        
 
-        #region Mapa
-        /// <summary>
-        /// Reconstruye el menú de capas
-        /// </summary>
+        [Obsolete]
         private void RebuildLayersMenu() {
             // MenuCapas.Items.Clear(); // #MenuIteme
 
@@ -575,25 +431,10 @@ namespace Aconcagua {
             // #MenuIteme MenuCapas.Items.Add(clearAllItem);
         }
 
-        #endregion
 
-        #endregion
+        
 
-        public void VersionMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new VersionWindow() {
-                Owner = this,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-            window.ShowDialog();
-        }
 
-        private void AccountsMenuItem_Click(object sender, RoutedEventArgs e) {
-            /* var window = new UserListWindow(this._securityService) {
-                Owner = this,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen
-            };
-            window.Show(); //*/
-        }
 
         public void UpdatePanelsLayout() {
             bool isTopVisible = SidePanelContainer.Visibility == Visibility.Visible;

@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Services.Classic;
+using Aconcagua.Views.App;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -172,7 +173,11 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private void U_Version_Click(object sender, RoutedEventArgs e) {
             if(Window.GetWindow(this) is MainWindow window) {
-                window.VersionMenuItem_Click(sender, e);
+                var w = new VersionWindow() {
+                    Owner = window,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                w.ShowDialog();
             }
         }
 

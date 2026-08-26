@@ -2,6 +2,8 @@
 using Aconcagua.Services.Api.Impl;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Classic.Impl;
+using Aconcagua.Services.Map;
+using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Test;
@@ -30,6 +32,8 @@ namespace Aconcagua {
                 var client = factory.CreateClient();
                 return new AuthServiceImpl(client);
             });
+
+            services.AddSingleton<MapService, MapServiceImpl>();
 
             // 3. Registrar el resto de los servicios. 
             services.AddHttpClient<DockService, DockServiceImpl>();

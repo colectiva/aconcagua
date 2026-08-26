@@ -1,42 +1,57 @@
 ﻿using Aconcagua.Models.Map;
+using Aconcagua.Services.Map;
 using GMap.NET;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Path = System.Windows.Shapes.Path;
 
 namespace Aconcagua.Views.Shared.Map {
     public class PolygonHelper {
-        private readonly GMapControl _mapControl;
+        private readonly MapService _map;
         private readonly string _saveFilePath = "polygons.json";
         private List<PolygonModel> _savedPolygons = new();
         private List<GMapPolygon> _renderedPolygons = new();
         private List<GMapMarker> _previewMarkers = new();
 
-        // Estado de dibujo
         public bool IsDrawing { get; private set; } = false;
         private List<PointLatLng> _currentDrawingPoints = new();
         private GMapPolygon? _previewPolygon;
 
-        // Evento para el click derecho
         public event Action<PolygonModel, PointLatLng>? OnPolygonRightClicked;
 
-        public PolygonHelper(GMapControl mapControl) {
-            _mapControl = mapControl;
+        public PolygonHelper() {
+            _map = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
+
+            // Eventos al mapa
+            _map.Map.PreviewMouseLeftButtonDown += MapControl_MouseLeftButtonDown;
+
             // LoadFromFile();
         }
 
-        #region Dibujo
+
+        private void MapControl_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+            if (IsDrawing) {
+                var mousePosition = e.GetPosition(_map.Map);
+                var latLng = _map.Map.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
+                AddPoint(latLng);
+                e.Handled = true;
+            }
+        }
+
         public void StartDrawing() {
             IsDrawing = true;
             _currentDrawingPoints.Clear();
-            if (_previewPolygon != null) _mapControl.Markers.Remove(_previewPolygon);
+            if (_previewPolygon != null) _map.Map.Markers.Remove(_previewPolygon);
         }
 
         public void AddPoint(PointLatLng point) {
@@ -69,14 +84,14 @@ namespace Aconcagua.Views.Shared.Map {
             IsDrawing = false;
             _currentDrawingPoints.Clear();
 
-            if (_previewPolygon != null) _mapControl.Markers.Remove(_previewPolygon);
-            foreach (var m in _previewMarkers) _mapControl.Markers.Remove(m);
+            if (_previewPolygon != null) _map.Map.Markers.Remove(_previewPolygon);
+            foreach (var m in _previewMarkers) _map.Map.Markers.Remove(m);
             _previewMarkers.Clear();
         }
 
         private void UpdatePreview() {
-            if (_previewPolygon != null) _mapControl.Markers.Remove(_previewPolygon);
-            foreach (var m in _previewMarkers) _mapControl.Markers.Remove(m);
+            if (_previewPolygon != null) _map.Map.Markers.Remove(_previewPolygon);
+            foreach (var m in _previewMarkers) _map.Map.Markers.Remove(m);
             _previewMarkers.Clear();
 
             // 2. Dibujar un puntito por cada clic para tener feedback visual
@@ -86,16 +101,15 @@ namespace Aconcagua.Views.Shared.Map {
                     ZIndex = 100
                 };
                 _previewMarkers.Add(dot);
-                _mapControl.Markers.Add(dot);
+                _map.Map.Markers.Add(dot);
             }
 
             // 3. Dibujar la forma del polígono si hay 2 o más puntos
             if (_currentDrawingPoints.Count >= 2) {
                 _previewPolygon = CreateWpfPolygon(_currentDrawingPoints, Brushes.LightBlue, 0.4, false);
-                _mapControl.Markers.Add(_previewPolygon);
+                _map.Map.Markers.Add(_previewPolygon);
             }
         }
-        #endregion
 
         #region Renderizado e Interacción
         private void RenderPolygon(PolygonModel model) {
@@ -108,15 +122,15 @@ namespace Aconcagua.Views.Shared.Map {
                 path.MouseRightButtonDown += (s, e) => {
                     e.Handled = true;
                     // Calcular posición del clic en el mapa para menús contextuales
-                    var mousePos = e.GetPosition(_mapControl);
-                    var latLng = _mapControl.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
+                    var mousePos = e.GetPosition(_map.Map);
+                    var latLng = _map.Map.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
 
                     OnPolygonRightClicked?.Invoke(model, latLng);
                 };
             }
 
             _renderedPolygons.Add(gmapPoly);
-            _mapControl.Markers.Add(gmapPoly);
+            _map.Map.Markers.Add(gmapPoly);
         }
 
         private GMapPolygon CreateWpfPolygon(List<PointLatLng> points, Brush fill, double opacity, bool isHitTestVisible) {
@@ -133,7 +147,7 @@ namespace Aconcagua.Views.Shared.Map {
 
         public void ClearRendered() {
             foreach (var poly in _renderedPolygons) {
-                _mapControl.Markers.Remove(poly);
+                _map.Map.Markers.Remove(poly);
             }
             _renderedPolygons.Clear();
         }
