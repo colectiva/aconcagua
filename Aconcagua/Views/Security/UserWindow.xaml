@@ -28,7 +28,7 @@
 
             <GroupBox Header="Usuarios" Margin="5,5" MinWidth="200" Padding="5,0">
                 <WrapPanel>
-                    <ctrl:AuthorityCheckBox Permission="Users.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                    <ctrl:AuthorityCheckBox Permission="User.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Administrar usuarios
                     </ctrl:AuthorityCheckBox>
                     <ctrl:AuthorityCheckBox Permission="Role.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
@@ -42,7 +42,7 @@
                     <ctrl:AuthorityCheckBox Permission="Itinerary.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Administrar
                     </ctrl:AuthorityCheckBox>
-                    <ctrl:AuthorityCheckBox Permission="Stopovers.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                    <ctrl:AuthorityCheckBox Permission="Stopover.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Gestionar paradas
                     </ctrl:AuthorityCheckBox>
                     <ctrl:AuthorityCheckBox Permission="Itinerary.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">

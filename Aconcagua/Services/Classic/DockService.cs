@@ -12,6 +12,7 @@ namespace Aconcagua.Services.Classic {
         ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> List();
 
         ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringList();
+        ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringPage(int page, int size);
 
         ApiRequest<DockDto, Dock> Create(DockCreationRequest request);
         ApiRequest<DockDto, Dock> Update(int id, DockCreationRequest request);

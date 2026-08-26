@@ -33,14 +33,12 @@
             <ScaleTransform x:Name="MarkerScale" ScaleX="1" ScaleY="1"/>
         </StackPanel.RenderTransform>
 
-        <!-- IMPORTANTE: VerticalAlignment="Top" evita que el círculo se mueva -->
         <Ellipse x:Name="Dot" Width="12" Height="12" Fill="White" Stroke="#2196f3" StrokeThickness="4" VerticalAlignment="Top">
             <Ellipse.Effect>
                 <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
             </Ellipse.Effect>
         </Ellipse>
 
-        <!-- Alineado arriba y con margen negativo en Y para centrar el título con el círculo -->
         <Border x:Name="LabelBorder" CornerRadius="2" Padding="6,4" Margin="4,-4,0,0" VerticalAlignment="Top">
             <Border.Style>
                 <Style TargetType="Border">
@@ -60,7 +58,6 @@
             </Border.Style>
 
             <StackPanel>
-                <!-- Título original -->
                 <TextBlock x:Name="TxtName" Text="Muelle Abasto" Background="Transparent" FontFamily="Arial" FontSize="12">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
