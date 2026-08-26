@@ -17,7 +17,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Route {
-    public partial class DockScheduleManager : Window, INotifyPropertyChanged, LoggableWindow {
+    public partial class DockScheduleManager : UserControl, INotifyPropertyChanged, LoggableWindow {
         private readonly Models.Classic.Dock _targetDock;
         private readonly Models.Classic.Route _currentRoute;
         private readonly RouteService _routeService;
@@ -50,7 +50,7 @@ namespace Aconcagua.Views.Route {
             _markerDesignRepository = markerDesignRepository;
             DataContext = this;
             logger = new StatusLogger(this);
-            Title = $"Horarios para: {dock.Name}";
+            this.panelHeader.Title = $"Horarios para: {dock.Name}";
             TxtTimeInput.Value = DateTime.Now;
             LoadDataAsync();
         }
