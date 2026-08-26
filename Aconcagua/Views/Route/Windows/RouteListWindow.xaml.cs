@@ -2,6 +2,7 @@
 using Aconcagua.Models;
 using Aconcagua.Models.Api;
 using Aconcagua.Services.Classic;
+using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
 using GMap.NET.WindowsPresentation;
 using System;
@@ -22,7 +23,7 @@ namespace Aconcagua.Views.Route {
     /// <summary>
     /// Interaction logic for RouteListWindow.xaml
     /// </summary>
-    public partial class RouteListWindow : Window {
+    public partial class RouteListWindow : UserControl {
         private readonly CompanyService _companyService;
         private readonly RouteService _routeService;
         private readonly GMapControl _mapControl;
@@ -69,11 +70,15 @@ namespace Aconcagua.Views.Route {
         private void openProps() {
 
             if (LstRoutes.SelectedItem is Models.Classic.Route selected) {
-                var window = new RoutePropertiesWindow(selected) {
-                    Owner = this,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
-                };
-                window.Show();
+                if (Window.GetWindow(this) is MainWindow mainWindow) {
+                    var panel = new RoutePropertiesView();
+
+                    panel.Load(selected);
+
+                    mainWindow.R1PanelContent.Content = panel;
+                    mainWindow.R1PanelContainer.Visibility = Visibility.Visible;
+                    mainWindow.UpdatePanelsLayout();
+                }
             }
         }
 
@@ -90,7 +95,7 @@ namespace Aconcagua.Views.Route {
 
         private void Edit(Models.Classic.Route selected) {
             var window = new RouteEditWindow(selected, _routeService, _companyService) {
-                Owner = this,
+                Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
 

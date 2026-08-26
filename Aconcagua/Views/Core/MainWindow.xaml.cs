@@ -35,9 +35,9 @@ namespace Aconcagua {
         #endregion
 
         #region Servicios locales
-        private readonly ItineraryLocalRepository itineraryLocalRepository;
-        private readonly RouteLocalRepository routeLocalRepository;
-        private readonly MarkerDesignRepository _markerRepository;
+        public readonly ItineraryLocalRepository itineraryLocalRepository;
+        public readonly RouteLocalRepository routeLocalRepository;
+        public readonly MarkerDesignRepository _markerRepository;
         private readonly MapOverlayServiceImpl _mos;
         private readonly PolygonHelper _polygonHelper;
         private readonly ShareHelper sh;
@@ -82,6 +82,7 @@ namespace Aconcagua {
             _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
             this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
             this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
+            this.routeLocalRepository.OnRouteStateChanged += RouteLocalRepository_OnRouteStateChanged;
             _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
             this.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
             _markerRepository.OnCalculateTripOriginSelected += MarkerRepository_OnCalculateTripOriginSelected;
@@ -89,6 +90,10 @@ namespace Aconcagua {
 
 
 
+        }
+
+        private void RouteLocalRepository_OnRouteStateChanged(object? sender, Models.Classic.Route? e) {
+            this.mainMenu.RouteLocalRepository_OnRouteStateChanged(sender, e);
         }
 
 
@@ -197,7 +202,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private async void Menu_RefreshDocks(object sender, RoutedEventArgs e) {
+        public async Task Menu_RefreshDocks(object sender, RoutedEventArgs e) {
             await _markerRepository.RefreshDocks();
         }
 
@@ -263,10 +268,11 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
-            window.Owner = this;
-            window.Show();
+        public void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
+            var itineraryControl = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
+            SidePanelContent.Content = itineraryControl;
+            SidePanelContainer.Visibility = Visibility.Visible;
+            UpdatePanelsLayout();
         }
 
         /// <summary>
@@ -325,7 +331,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private async void CreateRouteFromSelectedItineraryMenuItem_Click(object sender, RoutedEventArgs e) {
+        public async Task CreateRouteFromSelectedItineraryMenuItem_Click() {
             if (itineraryLocalRepository.current == null) return;
             var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
                 Owner = this
@@ -341,10 +347,33 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new RouteListWindow(MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
-            window.Owner = this;
-            window.Show();
+        public void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
+            var itineraryControl = new RouteListWindow(this.MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
+            R1PanelContent.Content = null;
+            R1PanelContainer.Visibility = Visibility.Collapsed;
+            SidePanelContent.Content = itineraryControl;
+            SidePanelContainer.Visibility = Visibility.Visible;
+            UpdatePanelsLayout();
+        }
+
+        public void ItineraryPropertiesShow() {
+            if(itineraryLocalRepository.current != null) {
+                var panel = new ItineraryPropertiesView();
+                panel.Load(itineraryLocalRepository.current);
+                R1PanelContainer.Visibility = Visibility.Visible;
+                R1PanelContent.Content = panel;
+                UpdatePanelsLayout();
+            }
+        }
+
+        public void RoutePropertiesShow() {
+            if (routeLocalRepository.current != null) {
+                var panel = new RoutePropertiesView();
+                panel.Load(routeLocalRepository.current);
+                R1PanelContainer.Visibility = Visibility.Visible;
+                R1PanelContent.Content = panel;
+                UpdatePanelsLayout();
+            }
         }
 
         /// <summary>
@@ -370,6 +399,8 @@ namespace Aconcagua {
             ConfigureMap();
             OpenLoginModal(); // TODO: Habilitar cuando se implemente autenticación
             await _markerRepository.RefreshDocks();
+            // TODO BORRAR
+            // ItinerariesListMenuItem_Click(null, null);
         }
 
         /// <summary>
@@ -397,11 +428,7 @@ namespace Aconcagua {
         /// <param name="sender"></param>
         /// <param name="data"></param>
         private void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Itinerary? data) {
-            Dispatcher.Invoke(() => {
-                var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
-                CreateRouteFromSelectedItineraryMenuItem.Visibility = visibility;
-                CreateRouteFromSelectedItineraryMenuSeparator.Visibility = visibility;
-            });
+            this.mainMenu.ItineraryLocalRepository_OnItineraryStateChanged(sender, data);
         }
 
 
@@ -480,7 +507,7 @@ namespace Aconcagua {
         /// <summary>
         /// Abre la ventana de inicio de sesión
         /// </summary>
-        private void OpenLoginModal() {
+        public void OpenLoginModal() {
             var credentialManager = new CredentialManager();
             var savedAccounts = credentialManager.LoadAccounts();
 
@@ -506,12 +533,12 @@ namespace Aconcagua {
         /// Reconstruye el menú de capas
         /// </summary>
         private void RebuildLayersMenu() {
-            MenuCapas.Items.Clear();
+            // MenuCapas.Items.Clear(); // #MenuIteme
 
             var activeGroups = _mos.ActiveGroups.ToList();
 
             if (!activeGroups.Any()) {
-                MenuCapas.Items.Add(new MenuItem { Header = "(Sin capas activas)", IsEnabled = false });
+                // MenuCapas.Items.Add(new MenuItem { Header = "(Sin capas activas)", IsEnabled = false });  // #MenuIteme
                 return;
             }
 
@@ -530,10 +557,10 @@ namespace Aconcagua {
                 };
 
                 layerItem.Items.Add(deleteSubItem);
-                MenuCapas.Items.Add(layerItem);
+                // #MenuIteme MenuCapas.Items.Add(layerItem);
             }
 
-            MenuCapas.Items.Add(new Separator());
+            // #MenuIteme MenuCapas.Items.Add(new Separator());
 
             var clearAllItem = new MenuItem { Header = "Borrar todas las capas" };
             clearAllItem.Click += (_s, e) => {
@@ -541,14 +568,14 @@ namespace Aconcagua {
                 s.Log("Se eliminaron todas las capas.");
             };
 
-            MenuCapas.Items.Add(clearAllItem);
+            // #MenuIteme MenuCapas.Items.Add(clearAllItem);
         }
 
         #endregion
 
         #endregion
 
-        private void VersionMenuItem_Click(object sender, RoutedEventArgs e) {
+        public void VersionMenuItem_Click(object sender, RoutedEventArgs e) {
             var window = new VersionWindow() {
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
@@ -557,11 +584,55 @@ namespace Aconcagua {
         }
 
         private void AccountsMenuItem_Click(object sender, RoutedEventArgs e) {
-            var window = new UserListWindow(this._securityService) {
+            /* var window = new UserListWindow(this._securityService) {
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterScreen
             };
-            window.Show();
+            window.Show(); //*/
+        }
+
+        public void UpdatePanelsLayout() {
+            bool isTopVisible = SidePanelContainer.Visibility == Visibility.Visible;
+            bool isBottomVisible = R1PanelContainer.Visibility == Visibility.Visible;
+
+            if (isTopVisible && isBottomVisible) {
+                // AMBOS VISIBLES: Repartir el espacio y mostrar el splitter
+                TopRowDefinition.Height = new GridLength(1.5, GridUnitType.Star);
+                BottomRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                SplitterRowDefinition.Height = GridLength.Auto;
+                VerticalGridSplitter.Visibility = Visibility.Visible;
+            } else if (isTopVisible) {
+                // SOLO SUPERIOR: Ocupar todo el espacio
+                TopRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                BottomRowDefinition.Height = new GridLength(0);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            } else if (isBottomVisible) {
+                // SOLO INFERIOR: Ocupar todo el espacio
+                TopRowDefinition.Height = new GridLength(0);
+                BottomRowDefinition.Height = new GridLength(1.0, GridUnitType.Star);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            } else {
+                // NINGUNO VISIBLE
+                TopRowDefinition.Height = new GridLength(0);
+                BottomRowDefinition.Height = new GridLength(0);
+                VerticalGridSplitter.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        public void CloseSidePanel(string p) {
+            if(p == "R0") {
+                SidePanelContent.Content = null;
+                SidePanelContainer.Visibility = Visibility.Collapsed;
+            } else if(p == "R1") {
+                R1PanelContainer.Visibility = Visibility.Collapsed;
+                R1PanelContent.Content = null;
+            }
+
+            UpdatePanelsLayout();
+        }
+
+        private void SidePanelContainer_Close(object sender, Views.Shared.Controls.PanelCloseEventArgs e) {
+            CloseSidePanel(e.PanelName);
         }
     }
 

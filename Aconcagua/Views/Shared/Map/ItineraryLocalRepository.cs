@@ -115,10 +115,13 @@ namespace Aconcagua.Views.Shared.Map {
         private void DockMarker_OnManageStopoversRequested(object? sender, Models.Classic.Dock e) {
             if (current == null) return;
             Window window = Application.Current.MainWindow;
-            var managerWindow = new DockStopoverManager(e, current, itineraryService, markerDesignRepository) {
-                Owner = window
-            };
-            managerWindow.ShowDialog();
+            if (window is MainWindow mainWindow) {
+                var panel = new DockStopoverManager(e, current, itineraryService, markerDesignRepository);
+
+                mainWindow.R1PanelContent.Content = panel;
+                mainWindow.R1PanelContainer.Visibility = Visibility.Visible;
+                mainWindow.UpdatePanelsLayout();
+            }
         }
 
         public async Task DownloadStopovers() {

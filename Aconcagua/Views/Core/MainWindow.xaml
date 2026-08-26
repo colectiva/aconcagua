@@ -3,21 +3,45 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
         xmlns:local="clr-namespace:Aconcagua"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d" Icon="/Assets/favicon.ico"
-        xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation"
+        xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation" xmlns:menu="clr-namespace:Aconcagua.Views.Shared.Menu"
         Title="Aconcagua" Height="600" Width="1000">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Menu DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
+    <!-- AllowsTransparency="True"  WindowStyle="None"
+        ResizeMode="CanResizeWithGrip" !-->
+    <WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="32" 
+                            CornerRadius="0" 
+                            GlassFrameThickness="10" 
+                            ResizeBorderThickness="4" />
+    </WindowChrome.WindowChrome>
+    <Border>
+        <Border.Style>
+            <Style TargetType="Border">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                       <Setter Property="Padding" Value="7" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <menu:MainMenu x:Name="mainMenu" Grid.Row="0" Grid.ColumnSpan="2" />
+            <!--Menu Grid.Row="0" Grid.ColumnSpan="2" DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
             <MenuItem Header="_Mapa">
                 <MenuItem Header="_Limpiar" Click="Menu_ClearDocks" />
                 <Separator />
-                <!-- Submenú de capas dinámico -->
                 <MenuItem x:Name="MenuCapas" Header="_Capas">
                     <MenuItem Header="(Sin capas activas)" IsEnabled="False" />
                 </MenuItem>
@@ -43,30 +67,61 @@
             </MenuItem>
             
         </Menu>
-        <gmap:GMapControl Grid.Row="1" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
-            <gmap:GMapControl.ContextMenu>
-                <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
-                    <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
-                    </MenuItem>
-                    <MenuItem Header="Muelles cercanos" Click="ContextMenu_getNearestDocksFromLocation">
-                    </MenuItem>
-                    <Separator/>
-                    <MenuItem x:Name="StartDrawingPolygon_MenuItem" Click="BtnStartDrawing_Click" Header="Empezar a dibujar"></MenuItem>
-                    <MenuItem Visibility="Collapsed" x:Name="EndDrawingPolygon_MenuItem" Click="BtnFinishDrawing_Click" Header="Terminar polígono"></MenuItem>
-                    <MenuItem Header="Copiar coordenadas">
-                        <MenuItem x:Name="CopyCoords_GMap" Header="Google Maps" Click="CopyCoords_GMap_Click" />
-                        <MenuItem x:Name="CopyCoords_Human" Header="Formato humano" Click="CopyCoords_Human_Click" />
-                        <MenuItem x:Name="CopyCoords_Lat" Header="Latitud" Click="CopyCoords_Lat_Click" />
-                        <MenuItem x:Name="CopyCoords_Lon" Header="Longitud" Click="CopyCoords_Lon_Click" />
-                    </MenuItem>
-                </ContextMenu>
-            </gmap:GMapControl.ContextMenu>
-        </gmap:GMapControl>
+        -->
 
-        <StatusBar Grid.Row="2">
-            <StatusBarItem>
-                <TextBlock x:Name="LogText" Text="Listo" FontSize="12" VerticalAlignment="Center"/>
-            </StatusBarItem>
-        </StatusBar>
-    </Grid>
+            <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
+                <gmap:GMapControl.ContextMenu>
+                    <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
+                        <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
+                        </MenuItem>
+                        <MenuItem Header="Muelles cercanos" Click="ContextMenu_getNearestDocksFromLocation">
+                        </MenuItem>
+                        <Separator/>
+                        <MenuItem x:Name="StartDrawingPolygon_MenuItem" Click="BtnStartDrawing_Click" Header="Empezar a dibujar"></MenuItem>
+                        <MenuItem Visibility="Collapsed" x:Name="EndDrawingPolygon_MenuItem" Click="BtnFinishDrawing_Click" Header="Terminar polígono"></MenuItem>
+                        <MenuItem Header="Copiar coordenadas">
+                            <MenuItem x:Name="CopyCoords_GMap" Header="Google Maps" Click="CopyCoords_GMap_Click" />
+                            <MenuItem x:Name="CopyCoords_Human" Header="Formato humano" Click="CopyCoords_Human_Click" />
+                            <MenuItem x:Name="CopyCoords_Lat" Header="Latitud" Click="CopyCoords_Lat_Click" />
+                            <MenuItem x:Name="CopyCoords_Lon" Header="Longitud" Click="CopyCoords_Lon_Click" />
+                        </MenuItem>
+                    </ContextMenu>
+                </gmap:GMapControl.ContextMenu>
+            </gmap:GMapControl>
+            <Grid Grid.Row="1" Grid.Column="1" x:Name="RightPanelsGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" x:Name="TopRowDefinition" />
+                    <RowDefinition Height="Auto" x:Name="SplitterRowDefinition" />
+                    <RowDefinition Height="*" x:Name="BottomRowDefinition" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" x:Name="SidePanelContainer" 
+            Width="320" Visibility="Collapsed" 
+            BorderBrush="Gray" BorderThickness="1,0,0,0" 
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            shared:PanelHeader.Close="SidePanelContainer_Close">
+                    <ContentControl x:Name="SidePanelContent" />
+                </Border>
+
+                <GridSplitter Grid.Row="1" x:Name="VerticalGridSplitter"
+                  Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                  Background="LightGray" Visibility="Collapsed" />
+
+                <Border Grid.Row="2" x:Name="R1PanelContainer" 
+            Width="320" Visibility="Collapsed" 
+            BorderBrush="Gray" BorderThickness="1,0,0,0" 
+            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            shared:PanelHeader.Close="SidePanelContainer_Close">
+                    <ContentControl x:Name="R1PanelContent" />
+                </Border>
+            </Grid>
+
+
+            <StatusBar Grid.Row="2" Grid.ColumnSpan="2">
+                <StatusBarItem>
+                    <TextBlock x:Name="LogText" Text="Listo" FontSize="12" VerticalAlignment="Center"/>
+                </StatusBarItem>
+            </StatusBar>
+        </Grid>
+    </Border>
 </Window>

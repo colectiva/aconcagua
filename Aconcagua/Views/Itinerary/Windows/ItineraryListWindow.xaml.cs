@@ -1,29 +1,16 @@
 ﻿using Aconcagua.Core.App;
-using Aconcagua.Models;
 using Aconcagua.Models.Api;
 using Aconcagua.Services.Classic;
-using Aconcagua.Views.Controls;
-using Aconcagua.Views.Route;
 using Aconcagua.Views.Shared.Map;
-using GMap.NET.WindowsPresentation;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Itinerary {
     /// <summary>
     /// Interaction logic for ItineraryListWindow.xaml
     /// </summary>
-    public partial class ItineraryListWindow : Window {
+    public partial class ItineraryListWindow : UserControl {
 
         private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
@@ -77,7 +64,7 @@ namespace Aconcagua.Views.Itinerary {
         private void Edit(Models.Classic.Itinerary selected) {
             Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
             var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
-                Owner = this,
+                Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
             if (window.ShowDialog() == true) {
@@ -169,11 +156,20 @@ namespace Aconcagua.Views.Itinerary {
         private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
             var current = itineraryLocalRepository.current;
             if (current == null) return;
-            var window = new ItineraryPropertiesWindow(current, _itineraryService) {
-                Owner = this,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            };
-            window.Show();
+
+            if (Window.GetWindow(this) is MainWindow mainWindow) {
+                var panel = new ItineraryPropertiesView();
+
+                panel.Load(current);
+
+                mainWindow.R1PanelContent.Content = panel;
+                mainWindow.R1PanelContainer.Visibility = Visibility.Visible;
+                mainWindow.UpdatePanelsLayout();
+            }
+        }
+
+        private void PanelHeader_Close(object sender, RoutedEventArgs e) {
+
         }
     }
 }

@@ -2,6 +2,7 @@
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views.Controls;
+using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using GMap.NET.WindowsPresentation;
 using System;
@@ -104,14 +105,14 @@ namespace Aconcagua.Views.Shared.Map {
 
         private void DockMarker_OnManageSchedulesRequested(object? sender, Models.Classic.Dock e) {
             if (current == null) return;
-
             Window window = Application.Current.MainWindow;
-            
-            var managerWindow = new DockScheduleManager(e, current, routeService, markerDesignRepository) {
-                Owner = window
-            };
-            managerWindow.ShowDialog();
-            //*/
+            if (window is MainWindow mainWindow) {
+                var panel = new DockScheduleManager(e, current, routeService, markerDesignRepository);
+
+                mainWindow.R1PanelContent.Content = panel;
+                mainWindow.R1PanelContainer.Visibility = Visibility.Visible;
+                mainWindow.UpdatePanelsLayout();
+            }
         }
 
         public async Task DownloadSchedules() {
