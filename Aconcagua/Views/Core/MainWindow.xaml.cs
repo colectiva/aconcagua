@@ -92,6 +92,14 @@ namespace Aconcagua {
 
         }
 
+        public void OpenDockPanel() {
+            var panel = new Aconcagua.Views.Dock.Panels.DockPanel(_dockService, _markerRepository);
+            SidePanelContent.Content = panel;
+            SidePanelContainer.Visibility = Visibility.Visible;
+            UpdatePanelsLayout();
+
+        }
+
         private void RouteLocalRepository_OnRouteStateChanged(object? sender, Models.Classic.Route? e) {
             this.mainMenu.RouteLocalRepository_OnRouteStateChanged(sender, e);
         }
@@ -123,9 +131,7 @@ namespace Aconcagua {
         }
 
         private void PolygonHelper_OnPolygonRightClicked(PolygonModel polygon, PointLatLng clickPosition) {
-            // Aquí puedes abrir un menú contextual específico para el polígono
             s.Log($"Clic derecho en polígono: {polygon.Name}");
-            // Ejemplo: _polygonHelper.DeletePolygon(polygon.Id);
         }
 
         #region Eventos de MarkerRepository
@@ -152,8 +158,6 @@ namespace Aconcagua {
             if (createWindow.ShowDialog() == true) {
                 var nuevoItinerario = createWindow.CreatedItinerary;
 
-                //dockMarker.SetItineraryMode(true);
-                //dockMarker.setFirstStopover();
                 if (nuevoItinerario == null) {
                     s.Log("No se creó el itinerario. ");
                     return;
@@ -211,7 +215,7 @@ namespace Aconcagua {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void Menu_ClearDocks(object sender, RoutedEventArgs e) {
+        public void Menu_ClearDocks(object sender, RoutedEventArgs e) {
             _markerRepository.Clear();
         }
 

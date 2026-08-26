@@ -85,6 +85,22 @@ namespace Aconcagua.Services.Classic.Impl {
                 });
         }
 
+        public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringPage(int page, int size) {
+            return _apiService
+                .Get<SpringPageRes<EmbeddedDocks>>("/api/docks")
+                .Query(new { page, size })
+                .Json()
+                .Map(raw => {
+                    var page = new Page<Dock>();
+                    foreach (var dock in raw.Embedded.Docks) {
+                        if (dock != null)
+                            page.Content.Add(Dock.Create(dock));
+                    }
+                    page.Pageable = raw.Page;
+                    return page;
+                });
+        }
+
 
         [Obsolete]
         public async Task<Dock?> __deprecated_Create(DockCreationRequest request) {

@@ -115,6 +115,11 @@ namespace Aconcagua.Core.App {
             return this;
         }
 
+        public Paginator<T> PageSize(int size) {
+            _size = size;
+            return this;
+        }
+
         public async Task<Paginator<T>> Load() {
             return await Go(Page);
         }

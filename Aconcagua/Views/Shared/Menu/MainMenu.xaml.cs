@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Services.Classic;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -79,70 +80,70 @@ namespace Aconcagua.Views.Shared.Menu {
         private async void TP_Muelles_Recargar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow mainWindow) {
                 await mainWindow.Menu_RefreshDocks(sender, e);
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_Itinerarios_Administrar_Click(object sender, RoutedEventArgs e) {
             if(Window.GetWindow(this) is MainWindow window) {
                 window.ItinerariesListMenuItem_Click(sender, e);
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private async void TP_ITS_RecargarParadas_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 await window.itineraryLocalRepository.DownloadStopovers();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_ITS_Propiedades_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.ItineraryPropertiesShow();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private async void TP_Itinerarios_CrearRuta_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 await window.CreateRouteFromSelectedItineraryMenuItem_Click();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_Rutas_Administrar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.RoutesListMenuItem_Click(sender, e);
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private async void TP_RTS_RecargarHorarios_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 await window.routeLocalRepository.DownloadSchedules();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_RTS_Propiedades_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.RoutePropertiesShow();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_Itinerarios_Limpiar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.itineraryLocalRepository.ClearCurrentItinerary();
-                this.Collapse();
+                // this.Collapse();
             }
         }
 
         private void TP_Rutas_Limpiar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.routeLocalRepository.ClearCurrentRoute();
-                this.Collapse();
+                //this.Collapse();
             }
         }
 
@@ -172,6 +173,43 @@ namespace Aconcagua.Views.Shared.Menu {
         private void U_Version_Click(object sender, RoutedEventArgs e) {
             if(Window.GetWindow(this) is MainWindow window) {
                 window.VersionMenuItem_Click(sender, e);
+            }
+        }
+
+        private void MapTileProviderList_ProviderChanged(object sender, GMap.NET.MapProviders.GMapProvider e) {
+            if(Window.GetWindow(this) is MainWindow window) {
+                window.MapControl.MapProvider = e;
+            }
+        }
+
+        private void M_ZoomIn_Click(object sender, RoutedEventArgs e) {
+            if(Window.GetWindow(this) is MainWindow window) {
+                var control = window.MapControl;
+                control.Zoom += 1;
+                Debug.WriteLine($"Zoom: {control.Zoom}");
+            }
+        }
+
+        private void M_ZoomOut_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                var control = window.MapControl;
+                control.Zoom -= 1;
+                Debug.WriteLine($"Zoom: {control.Zoom}");
+            }
+        }
+
+        private void M_Limpiar_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                var control = window.MapControl;
+                window.itineraryLocalRepository.ClearCurrentItinerary();
+                window.routeLocalRepository.ClearCurrentRoute();
+                window.Menu_ClearDocks(sender, e);
+            }
+        }
+
+        private void TP_Muelles_Listar_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                window.OpenDockPanel();
             }
         }
     }
