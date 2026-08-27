@@ -53,13 +53,6 @@ namespace Aconcagua.Views.Route {
 
         private async void CargarRutas() {
             await this.paginator.Load();
-            /* await _routeService
-                .SpringList()
-                .Debug()
-                .Ok(list => {
-                    LstRoutes.ItemsSource = list.Content;
-                })
-                .RunAsync(); // */
         }
 
         private void openProps() {

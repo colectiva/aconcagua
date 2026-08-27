@@ -2,22 +2,10 @@
 using Aconcagua.Services.Classic;
 using GMap.NET;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Controls {
 
@@ -83,48 +71,6 @@ namespace Aconcagua.Views.Controls {
                 })
                 .RunAsync();
 
-        }
-        private async void __deprecated_BtnSave_Click(object sender, RoutedEventArgs e) {
-            if (string.IsNullOrWhiteSpace(TxtName.Text)) {
-                ShowError("El nombre es requerido.");
-                return;
-            }
-
-            if (!positionControl.Coordinate.HasValue) {
-                ShowError("Debe seleccionar una ubicación válida en el mapa.");
-                return;
-            }
-
-            SetLoadingState(true);
-            HideError();
-
-            var pos = positionControl.Coordinate.Value;
-
-            var payload = new {
-                name = TxtName.Text.Trim(),
-                latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
-                longitude = pos.Lng.ToString(CultureInfo.InvariantCulture)
-            };
-
-            try {
-                // DEPRECATED. USAR API ISSUE #18
-                using var client = new HttpClient();
-                var json = JsonSerializer.Serialize(payload);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                HttpResponseMessage response = await client.PostAsync($"/docks/", content);
-
-
-                if (response.IsSuccessStatusCode) {
-                    // OnSaveSuccess?.Invoke(this, EventArgs.Empty);
-                } else {
-                    ShowError($"Error en el servidor ({response.StatusCode}). Verifique los datos.");
-                }
-            } catch (Exception ex) {
-                ShowError($"Error de conexión: {ex.Message}");
-            } finally {
-                SetLoadingState(false);
-            }
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e) {

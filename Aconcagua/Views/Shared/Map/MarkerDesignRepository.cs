@@ -63,12 +63,6 @@ namespace Aconcagua.Views.Shared.Map {
                     foreach (var dock in list.Content) AddOrUpdate(dock);
                 })
                 .RunAsync();
-            /*
-            var docks = await _dockService.GetDocksAsync();
-            foreach (var dock in docks) {
-                AddOrUpdate(dock);
-            } // */
-            //s.Log("Carga completa.");
         }
 
         /// <summary>

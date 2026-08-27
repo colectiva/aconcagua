@@ -101,23 +101,6 @@ namespace Aconcagua.Views.Itinerary {
             IsBusy = false;
         }
 
-        [Obsolete]
-        private async void BtnDeleteStopover_Click(object sender, RoutedEventArgs e) {
-            if (LstStopovers.SelectedItem is Stopover selected) {
-                Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");
-                await _itineraryService
-                    .DeleteStopover(selected.Id)
-                    .NoContent(status => {
-                        int ops = ((int)status);
-                        if(ops >= 200 && ops < 300) {
-                            _stopovers.Remove(selected);
-                            LstStopovers.ItemsSource = new List<Stopover>();
-                            logger.Log("Parada eliminada. ");
-                        }
-                    })
-                    .RunAsync();
-            }
-        }
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
             if (LstStopovers.SelectedItem is Stopover selected) {
                 Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");

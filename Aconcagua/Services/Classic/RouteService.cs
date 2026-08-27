@@ -15,38 +15,5 @@ namespace Aconcagua.Services.Classic {
         ApiRequest<RouteDto, Route> SpringDelete(int id);
         ApiRequest<ScheduleDto, Schedule> SpringCreateSchedule(int routeId, int dockId, TimeOnly time);
         ApiRequest<ScheduleDto, Schedule> SpringDeleteSchedule(int scheduleId);
-
-        [Obsolete]
-        ApiRequest<ApiResponse<List<RouteDto>>, List<Route>> List();
-        [Obsolete]
-        ApiRequest<ApiResponse<RouteDto>, Route> Find(int id);
-        [Obsolete]
-        ApiRequest<ApiResponse<List<ScheduleDto>>, List<ScheduleDto>> GetSchedules(int id);
-        [Obsolete]
-        ApiRequest<RouteDto, Route> Create(RouteCreationRequest request);
-        [Obsolete]
-        ApiRequest<ApiResponse<RouteDto>, Route> Update(int id, RouteUpdateRequest request);
-        [Obsolete]
-        ApiRequest<string, string> Delete(int id);
-        [Obsolete]
-        ApiRequest<ApiResponse<ScheduleDto>, ScheduleDto> CreateSchedule(int routeId, int dockId, TimeOnly time);
-        [Obsolete]
-        ApiRequest<string, string> DeleteSchedule(int id);
-        [Obsolete]
-        Task<List<Route>> _List();
-        [Obsolete]
-        Task<Route?> Get(int id);
-        [Obsolete]
-        Task<Route?> _Create(RouteCreationRequest request);
-        [Obsolete]
-        Task<Route?> _Update(int id, RouteUpdateRequest request);
-        [Obsolete]
-        Task<bool> _Delete(int id);
-        [Obsolete]
-        Task<List<ScheduleDto>> GetSchedulesFrom(int id);
-        [Obsolete]
-        Task<ScheduleDto?> createSchedule(int routeId, int dockId, TimeOnly time);
-        [Obsolete]
-        Task<bool> deleteSchedule(int scheduleId);
     }
 }
