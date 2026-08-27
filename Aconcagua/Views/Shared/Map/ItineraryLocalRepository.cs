@@ -26,6 +26,28 @@ namespace Aconcagua.Views.Shared.Map {
         public ItineraryLocalRepository() {
             this.itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
             this.markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
+
+            this.markerDesignRepository.OnItineraryCreationRequested += MarkerDesignRepository_OnItineraryCreationRequested;
+        }
+
+        private async void MarkerDesignRepository_OnItineraryCreationRequested(DockMarker obj) {
+            var createWindow = new CreateItineraryWindow(obj.DockData) {
+                Owner = Application.Current.MainWindow,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner
+            };
+
+            if (createWindow.ShowDialog() == true) {
+                var nuevoItinerario = createWindow.CreatedItinerary;
+
+                if (nuevoItinerario == null) {
+                    // s.Log("No se creó el itinerario. ");
+                    return;
+                }
+
+                await LoadItinerary(nuevoItinerario);
+
+                // s.Log($"Itinerario '{nuevoItinerario.Name}' creado e iniciado en {dockMarker.DockData.Name}.");
+            }
         }
 
         public void ClearCurrentItinerary() {

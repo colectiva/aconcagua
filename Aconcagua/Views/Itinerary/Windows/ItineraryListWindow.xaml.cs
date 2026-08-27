@@ -65,7 +65,7 @@ namespace Aconcagua.Views.Itinerary {
 
         private void Edit(Models.Classic.Itinerary selected) {
             Debug.WriteLine($"MenuItemEdit: selected id is {selected.Id}");
-            var window = new CreateItineraryWindow(selected.Id, _itineraryService) {
+            var window = new CreateItineraryWindow(selected.Id) {
                 Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };

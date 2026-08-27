@@ -1,5 +1,8 @@
 ﻿using Aconcagua.Services.Classic;
+using Aconcagua.Services.Map;
 using Aconcagua.Views.App;
+using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Route;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -23,12 +26,16 @@ namespace Aconcagua.Views.Shared.Menu {
     public partial class MainMenu : UserControl {
 
         private readonly ItineraryLocalRepository itineraryLocalRepository;
+        private readonly MapService mapService;
+        private readonly MarkerDesignRepository markerDesignRepository;
         private readonly RouteLocalRepository routeLocalRepository;
 
         public MainMenu() {
             InitializeComponent();
             if (!System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)) {
                 itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<ItineraryLocalRepository>()!;
+                mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
+                markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
                 routeLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<RouteLocalRepository>()!;
                 //_itineraryService = App.Services.GetRequiredService<ItineraryService>();
                 //_dockService = App.Services.GetRequiredService<DockService>();
@@ -43,9 +50,6 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
-        private void RouteLocalRepository_OnRouteStateChanged1(object? sender, Models.Classic.Route? e) {
-            throw new NotImplementedException();
-        }
 
         public void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Classic.Itinerary? data) {
             var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
@@ -94,70 +98,75 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private async void TP_Muelles_Recargar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow mainWindow) {
-                await mainWindow.Menu_RefreshDocks(sender, e);
+                await markerDesignRepository.RefreshDocks();
                 // this.Collapse();
             }
         }
 
         private void TP_Itinerarios_Administrar_Click(object sender, RoutedEventArgs e) {
             if(Window.GetWindow(this) is MainWindow window) {
-                window.ItinerariesListMenuItem_Click(sender, e);
+                window.ShowPanelR0(new ItineraryListWindow());
                 // this.Collapse();
             }
         }
 
         private async void TP_ITS_RecargarParadas_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
-                await window.itineraryLocalRepository.DownloadStopovers();
+                await itineraryLocalRepository.DownloadStopovers();
                 // this.Collapse();
             }
         }
 
         private void TP_ITS_Propiedades_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                window.ItineraryPropertiesShow();
+            if (Window.GetWindow(this) is MainWindow window && itineraryLocalRepository.current != null) {
+                var panel = new ItineraryPropertiesView();
+                panel.Load(itineraryLocalRepository.current);
+                window.ShowPanelR1(panel);
                 // this.Collapse();
             }
         }
 
         private async void TP_Itinerarios_CrearRuta_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                await window.CreateRouteFromSelectedItineraryMenuItem_Click();
+            if (Window.GetWindow(this) is MainWindow window && itineraryLocalRepository.current != null) {
+                var w = new RouteCreationWindow() {
+                    Owner = window
+                };
+                w.ShowDialog();
+                if (w.DialogResult == true && w.Created != null) {
+                    await routeLocalRepository.LoadRoute(w.Created);
+                }
                 // this.Collapse();
             }
         }
 
         private void TP_Rutas_Administrar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
-                window.RoutesListMenuItem_Click(sender, e);
+                window.ShowPanelR0(new RouteListWindow());
                 // this.Collapse();
             }
         }
 
         private async void TP_RTS_RecargarHorarios_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                await window.routeLocalRepository.DownloadSchedules();
-                // this.Collapse();
-            }
+            await routeLocalRepository.DownloadSchedules();
+            // this.Collapse();
         }
 
         private void TP_RTS_Propiedades_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                window.RoutePropertiesShow();
-                // this.Collapse();
+            if (Window.GetWindow(this) is MainWindow window && routeLocalRepository.current != null) {
+                var panel = new RoutePropertiesView();
+                panel.Load(routeLocalRepository.current);
+                window.ShowPanelR1(panel);
             }
         }
 
         private void TP_Itinerarios_Limpiar_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                window.itineraryLocalRepository.ClearCurrentItinerary();
-                // this.Collapse();
-            }
+            itineraryLocalRepository.ClearCurrentItinerary();
+            // this.Collapse();
         }
 
         private void TP_Rutas_Limpiar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
-                window.routeLocalRepository.ClearCurrentRoute();
+                routeLocalRepository.ClearCurrentRoute();
                 //this.Collapse();
             }
         }
@@ -196,14 +205,12 @@ namespace Aconcagua.Views.Shared.Menu {
         }
 
         private void MapTileProviderList_ProviderChanged(object sender, GMap.NET.MapProviders.GMapProvider e) {
-            if(Window.GetWindow(this) is MainWindow window) {
-                window.MapControl.MapProvider = e;
-            }
+            mapService.Map.MapProvider = e;
         }
 
         private void M_ZoomIn_Click(object sender, RoutedEventArgs e) {
             if(Window.GetWindow(this) is MainWindow window) {
-                var control = window.MapControl;
+                var control = mapService.Map;
                 control.Zoom += 1;
                 Debug.WriteLine($"Zoom: {control.Zoom}");
             }
@@ -211,24 +218,22 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private void M_ZoomOut_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
-                var control = window.MapControl;
+                var control = mapService.Map;
                 control.Zoom -= 1;
                 Debug.WriteLine($"Zoom: {control.Zoom}");
             }
         }
 
         private void M_Limpiar_Click(object sender, RoutedEventArgs e) {
-            if (Window.GetWindow(this) is MainWindow window) {
-                var control = window.MapControl;
-                window.itineraryLocalRepository.ClearCurrentItinerary();
-                window.routeLocalRepository.ClearCurrentRoute();
-                window.Menu_ClearDocks(sender, e);
-            }
+            var control = mapService.Map;
+            itineraryLocalRepository.ClearCurrentItinerary();
+            routeLocalRepository.ClearCurrentRoute();
+            markerDesignRepository.Clear();
         }
 
         private void TP_Muelles_Listar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
-                window.OpenDockPanel();
+                window.ShowPanelR0(new Aconcagua.Views.Dock.Panels.DockPanel());
             }
         }
     }

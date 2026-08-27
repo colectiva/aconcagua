@@ -1,10 +1,12 @@
 ﻿using Aconcagua.Core.App;
+using Aconcagua.Views.Controls;
 using GMap.NET;
 using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -38,7 +40,16 @@ namespace Aconcagua.Services.Map.Impl {
             Map.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
 
             Map.ContextMenuOpening += Map_ContextMenuOpening;
+            Map.OnMapZoomChanged += Map_OnMapZoomChanged;
+        }
 
+        private void Map_OnMapZoomChanged() {
+            bool showLabels = Map.Zoom >= 14;
+            foreach (var marker in Map.Markers) {
+                if (marker.Shape is DockMarker dockMarker) {
+                    dockMarker.LabelBorder.Visibility = showLabels ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
         }
 
         public void CopyCoords__GoogleMapStyle() {
