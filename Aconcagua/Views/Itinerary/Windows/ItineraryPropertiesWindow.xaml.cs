@@ -15,9 +15,10 @@ namespace Aconcagua.Views.Itinerary {
     /// <summary>
     /// Interaction logic for ItineraryPropertiesWindow.xaml
     /// </summary>
+    [Obsolete]
     public partial class ItineraryPropertiesWindow : Window {
 
-        public ItineraryPropertiesWindow(Models.Classic.Itinerary data, ItineraryService itineraryService) {
+        public ItineraryPropertiesWindow(Models.Classic.Itinerary data) {
             InitializeComponent();
             // this.Title = "Propie";
             propertiesView.Load(data);

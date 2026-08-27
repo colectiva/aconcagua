@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Api.Queries;
 using Aconcagua.Services.Api;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -13,11 +14,11 @@ namespace Aconcagua.Views.Query {
 
         TextBlock LoggableWindow.LogText => this.LogText;
 
-        public NextTripWindow(Models.Classic.Dock origin, Models.Classic.Dock destination, QueryService queryService) {
+        public NextTripWindow(Models.Classic.Dock origin, Models.Classic.Dock destination) {
             InitializeComponent();
             _origin = origin;
             _destination = destination;
-            _queryService = queryService;
+            _queryService = Aconcagua.App.ServiceProvider.GetService<QueryService>()!;
             _logger = new StatusLogger(this);
 
             TxtRouteInfo.Text = $"{_origin.Name} -> {_destination.Name}";

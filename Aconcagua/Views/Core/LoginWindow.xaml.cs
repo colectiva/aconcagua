@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Core.Network;
 using Aconcagua.Services.Api;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,9 +23,9 @@ namespace Aconcagua.Views {
         private readonly AuthService _authService;
         private readonly CredentialManager _credentialManager;
 
-        public LoginWindow(AuthService authService) {
+        public LoginWindow() {
             InitializeComponent();
-            _authService = authService;
+            _authService = Aconcagua.App.ServiceProvider.GetService<AuthService>()!;
             _credentialManager = new CredentialManager();
         }
 

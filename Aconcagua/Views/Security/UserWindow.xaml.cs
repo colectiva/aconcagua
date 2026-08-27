@@ -1,24 +1,13 @@
 ﻿using Aconcagua.Models.Api.Security;
 using Aconcagua.Services.Api;
-using System;
-using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Security {
-    /// <summary>
-    /// Interaction logic for UserWindow.xaml
-    /// </summary>
+
     public partial class UserWindow : Window, INotifyPropertyChanged {
         private readonly SecurityService _securityService;
         private User _currentUser;
@@ -34,9 +23,9 @@ namespace Aconcagua.Views.Security {
             }
         }
 
-        public UserWindow(User current, SecurityService securityService) {
+        public UserWindow(User current) {
             InitializeComponent();
-            _securityService = securityService;
+            _securityService = Aconcagua.App.ServiceProvider.GetService<SecurityService>()!;
             this.CurrentUser = current;
 
             this.DataContext = this;
@@ -55,7 +44,6 @@ namespace Aconcagua.Views.Security {
             };
         }
 
-        // 2. Cargar permisos del usuario a la UI
         private void LoadUserAuthorities() {
             MisAuthorities.Clear();
             if (CurrentUser?.Authorities != null) {
@@ -65,21 +53,9 @@ namespace Aconcagua.Views.Security {
             }
         }
 
-        // 3. Lógica para guardar cambios
         public void SaveChanges() {
             if (CurrentUser == null) return;
-
-            // Actualiza el modelo local
             CurrentUser.Roles = MisAuthorities.ToList();
-
-            // Aquí llamas a tu API. Según tu interfaz, parece que usas "Roles" para permisos:
-            // foreach (var auth in MisAuthorities)
-            // {
-            //     _securityService.Grant(CurrentUser.Username, auth.Name);
-            // }
-
-            // Nota: Deberías calcular qué permisos se agregaron/quitaron 
-            // comparando CurrentUser con el estado anterior para llamar a Revoke() o Grant().
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

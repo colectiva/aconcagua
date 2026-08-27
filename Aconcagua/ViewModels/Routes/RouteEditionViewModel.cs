@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -58,16 +59,16 @@ namespace Aconcagua.ViewModels.Routes {
         public ICommand CreateCommand { get; }
         public event EventHandler<Route>? OnSuccess;
 
-        public RouteEditionViewModel(RouteService routeService) {
-            this.routeService = routeService;
+        public RouteEditionViewModel() {
+            this.routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!;
             CreateCommand = new AsyncRelayCommand(ExecuteCreate, CanExecuteCreate);
         }
 
-        public RouteEditionViewModel(int id, RouteService routeService) : this(routeService) {
+        public RouteEditionViewModel(int id) : this() {
             Load(id);
         }
 
-        public RouteEditionViewModel(Route data, RouteService routeService) : this(routeService) {
+        public RouteEditionViewModel(Route data) : this() {
             this.route = data;
             UpdateUI();
         }

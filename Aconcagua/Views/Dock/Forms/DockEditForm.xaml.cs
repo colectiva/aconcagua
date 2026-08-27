@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using GMap.NET;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -30,10 +31,9 @@ namespace Aconcagua.Views.Controls {
             InitializeComponent();
         }
 
-        // Constructor inyectando el ID y el servicio
-        public DockEditForm(Models.Classic.Dock _dock, DockService dockService) : this() {
+        public DockEditForm(Models.Classic.Dock _dock) : this() {
             dock = _dock;
-            _dockService = dockService;
+            _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
             TxtName.Text = dock.Name;
             positionControl.Coordinate = dock.Position;
 

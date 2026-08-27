@@ -14,10 +14,10 @@ using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Dock {
     public partial class DockEditWindow : Window {
-        public DockEditWindow(Models.Classic.Dock _dockData, DockService dockService) {
+        public DockEditWindow(Models.Classic.Dock _dockData) {
             InitializeComponent();
 
-            var form = new DockEditForm(_dockData, dockService);
+            var form = new DockEditForm(_dockData);
 
             form.OnSaveSuccess += (s, e) => {
                 DialogResult = true;

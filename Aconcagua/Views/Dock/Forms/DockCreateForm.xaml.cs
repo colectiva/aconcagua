@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using GMap.NET;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -31,9 +32,9 @@ namespace Aconcagua.Views.Controls {
             InitializeComponent();
         }
 
-        public DockCreateForm(PointLatLng position, DockService dockService) : this() {
+        public DockCreateForm(PointLatLng position) : this() {
             _position = position;
-            _dockService = dockService;
+            _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
             Loaded += DockEditForm_Loaded;
         }
 
@@ -82,13 +83,6 @@ namespace Aconcagua.Views.Controls {
                 })
                 .RunAsync();
 
-
-            /*
-            var created = await _dockService.__deprecated_Create(payload);
-            if(created != null) {
-                OnSaveSuccess?.Invoke(this, created);
-            } else ShowError("No se pudo crear el muelle. ");
-            SetLoadingState(false); //*/
         }
         private async void __deprecated_BtnSave_Click(object sender, RoutedEventArgs e) {
             if (string.IsNullOrWhiteSpace(TxtName.Text)) {
@@ -113,6 +107,7 @@ namespace Aconcagua.Views.Controls {
             };
 
             try {
+                // DEPRECATED. USAR API ISSUE #18
                 using var client = new HttpClient();
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");

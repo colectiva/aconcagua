@@ -5,6 +5,7 @@ using Aconcagua.Views.Controls;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,8 +15,6 @@ using System.Windows;
 namespace Aconcagua.Views.Shared.Map {
     public class RouteLocalRepository {
 
-        private readonly MapOverlayServiceImpl mos;
-        private readonly GMapControl mapControl;
         private readonly RouteService routeService;
         private readonly MarkerDesignRepository markerDesignRepository;
 
@@ -24,19 +23,17 @@ namespace Aconcagua.Views.Shared.Map {
 
         public event EventHandler<Models.Classic.Route?>? OnRouteStateChanged;
 
-        public RouteLocalRepository(MapOverlayServiceImpl mos, GMapControl mapControl, RouteService routeService, MarkerDesignRepository markerDesignRepository) {
-            this.mos = mos;
-            this.mapControl = mapControl;
-            this.routeService = routeService;
-            this.markerDesignRepository = markerDesignRepository;
+        public RouteLocalRepository() {
+            this.routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!;
+            this.markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
         }
 
         public void ClearCurrentRoute() {
-            markerDesignRepository.ToggleRouteMode(false); // Asumiendo que crearás este método similar a ToggleItineraryMode
+            markerDesignRepository.ToggleRouteMode(false); 
 
             foreach (var schedule in _repository.Values) {
                 var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
-                dockMarker?.RemoveSchedule(schedule.Id); // Necesitarás agregar este método en DockMarker
+                dockMarker?.RemoveSchedule(schedule.Id);
             }
 
             _repository.Clear();
@@ -75,7 +72,7 @@ namespace Aconcagua.Views.Shared.Map {
 
                 foreach (var m in markerDesignRepository.GetAllMarkers()) {
                     if (m.Shape is DockMarker dockMarker) {
-                        dockMarker.OnManageSchedulesRequested -= DockMarker_OnManageSchedulesRequested; // Necesitarás este evento en DockMarker
+                        dockMarker.OnManageSchedulesRequested -= DockMarker_OnManageSchedulesRequested; 
                         dockMarker.OnManageSchedulesRequested += DockMarker_OnManageSchedulesRequested;
                     }
                 }
@@ -99,7 +96,7 @@ namespace Aconcagua.Views.Shared.Map {
             var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
             if (dockMarker != null) {
                 Debug.WriteLine($"Schedule #{schedule.Id} en AddOrUpdate.");
-                dockMarker.AddOrUpdateSchedule(schedule); // Necesitarás este método en DockMarker
+                dockMarker.AddOrUpdateSchedule(schedule); 
             }
         }
 
@@ -107,7 +104,7 @@ namespace Aconcagua.Views.Shared.Map {
             if (current == null) return;
             Window window = Application.Current.MainWindow;
             if (window is MainWindow mainWindow) {
-                var panel = new DockScheduleManager(e, current, routeService, markerDesignRepository);
+                var panel = new DockScheduleManager(e);
 
                 mainWindow.R1PanelContent.Content = panel;
                 mainWindow.R1PanelContainer.Visibility = Visibility.Visible;

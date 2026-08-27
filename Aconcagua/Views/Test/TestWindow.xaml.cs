@@ -54,10 +54,6 @@ namespace Aconcagua.Views.Test {
         }
 
 
-        private void MiCompanySelector_OnCompanySelected(object sender, Models.Classic.Company e) {
-            //TestValue.Text = e.Name;
-        }
-
         private void Button_Click(object sender, RoutedEventArgs e) {
             GuardarRuta();
         }

@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Services.Classic;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -39,18 +40,18 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         public bool IsNotBusy => !IsBusy;
-        public CreateItineraryWindow(Models.Classic.Dock dock, ItineraryService itineraryService) {
+        public CreateItineraryWindow(Models.Classic.Dock dock) {
             InitializeComponent();
             DataContext = this;
-            this._itineraryService = itineraryService;
+            this._itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
             this.dock = dock;
             this.dockNameTxt.Text = $"Punto de partida: {dock.Name}";
         }
 
-        public CreateItineraryWindow(int itinerary, ItineraryService itineraryService) {
+        public CreateItineraryWindow(int itinerary) {
             InitializeComponent();
             DataContext = this;
-            this._itineraryService = itineraryService;
+            this._itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
             this.dockNameTxt.Text = "";
             this.existingId = itinerary;
             this.Title = "Actualizar itinerario";

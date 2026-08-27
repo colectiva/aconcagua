@@ -69,16 +69,17 @@
         </Menu>
         -->
 
-            <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
+            <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded">
                 <gmap:GMapControl.ContextMenu>
-                    <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
+                    <ContextMenu x:Name="MapContextMenu">
                         <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
                         </MenuItem>
                         <MenuItem Header="Muelles cercanos" Click="ContextMenu_getNearestDocksFromLocation">
                         </MenuItem>
                         <Separator/>
+                        <!-- Polígonos: Implementar funcionalidad en menú principal más adelante. 
                         <MenuItem x:Name="StartDrawingPolygon_MenuItem" Click="BtnStartDrawing_Click" Header="Empezar a dibujar"></MenuItem>
-                        <MenuItem Visibility="Collapsed" x:Name="EndDrawingPolygon_MenuItem" Click="BtnFinishDrawing_Click" Header="Terminar polígono"></MenuItem>
+                        <MenuItem Visibility="Collapsed" x:Name="EndDrawingPolygon_MenuItem" Click="BtnFinishDrawing_Click" Header="Terminar polígono"></MenuItem>-->
                         <MenuItem Header="Copiar coordenadas">
                             <MenuItem x:Name="CopyCoords_GMap" Header="Google Maps" Click="CopyCoords_GMap_Click" />
                             <MenuItem x:Name="CopyCoords_Human" Header="Formato humano" Click="CopyCoords_Human_Click" />

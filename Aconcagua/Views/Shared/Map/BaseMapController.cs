@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Aconcagua.Views.Shared.Map {
+    [Obsolete]
     public class BaseMapController : INotifyPropertyChanged {
 
         private GMapControl MapControl; 

@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Services.Classic;
 using Aconcagua.Views.Controls;
 using GMap.NET;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -18,10 +19,10 @@ namespace Aconcagua.Views.Dock {
     /// Interaction logic for DockCreateWindow.xaml
     /// </summary>
     public partial class DockCreateWindow : Window {
-        public DockCreateWindow(PointLatLng position, DockService dockService) {
-            InitializeComponent();
 
-            var form = new DockCreateForm(position, dockService);
+        public DockCreateWindow(PointLatLng position) {
+            InitializeComponent();
+            var form = new DockCreateForm(position);
 
             form.positionControl.Coordinate = position; 
 

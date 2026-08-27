@@ -28,9 +28,9 @@ namespace Aconcagua.Views.Security {
         private readonly SecurityService securityService;
         private readonly Paginator<User> paginator = new Paginator<User>(); 
 
-        public UserListWindow(SecurityService securityService) {
+        public UserListWindow() {
             InitializeComponent();
-            this.securityService = securityService;
+            this.securityService = Aconcagua.App.ServiceProvider.GetService<SecurityService>()!;
             this.paginator.Loader(async (page, size) => {
                 var p = new Models.Api.Page<User>();
                 await this.securityService
@@ -45,20 +45,13 @@ namespace Aconcagua.Views.Security {
             this.Userlist.ItemsSource = paginator.Items;
         }
 
-
-        public UserListWindow() : this(
-            DesignerProperties.GetIsInDesignMode(new DependencyObject())
-                ? null!
-                : Aconcagua.App.ServiceProvider.GetRequiredService<SecurityService>()
-        ) { }
-
         public async Task Load() {
             await this.paginator.Load();
         }
 
         private void Userlist_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (Userlist.SelectedItem is User selected) {
-                var window = new UserWindow(selected, this.securityService) {
+                var window = new UserWindow(selected) {
                     Owner = Window.GetWindow(this),
                 };
                 window.Show();

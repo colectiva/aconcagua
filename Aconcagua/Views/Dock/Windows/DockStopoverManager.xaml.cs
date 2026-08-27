@@ -2,20 +2,12 @@
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
-using System;
-using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Itinerary {
     /// <summary>
@@ -23,8 +15,8 @@ namespace Aconcagua.Views.Itinerary {
     /// </summary>
     public partial class DockStopoverManager : UserControl, INotifyPropertyChanged, LoggableWindow {
         private readonly Models.Classic.Dock _targetDock;
-        private readonly Models.Classic.Itinerary _currentItinerary;
         private readonly ItineraryService _itineraryService;
+        private readonly ItineraryLocalRepository _itineraryLocalRepository;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
         // private List<Stopover> _stopovers = new(); 
@@ -39,21 +31,19 @@ namespace Aconcagua.Views.Itinerary {
             get => _isBusy;
             set {
                 _isBusy = value;
-                // Avisamos a la UI que actualizaron estas variables
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsBusy)));
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsNotBusy)));
             }
         }
 
-        // Propiedad invertida para enlazar fácil al IsEnabled
         public bool IsNotBusy => !IsBusy;
 
-        public DockStopoverManager(Models.Classic.Dock dock, Models.Classic.Itinerary currentItinerary, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
+        public DockStopoverManager(Models.Classic.Dock dock) {
             InitializeComponent();
             _targetDock = dock;
-            _currentItinerary = currentItinerary;
-            _itineraryService = itineraryService;
-            _markerDesignRepository = markerDesignRepository; 
+            _itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
+            _itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetService<ItineraryLocalRepository>()!;
+            _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
             DataContext = this;
             logger = new StatusLogger(this);
             TxtDistanceInput.Text = "00:00:00";
@@ -62,9 +52,10 @@ namespace Aconcagua.Views.Itinerary {
         }
 
         private async void LoadDataAsync() {
+            if (_itineraryLocalRepository.current == null) return;
             IsBusy = true;
             await _itineraryService
-                .SpringGetStopovers(_currentItinerary.Id)
+                .SpringGetStopovers(_itineraryLocalRepository.current.Id)
                 .Ok(allStopovers => {
                     // _stopovers = allStopovers.Where(s => s.DockId == _targetDock.Id).ToList();
                     _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.Dock.Id == _targetDock.Id));
@@ -75,19 +66,20 @@ namespace Aconcagua.Views.Itinerary {
                         }
                     });
                     LstStopovers.ItemsSource = _stopovers;
-                    logger.Log($"Se actualizaron las paradas del itinerario #{_currentItinerary.Id}.");
+                    logger.Log($"Se actualizaron las paradas del itinerario #{_itineraryLocalRepository.current.Id}.");
                 })
                 .RunAsync();
             IsBusy = false;
         }
 
         private async void BtnAddStopover_Click(object sender, RoutedEventArgs e) {
+            if (_itineraryLocalRepository.current == null) return;
             IsBusy = true;
             logger.Log("Añadiendo parada...");
             TimeSpan? val = TxtDistanceInput.Value;
             if (val == null) return;
             await _itineraryService
-                .SpringAddStopover(_currentItinerary.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
+                .SpringAddStopover(_itineraryLocalRepository.current.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
                 .Debug()
                 .Ok(stopover => {
                     logger.Log("Parada registrada con éxito!");
