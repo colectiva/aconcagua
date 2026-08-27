@@ -15,6 +15,7 @@ namespace Aconcagua.Views.Shared.Menu {
     /// <summary>
     /// Interaction logic for GroupContainerControl.xaml
     /// </summary>
+    [Obsolete]
     public partial class GroupContainerControl : ContentControl {
 
         public static readonly DependencyProperty HeaderProperty =

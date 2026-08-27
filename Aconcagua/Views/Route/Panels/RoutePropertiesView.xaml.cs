@@ -12,9 +12,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Route {
-    /// <summary>
-    /// Interaction logic for RoutePropertiesView.xaml
-    /// </summary>
+
     public partial class RoutePropertiesView : UserControl {
 
         public event EventHandler EditRequested;
@@ -28,7 +26,6 @@ namespace Aconcagua.Views.Route {
         public void Load(Models.Classic.Route data) {
 
             var items = new[] {
-                // new { Category = "Descripción", Name = "Descripción", Value = "Ruta a la montaña" },
                 new { Category = "Descripción", Name = "Nombre", Value = data.Name },
                 new { Category = "Descripción", Name = "Descripción", Value = data.Description },
                 new { Category = "Descripción", Name = "ID", Value = data.Id.ToString() },
@@ -41,7 +38,6 @@ namespace Aconcagua.Views.Route {
                 new { Category = "Origen", Name = "Última modificación", Value = data.UpdatedAt.ToLongDateString() }
             };
 
-            // Agrupamos por la propiedad "Category"
             var view = new ListCollectionView(items);
             view.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
 

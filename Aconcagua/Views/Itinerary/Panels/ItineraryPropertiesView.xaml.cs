@@ -1,21 +1,10 @@
 ﻿using Aconcagua.Core.App;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Itinerary {
-    /// <summary>
-    /// Interaction logic for ItineraryPropertiesView.xaml
-    /// </summary>
+
     public partial class ItineraryPropertiesView : UserControl {
 
         public event EventHandler EditRequested;
@@ -28,7 +17,6 @@ namespace Aconcagua.Views.Itinerary {
         public void Load(Models.Classic.Itinerary data) {
 
             var items = new[] {
-                // new { Category = "Descripción", Name = "Descripción", Value = "Ruta a la montaña" },
                 new { Category = "Itinerario", Name = "Nombre", Value = data.Name },
                 new { Category = "Itinerario", Name = "Descripción", Value = data.Description.ToString() },
                 new { Category = "Itinerario", Name = "ID", Value = data.Id.ToString() },
@@ -39,7 +27,6 @@ namespace Aconcagua.Views.Itinerary {
                 new { Category = "Origen", Name = "Última modificación", Value = data.UpdatedAt.ToLongDateString() }
             };
 
-            // Agrupamos por la propiedad "Category"
             var view = new ListCollectionView(items);
             view.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
 

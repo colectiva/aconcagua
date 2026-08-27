@@ -51,7 +51,6 @@ namespace Aconcagua.Views.Controls {
             MapCn.Manager.Mode = AccessMode.ServerAndCache;
 
             MapCn.MapProvider = GMapProviders.BingSatelliteMap;
-            // MapCn.CenterPosition = new PointLatLng(-34.385424, -58.561434);
             MapCn.ShowCenter = false;
             MapCn.InvertedMouseWheelZooming = false;
             MapCn.MinZoom = 2;
@@ -69,12 +68,6 @@ namespace Aconcagua.Views.Controls {
             }
         }
 
-        private void MapControl_OnMapExtentChanged() {
-            if (_isUpdatingMapFromProperty) return;
-            var center = MapCn.Position;
-            SelectedLatitude = center.Lat;
-            SelectedLongitude = center.Lng;
-        }
 
         private static void OnCoordinateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
             if (d is MapCoordinateSelector control && control.MapCn != null) {

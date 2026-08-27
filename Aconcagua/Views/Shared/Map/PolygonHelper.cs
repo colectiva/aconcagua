@@ -3,13 +3,9 @@ using Aconcagua.Services.Map;
 using GMap.NET;
 using GMap.NET.WindowsPresentation;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.Json;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -32,7 +28,6 @@ namespace Aconcagua.Views.Shared.Map {
         public PolygonHelper() {
             _map = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
 
-            // Eventos al mapa
             _map.Map.PreviewMouseLeftButtonDown += MapControl_MouseLeftButtonDown;
 
             // LoadFromFile();
@@ -94,7 +89,6 @@ namespace Aconcagua.Views.Shared.Map {
             foreach (var m in _previewMarkers) _map.Map.Markers.Remove(m);
             _previewMarkers.Clear();
 
-            // 2. Dibujar un puntito por cada clic para tener feedback visual
             foreach (var p in _currentDrawingPoints) {
                 var dot = new GMapMarker(p) {
                     Shape = new Ellipse { Width = 8, Height = 8, Fill = Brushes.Red, Margin = new Thickness(-4, -4, 0, 0) },
@@ -104,7 +98,6 @@ namespace Aconcagua.Views.Shared.Map {
                 _map.Map.Markers.Add(dot);
             }
 
-            // 3. Dibujar la forma del polígono si hay 2 o más puntos
             if (_currentDrawingPoints.Count >= 2) {
                 _previewPolygon = CreateWpfPolygon(_currentDrawingPoints, Brushes.LightBlue, 0.4, false);
                 _map.Map.Markers.Add(_previewPolygon);
@@ -118,10 +111,8 @@ namespace Aconcagua.Views.Shared.Map {
             var gmapPoly = CreateWpfPolygon(model.Points, Brushes.DodgerBlue, 0.4, true);
 
             if (gmapPoly.Shape is Path path) {
-                // Asignar el clic derecho al Shape de WPF
                 path.MouseRightButtonDown += (s, e) => {
                     e.Handled = true;
-                    // Calcular posición del clic en el mapa para menús contextuales
                     var mousePos = e.GetPosition(_map.Map);
                     var latLng = _map.Map.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
 
@@ -139,7 +130,7 @@ namespace Aconcagua.Views.Shared.Map {
                 StrokeThickness = 2,
                 Fill = fill,
                 Opacity = opacity,
-                IsHitTestVisible = isHitTestVisible // Fundamental para detectar clics
+                IsHitTestVisible = isHitTestVisible
             };
 
             return new GMapPolygon(points) { Shape = path };

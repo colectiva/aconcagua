@@ -89,7 +89,7 @@ namespace Aconcagua.Views.Route {
         }
 
         private void Edit(Models.Classic.Route selected) {
-            var window = new RouteEditWindow(selected, _routeService, _companyService) {
+            var window = new RouteEditWindow(selected) {
                 Owner = Window.GetWindow(this),
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
             };
