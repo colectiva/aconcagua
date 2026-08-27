@@ -7,7 +7,6 @@ namespace Aconcagua.Services.Api {
         bool IsAuthenticated { get; }
         string BaseUrl { get; } 
         void SetBaseUrl(string url);
-        Task<bool> LoginAsync(string email, string password, string BaseUrl);
         ApiRequest<LoginResponse, LoginResponse> Login(string email, string password, string baseUrl);
         void Logout();
     }

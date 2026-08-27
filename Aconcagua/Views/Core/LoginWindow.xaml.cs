@@ -2,18 +2,7 @@
 using Aconcagua.Core.Network;
 using Aconcagua.Services.Api;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views {
     /// <summary>
@@ -35,7 +24,7 @@ namespace Aconcagua.Views {
 
             string email = TxtEmail.Text.Trim();
             string password = TxtPassword.Password;
-            string baseUrl = TxtBaseUrl.Text.Trim(); // <-- Nueva URL
+            string baseUrl = TxtBaseUrl.Text.Trim();
 
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(baseUrl)) {
                 ShowError("Completa todos los campos.");
@@ -43,11 +32,6 @@ namespace Aconcagua.Views {
                 return;
             }
             _authService.SetBaseUrl(baseUrl);
-
-            // IMPORTANTE: Aquí debes inyectar o configurar la nueva `baseUrl` 
-            // en tu AuthService / HttpClient antes de hacer el LoginAsync.
-            // _authService.SetBaseUrl(baseUrl); 
-
             await _authService
                 .Login(email, password, baseUrl)
                 .Ok(data => {

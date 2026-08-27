@@ -4,7 +4,6 @@ using Aconcagua.Services.Api;
 using Aconcagua.Services.Api.Impl;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Text.Json;
 
 namespace Aconcagua.Services.Classic.Impl {
     public class CompanyServiceImpl : CompanyService {
@@ -32,21 +31,5 @@ namespace Aconcagua.Services.Classic.Impl {
                     return page;
                 });
         }
-
-        [Obsolete]
-        public async Task<List<Company>> List() {
-            try {
-                var response = await _httpClient.GetStreamAsync($"{_authService.BaseUrl}/companies/");
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var result = await JsonSerializer.DeserializeAsync<ApiResponse<List<Company>>>(response, options);
-                if(result == null) { return new List<Company>(); }
-                return result.Data;
-            } catch (HttpRequestException) {
-                return new List<Company>();
-            }
-        }
-
-
-
     }
 }

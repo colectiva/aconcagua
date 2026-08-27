@@ -44,13 +44,6 @@ namespace Aconcagua.Views.Itinerary {
 
         private async void CargarItinerarios() {
             await paginator.Load();
-            /* await _itineraryService
-                .SpringList()
-                .Ok(data => {
-                    LstItineraries.ItemsSource = data.Content;
-                })
-                .FatalError(ErrorHandler.Detailed())
-                .RunAsync(); //*/
         }
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {

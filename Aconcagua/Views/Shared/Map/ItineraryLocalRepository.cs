@@ -1,16 +1,9 @@
 ﻿using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
-using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Itinerary;
-using GMap.NET.WindowsPresentation;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
 using System.Windows;
-using System.Windows.Controls;
 
 namespace Aconcagua.Views.Shared.Map {
     public class ItineraryLocalRepository {
@@ -78,6 +71,7 @@ namespace Aconcagua.Views.Shared.Map {
             }
         }
 
+        // #18: No borrar a pesar de no ser referenciado.
         public async Task LoadItinerary(int itineraryId) {
             ClearCurrentItinerary(); // Borra el anterior si había uno
             await itineraryService
@@ -124,7 +118,6 @@ namespace Aconcagua.Views.Shared.Map {
 
             _repository[stopover.Id] = stopover;
 
-            // Buscar el control del muelle en el mapa y pasarle la data
             var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
             if (dockMarker != null) {
                 dockMarker.AddOrUpdateStopover(stopover);
