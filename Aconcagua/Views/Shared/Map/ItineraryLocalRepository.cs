@@ -4,6 +4,7 @@ using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Itinerary;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,8 +15,6 @@ using System.Windows.Controls;
 namespace Aconcagua.Views.Shared.Map {
     public class ItineraryLocalRepository {
 
-        private readonly MapOverlayServiceImpl mos;
-        private readonly GMapControl mapControl;
         private readonly ItineraryService itineraryService;
         private readonly MarkerDesignRepository markerDesignRepository;
         public Models.Classic.Itinerary? current { get; set; }
@@ -24,11 +23,9 @@ namespace Aconcagua.Views.Shared.Map {
         public event EventHandler<Models.Classic.Itinerary?>? OnItineraryStateChanged;
 
 
-        public ItineraryLocalRepository(MapOverlayServiceImpl mos, GMapControl mapControl, ItineraryService itineraryService, MarkerDesignRepository markerDesignRepository) {
-            this.mos = mos;
-            this.mapControl = mapControl;
-            this.itineraryService = itineraryService;
-            this.markerDesignRepository = markerDesignRepository;
+        public ItineraryLocalRepository() {
+            this.itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
+            this.markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
         }
 
         public void ClearCurrentItinerary() {

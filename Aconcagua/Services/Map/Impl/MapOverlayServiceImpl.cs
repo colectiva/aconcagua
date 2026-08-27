@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Models;
 using GMap.NET;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,11 +15,12 @@ using System.Windows.Shapes;
 namespace Aconcagua.Services.Map.Impl {
 
     public class MapOverlayServiceImpl : MapOverlayService {
-        private readonly GMapControl _mapControl;
+
+        private readonly MapService _mapService;
         private readonly Dictionary<string, List<GMapMarker>> _overlayGroups = new();
         public event EventHandler? OnGroupsChanged;
-        public MapOverlayServiceImpl(GMapControl mapControl) {
-            _mapControl = mapControl;
+        public MapOverlayServiceImpl() {
+            this._mapService = App.ServiceProvider.GetService<MapService>()!;
         }
 
         public IEnumerable<string> ActiveGroups => _overlayGroups.Keys;
@@ -80,7 +82,7 @@ namespace Aconcagua.Services.Map.Impl {
         public void ClearGroup(string groupId) {
             if (_overlayGroups.TryGetValue(groupId, out var markers)) {
                 foreach (var marker in markers) {
-                    _mapControl.Markers.Remove(marker);
+                    _mapService.Map.Markers.Remove(marker);
                 }
                 markers.Clear();
                 _overlayGroups.Remove(groupId);
@@ -96,7 +98,7 @@ namespace Aconcagua.Services.Map.Impl {
         public void ClearAll() {
             foreach (var group in _overlayGroups.Values) {
                 foreach (var marker in group) {
-                    _mapControl.Markers.Remove(marker);
+                    _mapService.Map.Markers.Remove(marker);
                 }
             }
             _overlayGroups.Clear();
@@ -106,7 +108,7 @@ namespace Aconcagua.Services.Map.Impl {
         }
 
         private void AddMarkerToGroup(string groupId, GMapMarker marker) {
-            _mapControl.Markers.Add(marker);
+            _mapService.Map.Markers.Add(marker);
             _overlayGroups[groupId].Add(marker);
         }
 

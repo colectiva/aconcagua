@@ -1,20 +1,14 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Classic;
-using Aconcagua.Models.Map;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
-using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views;
-using Aconcagua.Views.App;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
-using Aconcagua.Views.Security;
 using Aconcagua.Views.Shared.Map;
-using GMap.NET;
-using GMap.NET.MapProviders;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -26,19 +20,16 @@ namespace Aconcagua {
     public partial class MainWindow : Window, LoggableWindow {
 
         private readonly AuthService _authService;
-        private readonly CompanyService _companyService;
-        private readonly DockService _dockService;
         private readonly ItineraryService _itineraryService;
         private readonly QueryService _queryService;
-        private readonly RouteService _routeService;
 
         public readonly ItineraryLocalRepository itineraryLocalRepository;
         public readonly RouteLocalRepository routeLocalRepository;
         public readonly MarkerDesignRepository _markerRepository;
-        private readonly MapOverlayServiceImpl _mos;
-        private readonly ShareHelper sh;
+
         private readonly StatusLogger s;
 
+        private readonly MapFunService _funService;
         private readonly MapService _mapService;
 
         TextBlock LoggableWindow.LogText => this.LogText;
@@ -46,38 +37,41 @@ namespace Aconcagua {
 
         private Models.Classic.Dock? _pendingTripOrigin = null;
 
-        private PointLatLng _rightClickPosition { get; set; }
 
 
-        public MainWindow(DockService dockService, ItineraryService itineraryService, CompanyService companyService, RouteService routeService, QueryService queryService, AuthService authService, SecurityService securityService, MapService mapService) {
+        public MainWindow(
+            ItineraryService itineraryService,
+            ItineraryLocalRepository itineraryLocalRepository,
+            RouteLocalRepository routeLocalRepository,
+            QueryService queryService, 
+            AuthService authService, 
+            MapService mapService,
+            MarkerDesignRepository markerRepository,
+            MapFunService fs
+        ) {
             InitializeComponent();
 
             _mapService = mapService;
             _mapService.Init(MapControl);
 
             _authService = authService;
-            _companyService = companyService;
-            _dockService = dockService;
+            _funService = fs;
             _itineraryService = itineraryService;
-            _routeService = routeService;
             _queryService = queryService;
 
 
 
             s = new StatusLogger(this);
-            sh = new ShareHelper(s);
-            _markerRepository = new MarkerDesignRepository(MapControl, _dockService, s);
-            _mos = new MapOverlayServiceImpl(MapControl);
+            
+            _markerRepository = markerRepository;
 
-            _mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
+            //_mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
 
-            this.itineraryLocalRepository = new ItineraryLocalRepository(_mos, MapControl, _itineraryService, _markerRepository);
-            this.routeLocalRepository = new RouteLocalRepository(_mos, MapControl, _routeService, _markerRepository);
+            this.itineraryLocalRepository = itineraryLocalRepository;
+            this.routeLocalRepository = routeLocalRepository;
             
             
-            this.routeLocalRepository.OnRouteStateChanged += RouteLocalRepository_OnRouteStateChanged;
             _markerRepository.OnItineraryCreationRequested += MarkerRepository_OnItineraryCreationRequested;
-            this.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
             _markerRepository.OnCalculateTripOriginSelected += MarkerRepository_OnCalculateTripOriginSelected;
             _markerRepository.OnDockLeftClicked += MarkerRepository_OnDockLeftClicked;
 
@@ -87,17 +81,14 @@ namespace Aconcagua {
 
         [Obsolete] // Menu
         public void OpenDockPanel() {
-            var panel = new Aconcagua.Views.Dock.Panels.DockPanel(_dockService, _markerRepository);
+            var panel = new Aconcagua.Views.Dock.Panels.DockPanel();
             SidePanelContent.Content = panel;
             SidePanelContainer.Visibility = Visibility.Visible;
             UpdatePanelsLayout();
 
         }
 
-        [Obsolete] // RouteLocalRepository, Menu
-        private void RouteLocalRepository_OnRouteStateChanged(object? sender, Models.Classic.Route? e) {
-            this.mainMenu.RouteLocalRepository_OnRouteStateChanged(sender, e);
-        }
+       
 
         /* // TODO: Implementar en el menú principal
 
@@ -156,18 +147,18 @@ namespace Aconcagua {
         }
 
 
-        [Obsolete] // Map
+        /* [Obsolete] // Map
         private void MapContextMenu_Opened(object sender, RoutedEventArgs e) {
             var mousePosition = Mouse.GetPosition(MapControl);
             _rightClickPosition = MapControl.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
 
-        }
+        } //*/
 
 
 
         [Obsolete] // Map
         private async void MenuNewDock_Click(object sender, RoutedEventArgs e) {
-            var editWindow = new DockCreateWindow(_rightClickPosition, _dockService) {
+            var editWindow = new DockCreateWindow(_mapService.RightClick) {
                 Owner = this
             };
             bool? result = editWindow.ShowDialog();
@@ -191,24 +182,8 @@ namespace Aconcagua {
 
         [Obsolete] // Menu, Map
         private async void ContextMenu_getNearestDocksFromLocation(object sender, RoutedEventArgs e) {
-            s.Log("Cargando...");
-            _mos.ClearGroup("nearest_docks");
-            await _dockService
-                .FindNearestDocks(_rightClickPosition, 5)
-                .Ok(data => {
-                    if (data == null || data.Content.Count == 0) {
-                        s.Log("No se encontraron muelles cercanos.");
-                        return;
-                    }
-                    foreach (var dock in data.Content) {
-                        _markerRepository.AddOrUpdate(dock);
-                        _mos.DrawRouteWithDistance("nearest_docks", _rightClickPosition, dock.Position, dock.Distance.ToString());
-                    }
-                    s.Log($"Se trazaron rutas a los {data.Content.Count} muelles más cercanos.");
-                })
-                .RunAsync();
-
-        }
+            await _funService.findNearbyDocks();
+        } 
 
 
         [Obsolete] // Login
@@ -219,7 +194,7 @@ namespace Aconcagua {
 
         [Obsolete] // Menu
         public void ItinerariesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var itineraryControl = new ItineraryListWindow(_itineraryService, s, itineraryLocalRepository);
+            var itineraryControl = new ItineraryListWindow();
             SidePanelContent.Content = itineraryControl;
             SidePanelContainer.Visibility = Visibility.Visible;
             UpdatePanelsLayout();
@@ -228,28 +203,28 @@ namespace Aconcagua {
 
         [Obsolete] // Menu
         private void CopyCoords_GMap_Click(object sender, RoutedEventArgs e) {
-            sh.Copy(Culture.coordsToGoogleMapString(_rightClickPosition));
+            _mapService.CopyCoords__GoogleMapStyle();
         }
 
 
 
         [Obsolete] // Menu
         private void CopyCoords_Human_Click(object sender, RoutedEventArgs e) {
-            sh.Copy(Culture.prettyPrintCoords(_rightClickPosition));
+            _mapService.CopyCoords__HumanStyle();
         }
 
 
 
         [Obsolete] // Menu
         private void CopyCoords_Lat_Click(object sender, RoutedEventArgs e) {
-            sh.Copy(Culture.prettyPrintLat(_rightClickPosition));
+            _mapService.CopyLatitude();
         }
 
 
 
         [Obsolete] // Menu
         private void CopyCoords_Lon_Click(object sender, RoutedEventArgs e) {
-            sh.Copy(Culture.prettyPrintLng(_rightClickPosition));
+            _mapService.CopyLongitude();
         }
 
 
@@ -265,7 +240,7 @@ namespace Aconcagua {
         [Obsolete] // Menu
         public async Task CreateRouteFromSelectedItineraryMenuItem_Click() {
             if (itineraryLocalRepository.current == null) return;
-            var w = new RouteCreationWindow(itineraryLocalRepository.current, _companyService, _routeService) {
+            var w = new RouteCreationWindow() {
                 Owner = this
             };
             w.ShowDialog();
@@ -277,7 +252,7 @@ namespace Aconcagua {
 
         [Obsolete] // Menu
         public void RoutesListMenuItem_Click(object sender, RoutedEventArgs e) {
-            var itineraryControl = new RouteListWindow(this.MapControl, _markerRepository, _routeService, s, routeLocalRepository, _companyService);
+            var itineraryControl = new RouteListWindow();
             R1PanelContent.Content = null;
             R1PanelContainer.Visibility = Visibility.Collapsed;
             SidePanelContent.Content = itineraryControl;
@@ -317,7 +292,7 @@ namespace Aconcagua {
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
             // ConfigureMap();
             OpenLoginModal();
-            await _markerRepository.RefreshDocks();
+            //await _markerRepository.RefreshDocks();
         }
 
         [Obsolete]
@@ -390,7 +365,8 @@ namespace Aconcagua {
             }
         }
         
-
+        /* Funcionalidad de capas. Obsoleto tras renovación de menú
+         * TODO: Implementar en el menú más adelante.
         [Obsolete]
         private void RebuildLayersMenu() {
             // MenuCapas.Items.Clear(); // #MenuIteme
@@ -431,7 +407,7 @@ namespace Aconcagua {
             // #MenuIteme MenuCapas.Items.Add(clearAllItem);
         }
 
-
+        //*/
         
 
 

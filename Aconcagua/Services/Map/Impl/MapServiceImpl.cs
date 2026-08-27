@@ -1,4 +1,5 @@
-﻿using GMap.NET;
+﻿using Aconcagua.Core.App;
+using GMap.NET;
 using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
 using System;
@@ -10,9 +11,13 @@ using System.Windows.Input;
 namespace Aconcagua.Services.Map.Impl {
     public class MapServiceImpl : MapService {
 
-        public GMapControl Map { get; private set; }
+        private ShareHelper sh = new ShareHelper();
 
-        public MapServiceImpl() { }
+        public GMapControl Map { get; private set; }
+        public PointLatLng RightClick { get; private set; }
+
+        public MapServiceImpl() {
+        }
 
         public void Init(GMapControl mapControl) {
             Map = mapControl;
@@ -32,8 +37,26 @@ namespace Aconcagua.Services.Map.Impl {
             Map.IgnoreMarkerOnMouseWheel = true;
             Map.MouseWheelZoomType = MouseWheelZoomType.MousePositionAndCenter;
 
+            Map.ContextMenuOpening += Map_ContextMenuOpening;
 
         }
 
+        public void CopyCoords__GoogleMapStyle() {
+            sh.Copy(Culture.coordsToGoogleMapString(RightClick));
+        }
+        public void CopyCoords__HumanStyle() {
+            sh.Copy(Culture.prettyPrintCoords(RightClick));
+        }
+        public void CopyLatitude() {
+            sh.Copy(Culture.prettyPrintLat(RightClick));
+        }
+        public void CopyLongitude() {
+            sh.Copy(Culture.prettyPrintLng(RightClick));
+        }
+
+        private void Map_ContextMenuOpening(object sender, ContextMenuEventArgs e) {
+            var mousePosition = Mouse.GetPosition(Map);
+            RightClick = Map.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
+        }
     }
 }

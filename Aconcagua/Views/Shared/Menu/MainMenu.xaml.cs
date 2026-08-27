@@ -1,5 +1,7 @@
 ﻿using Aconcagua.Services.Classic;
 using Aconcagua.Views.App;
+using Aconcagua.Views.Shared.Map;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,18 +21,30 @@ namespace Aconcagua.Views.Shared.Menu {
     /// Interaction logic for MainMenu.xaml
     /// </summary>
     public partial class MainMenu : UserControl {
+
+        private readonly ItineraryLocalRepository itineraryLocalRepository;
+        private readonly RouteLocalRepository routeLocalRepository;
+
         public MainMenu() {
             InitializeComponent();
             if (!System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)) {
+                itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<ItineraryLocalRepository>()!;
+                routeLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<RouteLocalRepository>()!;
                 //_itineraryService = App.Services.GetRequiredService<ItineraryService>();
                 //_dockService = App.Services.GetRequiredService<DockService>();
 
+                itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
+                routeLocalRepository.OnRouteStateChanged += RouteLocalRepository_OnRouteStateChanged;
 
                 if (Window.GetWindow(this) is MainWindow window) {
-                    window.itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
+                   
                 }
 
             }
+        }
+
+        private void RouteLocalRepository_OnRouteStateChanged1(object? sender, Models.Classic.Route? e) {
+            throw new NotImplementedException();
         }
 
         public void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Classic.Itinerary? data) {

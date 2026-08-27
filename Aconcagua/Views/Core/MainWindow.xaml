@@ -71,7 +71,7 @@
 
             <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded" OnMapZoomChanged="MapControl_OnMapZoomChanged">
                 <gmap:GMapControl.ContextMenu>
-                    <ContextMenu x:Name="MapContextMenu" Opened="MapContextMenu_Opened">
+                    <ContextMenu x:Name="MapContextMenu">
                         <MenuItem Header="Nuevo" Click="MenuNewDock_Click">
                         </MenuItem>
                         <MenuItem Header="Muelles cercanos" Click="ContextMenu_getNearestDocksFromLocation">

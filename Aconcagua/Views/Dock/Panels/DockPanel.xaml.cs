@@ -3,6 +3,7 @@ using Aconcagua.Models.Api;
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -26,10 +27,10 @@ namespace Aconcagua.Views.Dock.Panels {
         private readonly MarkerDesignRepository _markerDesignRepository;
         private readonly Paginator<Models.Classic.Dock> _paginator;
 
-        public DockPanel(DockService dockService, MarkerDesignRepository markerDesignRepository) {
+        public DockPanel() {
             InitializeComponent();
-            this._dockService = dockService;
-            this._markerDesignRepository = markerDesignRepository;
+            this._dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
+            this._markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
             this._paginator = new Paginator<Models.Classic.Dock>()
                 .PageSize(8)
                 .Loader(async (p, s) => {

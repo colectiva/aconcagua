@@ -2,6 +2,7 @@
 using Aconcagua.Models.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,15 +15,16 @@ namespace Aconcagua.Views.Itinerary {
 
         private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
-        private readonly StatusLogger w;
+        //private readonly StatusLogger w;
 
         private readonly Paginator<Models.Classic.Itinerary> paginator;
 
-        public ItineraryListWindow(ItineraryService itineraryService, StatusLogger statusLogger, ItineraryLocalRepository itineraryLocalRepository) {
+        public ItineraryListWindow() {
             InitializeComponent();
-            _itineraryService = itineraryService;
-            w = statusLogger;
-            this.itineraryLocalRepository = itineraryLocalRepository;
+            _itineraryService = Aconcagua.App.ServiceProvider.GetService<ItineraryService>()!;
+
+            // w = statusLogger;
+            this.itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetService<ItineraryLocalRepository>()!;
 
             this.paginator = new Paginator<Models.Classic.Itinerary>().Loader(async (page, size) => {
                 var p = new Page<Models.Classic.Itinerary>();
@@ -53,7 +55,7 @@ namespace Aconcagua.Views.Itinerary {
 
         private async void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (LstItineraries.SelectedItem is Models.Classic.Itinerary seleccionado) {
-                w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
+                //w.Log($"Seleccionado: {seleccionado.Name} (ID: {seleccionado.Id})");
                 await itineraryLocalRepository.LoadItinerary(seleccionado);
                 // propertiesView.Visibility = Visibility.Visible;
                 // propertiesView.Load(seleccionado);
@@ -70,10 +72,10 @@ namespace Aconcagua.Views.Itinerary {
             if (window.ShowDialog() == true) {
                 var nuevoItinerario = window.CreatedItinerary;
                 if (nuevoItinerario == null) {
-                    w.Log("No se modificó el itinerario. ");
+                    // w.Log("No se modificó el itinerario. ");
                     return;
                 }
-                w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
+                // w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
             }
         }
 

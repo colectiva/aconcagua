@@ -5,6 +5,7 @@ using Aconcagua.Services.Classic;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -26,21 +27,15 @@ namespace Aconcagua.Views.Route {
     public partial class RouteListWindow : UserControl {
         private readonly CompanyService _companyService;
         private readonly RouteService _routeService;
-        private readonly GMapControl _mapControl;
-        private readonly MarkerDesignRepository _markerDesignRepository;
         private readonly RouteLocalRepository _routeLocalRepository;
-        private readonly StatusLogger w;
 
         private readonly Paginator<Models.Classic.Route> paginator;
 
-        public RouteListWindow(GMapControl mapControl, MarkerDesignRepository markerDesignRepository, RouteService routeService, StatusLogger statusLogger, RouteLocalRepository routeLocalRepository, CompanyService companyService) {
+        public RouteListWindow() {
             InitializeComponent();
-            _companyService = companyService;
-            _routeService = routeService;
-            _mapControl = mapControl;
-            _markerDesignRepository = markerDesignRepository;
-            w = statusLogger;
-            _routeLocalRepository = routeLocalRepository;
+            _companyService = Aconcagua.App.ServiceProvider.GetService<CompanyService>()!;
+            _routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!;
+            _routeLocalRepository = Aconcagua.App.ServiceProvider.GetService<RouteLocalRepository>()!;
             paginator = new Paginator<Models.Classic.Route>()
                 .Loader(async (page, size) => {
                     var p = new Page<Models.Classic.Route>();
@@ -103,11 +98,11 @@ namespace Aconcagua.Views.Route {
                 var nuevaRuta = window.File;
 
                 if (nuevaRuta == null) {
-                    w.Log("No se modificó la ruta.");
+                    //w.Log("No se modificó la ruta.");
                     return;
                 }
 
-                w.Log($"Ruta #{nuevaRuta.Id} modificada con éxito.");
+                // w.Log($"Ruta #{nuevaRuta.Id} modificada con éxito.");
 
             }
         }

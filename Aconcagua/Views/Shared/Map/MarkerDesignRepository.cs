@@ -1,9 +1,11 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
+using Aconcagua.Services.Map;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Dock;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
 namespace Aconcagua.Views.Shared.Map {
@@ -15,9 +17,8 @@ namespace Aconcagua.Views.Shared.Map {
         private readonly Dictionary<int, GMapMarker> _activeMarkers = new();
 
         #region Servicios
-        private readonly GMapControl _mapControl;
+        private readonly MapService _mapService;
         private readonly DockService _dockService;
-        private readonly StatusLogger s;
         #endregion
 
         #region Eventos propios
@@ -26,10 +27,9 @@ namespace Aconcagua.Views.Shared.Map {
         public event Action<Models.Classic.Dock> OnDockLeftClicked;
         #endregion
 
-        public MarkerDesignRepository(GMapControl mapControl, DockService dockService, StatusLogger statusLogger) {
-            _mapControl = mapControl;
-            _dockService = dockService;
-            s = statusLogger;
+        public MarkerDesignRepository() {
+            _mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
+            _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
         }
 
         #region Itinerarios
@@ -55,7 +55,7 @@ namespace Aconcagua.Views.Shared.Map {
         /// </summary>
         /// <returns></returns>
         public async Task RefreshDocks() {
-            s.Log("Actualizando muelles...");
+            //s.Log("Actualizando muelles...");
             await _dockService
                 .SpringList()
                 .Debug()
@@ -68,7 +68,7 @@ namespace Aconcagua.Views.Shared.Map {
             foreach (var dock in docks) {
                 AddOrUpdate(dock);
             } // */
-            s.Log("Carga completa.");
+            //s.Log("Carga completa.");
         }
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace Aconcagua.Views.Shared.Map {
                 bool? result = editWindow.ShowDialog();
                 if (result == true) {
                     Remove(selectedDock.Id);
-                    s.Log("Muelle editado correctamente.");
+                    //s.Log("Muelle editado correctamente.");
                     await RefreshDocks();
                 }
             };
@@ -139,7 +139,7 @@ namespace Aconcagua.Views.Shared.Map {
                         .NoContent(_status => {
                             if(((int)_status) >= 200 || ((int)_status) < 300){
                                 Remove(selectedDock.Id);
-                                s.Log("Muelle eliminado correctamente.");
+                                //s.Log("Muelle eliminado correctamente.");
                             }
                         })
                         .RunAsync();
@@ -155,7 +155,7 @@ namespace Aconcagua.Views.Shared.Map {
             markerControl.OnDockLeftClicked += (_s, selectedDock) => {
                 OnDockLeftClicked?.Invoke(selectedDock);
             };
-            _mapControl.Markers.Add(marker);
+            _mapService.Map.Markers.Add(marker);
             _activeMarkers[dock.Id] = marker;
             return markerControl;
         }
@@ -166,7 +166,7 @@ namespace Aconcagua.Views.Shared.Map {
         /// <param name="dockId">ID del muelle</param>
         public void Remove(int dockId) {
             if (_activeMarkers.TryGetValue(dockId, out var marker)) {
-                _mapControl.Markers.Remove(marker);
+                _mapService.Map.Markers.Remove(marker);
                 _activeMarkers.Remove(dockId);
             }
         }
@@ -198,9 +198,9 @@ namespace Aconcagua.Views.Shared.Map {
         /// Limpiar marcadores de muelles
         /// </summary>
         public void Clear() {
-            _mapControl.Markers.Clear();
+            _mapService.Map.Markers.Clear();
             _activeMarkers.Clear();
-            s.Log("Todos los muelles han sido eliminados del mapa.");
+            //s.Log("Todos los muelles han sido eliminados del mapa.");
         }
 
         #endregion
