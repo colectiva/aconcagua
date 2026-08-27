@@ -112,13 +112,13 @@ namespace Aconcagua.Views.Shared.Map {
             if (!NeedsUpdate(dock)) return null;
             Remove(dock.Id);
             Window window = Application.Current.MainWindow;
-            var markerControl = new DockMarker(dock, _dockService);
+            var markerControl = new DockMarker(dock);
             var marker = new GMapMarker(dock.Position) {
                 Shape = markerControl,
                 Offset = new System.Windows.Point(-6, -6)
             };
             markerControl.OnEditRequested += async (_s, selectedDock) => {
-                var editWindow = new DockEditWindow(selectedDock, _dockService) {
+                var editWindow = new DockEditWindow(selectedDock) {
                     Owner = window
                 };
                 bool? result = editWindow.ShowDialog();

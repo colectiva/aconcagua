@@ -25,7 +25,6 @@ namespace Aconcagua.Views.Route {
         public RouteEditWindow(CompanyService companyService) {
             InitializeComponent();
             this.companyService = companyService;
-            this.CmbCompanies.LoadDataAsync(companyService);
         }
 
         private void CompanySelector_OnCompanySelected(object sender, Models.Classic.Company e) {

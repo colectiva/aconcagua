@@ -8,12 +8,8 @@ using System.Windows;
 using System.Windows.Controls;
 
 namespace Aconcagua {
-    /// <summary>
-    /// Ventana principal. 
-    /// </summary>
     public partial class MainWindow : Window, LoggableWindow {
 
-        private readonly AuthService _authService;
         public readonly MarkerDesignRepository _markerRepository;
         private readonly StatusLogger s;
         private readonly MapFunService _funService;
@@ -22,7 +18,6 @@ namespace Aconcagua {
         TextBlock LoggableWindow.LogText => this.LogText;
 
         public MainWindow(
-            AuthService authService, 
             MapService mapService,
             MarkerDesignRepository markerRepository,
             MapFunService fs
@@ -30,7 +25,6 @@ namespace Aconcagua {
             InitializeComponent();
             _mapService = mapService;
             _mapService.Init(MapControl);
-            _authService = authService;
             _funService = fs;
             s = new StatusLogger(this);
             _markerRepository = markerRepository;
@@ -114,9 +108,9 @@ namespace Aconcagua {
             Window windowToOpen;
 
             if (savedAccounts.Count > 0) {
-                windowToOpen = new AccountSelectorWindow(_authService);
+                windowToOpen = new AccountSelectorWindow();
             } else {
-                windowToOpen = new LoginWindow(_authService);
+                windowToOpen = new LoginWindow();
             }
 
             windowToOpen.Owner = this;

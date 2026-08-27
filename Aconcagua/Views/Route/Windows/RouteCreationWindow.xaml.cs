@@ -38,7 +38,6 @@ namespace Aconcagua.Views.Route {
                     DialogResult = true;
                     this.Close();
                 };
-                this.CmbCompanies.LoadDataAsync(companyService);
                 DataContext = ViewModel;
             }
         }

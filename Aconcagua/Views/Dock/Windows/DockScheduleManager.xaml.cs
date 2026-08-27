@@ -2,25 +2,17 @@
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
-using System;
-using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Route {
     public partial class DockScheduleManager : UserControl, INotifyPropertyChanged, LoggableWindow {
         private readonly Models.Classic.Dock _targetDock;
-        private readonly Models.Classic.Route _currentRoute;
         private readonly RouteService _routeService;
+        private readonly RouteLocalRepository _routeLocalRepository;
         private readonly MarkerDesignRepository _markerDesignRepository;
 
         // private List<ScheduleDto> _schedules = new();
@@ -42,12 +34,12 @@ namespace Aconcagua.Views.Route {
 
         public bool IsNotBusy => !IsBusy;
 
-        public DockScheduleManager(Models.Classic.Dock dock, Models.Classic.Route currentRoute, RouteService routeService, MarkerDesignRepository markerDesignRepository) {
+        public DockScheduleManager(Models.Classic.Dock dock) {
             InitializeComponent();
             _targetDock = dock;
-            _currentRoute = currentRoute;
-            _routeService = routeService;
-            _markerDesignRepository = markerDesignRepository;
+            _routeLocalRepository = Aconcagua.App.ServiceProvider.GetService<RouteLocalRepository>()!;
+            _routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!; ;
+            _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!; ;
             DataContext = this;
             logger = new StatusLogger(this);
             this.panelHeader.Title = $"Horarios para: {dock.Name}";
@@ -56,10 +48,11 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void LoadDataAsync() {
+            if (_routeLocalRepository.current == null) return;
             IsBusy = true;
 
             await _routeService
-                .SpringGetSchedules(_currentRoute.Id)
+                .SpringGetSchedules(_routeLocalRepository.current!.Id)
                 .Ok(x => {
                     var allSchedules = x.Content;
                     _schedules = new ObservableCollection<Schedule>(allSchedules.Where<Schedule>(s => s.Dock.Id == _targetDock.Id).OrderBy(s => s.Time));
@@ -69,7 +62,7 @@ namespace Aconcagua.Views.Route {
                             marker.AddOrUpdateSchedule(schedule); 
                         }
                         LstSchedules.ItemsSource = _schedules;
-                        logger.Log($"Se actualizaron los horarios de la ruta #{_currentRoute.Id}.");
+                        logger.Log($"Se actualizaron los horarios de la ruta #{_routeLocalRepository.current.Id}.");
                     });
                 })
                 .RunAsync();
@@ -77,6 +70,7 @@ namespace Aconcagua.Views.Route {
         }
 
         private async void BtnAddSchedule_Click(object sender, RoutedEventArgs e) {
+            if (_routeLocalRepository.current == null) return;
             IsBusy = true;
             logger.Log("Añadiendo horario...");
             DateTime? val = TxtTimeInput.Value;
@@ -86,7 +80,7 @@ namespace Aconcagua.Views.Route {
             }
             TimeOnly timeOnly = TimeOnly.FromDateTime(val.Value);
             await _routeService
-                .SpringCreateSchedule(_currentRoute.Id, _targetDock.Id, timeOnly)
+                .SpringCreateSchedule(_routeLocalRepository.current.Id, _targetDock.Id, timeOnly)
                 .Ok(createdSchedule => {
                     logger.Log("Horario registrado con éxito!"); 
                     TxtTimeInput.Text = "00:00:00";

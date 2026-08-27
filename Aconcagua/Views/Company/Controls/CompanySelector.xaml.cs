@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Services.Classic;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -16,6 +17,8 @@ using System.Windows.Shapes;
 namespace Aconcagua.Views.Company {
 
     public partial class CompanySelector : UserControl, INotifyPropertyChanged {
+
+        private readonly CompanyService _companyService;
 
         public static readonly DependencyProperty SelectedProperty =
                 DependencyProperty.Register(
@@ -47,15 +50,20 @@ namespace Aconcagua.Views.Company {
 
         public CompanySelector() {
             InitializeComponent();
+            _companyService = Aconcagua.App.ServiceProvider.GetService<CompanyService>()!;
+            LoadDataAsync();
             // DataContext = this;
         }
 
-        public async void LoadDataAsync(CompanyService companyService) {
+        public async void LoadDataAsync() {
             IsBusy = true;
-            await companyService
+            await _companyService
                 .SpringList()
                 .Ok(page => {
                     CmbCompanies.ItemsSource = page.Content;
+                    if (CmbCompanies.SelectedItem is Models.Classic.Company selected) {
+                        Selected = selected;
+                    }
                 })
                 .RunAsync();
             IsBusy = false;

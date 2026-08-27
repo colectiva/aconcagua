@@ -17,14 +17,11 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace Aconcagua.Views.Controls {
-    /// <summary>
-    /// Interaction logic for DockMarker.xaml
-    /// </summary>
+
     public partial class DockMarker : UserControl {
 
         public Models.Classic.Dock DockData { get; private set; }
 
-        // Evento personalizado que se dispara al hacer clic
         public event EventHandler<Models.Classic.Dock> OnCalculateTripRequested;
         public event EventHandler<Models.Classic.Dock> OnDockLeftClicked;
         public event EventHandler<Models.Classic.Dock> OnEditRequested;
@@ -36,11 +33,9 @@ namespace Aconcagua.Views.Controls {
         private readonly Dictionary<int, Stopover> _stopovers = new();
         private readonly Dictionary<int, Schedule> _schedules = new();
 
-        private readonly DockService _dockService;
 
-        public DockMarker(Models.Classic.Dock dock, DockService dockService) {
+        public DockMarker(Models.Classic.Dock dock) {
             InitializeComponent();
-            _dockService = dockService;
             DockData = dock;
             TxtName.Text = dock.Name;
             MenuId.Header = $"Id: {dock.Id}";
@@ -65,7 +60,6 @@ namespace Aconcagua.Views.Controls {
 
             var displayStrings = new List<string>();
             foreach (var stopover in _stopovers.Values) {
-                // Formateamos como string para el ItemsControl del XAML
                 displayStrings.Add(stopover.Distance.ToString());
             }
 
@@ -97,34 +91,23 @@ namespace Aconcagua.Views.Controls {
            // MenuSeparatorStopovers.Visibility = isActive ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // 3. Evento click del nuevo menú
         private void MenuManageStopovers_Click(object sender, RoutedEventArgs e) {
             OnManageStopoversRequested?.Invoke(this, DockData);
         }
 
         private void UserControl_MouseEnter(object sender, MouseEventArgs e) {
-            //var sb = (Storyboard)FindResource("ExpandAnimation");
-            //sb.Begin();
         }
 
         private void UserControl_MouseLeave(object sender, MouseEventArgs e) {
-            //var sb = (Storyboard)FindResource("CollapseAnimation");
-            //sb.Begin();
         }
 
         private void UserControl_MouseDown(object sender, MouseButtonEventArgs e) {
-            // Disparar evento de edición si se hace clic con el botón izquierdo
             if (e.LeftButton == MouseButtonState.Pressed) {
                 OnDockLeftClicked?.Invoke(this, DockData);
             }
         }
 
         private void MenuEdit_Click(object sender, RoutedEventArgs e) {
-            /** Window parentWindow = Window.GetWindow(this);
-            var editWindow = new DockEditWindow(DockData, _dockService) {
-                Owner = parentWindow,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner
-            }; **/
             OnEditRequested?.Invoke(this, DockData);
         }
 
@@ -166,7 +149,6 @@ namespace Aconcagua.Views.Controls {
 
             var displayStrings = new List<string>();
             foreach (var schedule in _schedules.Values) {
-                // Muestra la hora formateada
                 displayStrings.Add(schedule.Time.ToString("HH:mm"));
             }
 

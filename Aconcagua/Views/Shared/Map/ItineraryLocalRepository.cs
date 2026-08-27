@@ -135,7 +135,7 @@ namespace Aconcagua.Views.Shared.Map {
             if (current == null) return;
             Window window = Application.Current.MainWindow;
             if (window is MainWindow mainWindow) {
-                var panel = new DockStopoverManager(e, current, itineraryService, markerDesignRepository);
+                var panel = new DockStopoverManager(e);
 
                 mainWindow.R1PanelContent.Content = panel;
                 mainWindow.R1PanelContainer.Visibility = Visibility.Visible;

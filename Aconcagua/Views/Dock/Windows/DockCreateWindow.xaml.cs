@@ -20,11 +20,9 @@ namespace Aconcagua.Views.Dock {
     /// </summary>
     public partial class DockCreateWindow : Window {
 
-        private readonly DockService _dockService;
         public DockCreateWindow(PointLatLng position) {
             InitializeComponent();
-            _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
-            var form = new DockCreateForm(position, _dockService);
+            var form = new DockCreateForm(position);
 
             form.positionControl.Coordinate = position; 
 

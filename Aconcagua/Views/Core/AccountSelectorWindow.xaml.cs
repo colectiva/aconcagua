@@ -1,7 +1,7 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Core.Network;
 using Aconcagua.Services.Api;
-using System.Buffers.Text;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Input;
 
@@ -10,9 +10,9 @@ namespace Aconcagua.Views {
         private readonly AuthService _authService;
         private readonly CredentialManager _credentialManager;
 
-        public AccountSelectorWindow(AuthService authService) {
+        public AccountSelectorWindow() {
             InitializeComponent();
-            _authService = authService;
+            _authService = Aconcagua.App.ServiceProvider.GetService<AuthService>()!;
             _credentialManager = new CredentialManager();
             CargarCuentas();
         }
@@ -37,25 +37,15 @@ namespace Aconcagua.Views {
                         ErrorHandler.Detailed(HttpErrorTemplate.Default())(err);
                     })
                     .RunAsync();
-
-                /*
-                bool success = await _authService.LoginAsync(selected.Email, selected.Password, selected.BaseUrl);
-
-                if (success) {
-                    DialogResult = true;
-                } else {
-                    MessageBox.Show("Error al iniciar sesión con las credenciales guardadas.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    this.IsEnabled = true;
-                } //*/
             }
         }
 
         private void BtnNewLogin_Click(object sender, RoutedEventArgs e) {
-            var loginWindow = new LoginWindow(_authService) { Owner = this };
+            var loginWindow = new LoginWindow() { Owner = this };
             if (loginWindow.ShowDialog() == true) {
-                DialogResult = true; // Si se loguea exitosamente en la ventana nueva, cerramos esta también
+                DialogResult = true; 
             } else {
-                CargarCuentas(); // Por si guardó una cuenta pero canceló luego
+                CargarCuentas();
             }
         }
     }

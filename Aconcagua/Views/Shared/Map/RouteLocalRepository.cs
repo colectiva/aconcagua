@@ -104,7 +104,7 @@ namespace Aconcagua.Views.Shared.Map {
             if (current == null) return;
             Window window = Application.Current.MainWindow;
             if (window is MainWindow mainWindow) {
-                var panel = new DockScheduleManager(e, current, routeService, markerDesignRepository);
+                var panel = new DockScheduleManager(e);
 
                 mainWindow.R1PanelContent.Content = panel;
                 mainWindow.R1PanelContainer.Visibility = Visibility.Visible;
