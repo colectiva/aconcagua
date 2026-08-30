@@ -25,13 +25,15 @@ namespace Aconcagua.Services.Classic.Impl {
         public ApiRequest<DockDto, Dock> Create(DockCreationRequest request) {
             return _apiService
                 .Post<DockDto>("/api/docks")
+                .Query(new { projection = "populated" })
                 .Json()
                 .SetPayload(request)
                 .Map(Dock.Create);
         }
-        public ApiRequest<DockDto,Dock> Update(int id, DockCreationRequest request) {
+        public ApiRequest<DockDto,Dock> Update(int id, DockUpdateRequest request) {
             return _apiService
-                .Put<DockDto>($"/api/docks/{id}")
+                .Put<DockDto>($"/docks/{id}")
+                .Query(new { projection = "populated" })
                 .Json()
                 .SetPayload(request)
                 .Map(Dock.Create);
@@ -44,6 +46,7 @@ namespace Aconcagua.Services.Classic.Impl {
         public ApiRequest<ApiResponse<List<DockDto>>, List<Dock>> List() {
             return _apiService
                 .Get<ApiResponse<List<DockDto>>>("/api/docks")
+                .Query(new { projection = "populated" })
                 .Map(raw => {
                     var list = new List<Dock>();
                     foreach (var dock in raw.Data) {
@@ -56,6 +59,7 @@ namespace Aconcagua.Services.Classic.Impl {
         public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringList() {
             return _apiService
                 .Get<SpringPageRes<EmbeddedDocks>>("/api/docks")
+                .Query(new { projection = "populated" })
                 .Json()
                 .Map(raw => {
                     var page = new Page<Dock>();
@@ -70,7 +74,7 @@ namespace Aconcagua.Services.Classic.Impl {
         public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> SpringPage(int page, int size) {
             return _apiService
                 .Get<SpringPageRes<EmbeddedDocks>>("/api/docks")
-                .Query(new { page, size })
+                .Query(new { page, size, projection = "populated" })
                 .Json()
                 .Map(raw => {
                     var page = new Page<Dock>();
@@ -87,12 +91,34 @@ namespace Aconcagua.Services.Classic.Impl {
             string longitude = position.Lng.ToString(CultureInfo.InvariantCulture);
             return _apiService
                 .Get<SpringPageRes<EmbeddedDocks>>("/api/docks/search/findNearby")
-                .Query(new { lat = latitude, lng = longitude, size })
+                .Query(new { lat = latitude, lng = longitude, size, projection = "populated" })
                 .Debug()
                 .Map(raw => {
                     var page = new Page<Dock>();
                     foreach (var dock in raw.Embedded.Docks) {
                         if (dock != null){
+                            var ds = Dock.Create(dock);
+                            ds.Distance = new Distance(GeoCalculator.GetDistance(position, ds.Position));
+                            page.Content.Add(ds);
+                        }
+                    }
+                    page.Pageable = raw.Page;
+                    return page;
+                });
+        }
+
+
+        public ApiRequest<SpringPageRes<EmbeddedDocks>, Page<Dock>> Search(string q, PointLatLng position, int page, int size) {
+            string latitude = position.Lat.ToString(CultureInfo.InvariantCulture);
+            string longitude = position.Lng.ToString(CultureInfo.InvariantCulture);
+            return _apiService
+                .Get<SpringPageRes<EmbeddedDocks>>("/api/docks/search/findNearby")
+                .Query(new { lat = latitude, lng = longitude, page, size, projection = "populated", q })
+                .Debug()
+                .Map(raw => {
+                    var page = new Page<Dock>();
+                    foreach (var dock in raw.Embedded.Docks) {
+                        if (dock != null) {
                             var ds = Dock.Create(dock);
                             ds.Distance = new Distance(GeoCalculator.GetDistance(position, ds.Position));
                             page.Content.Add(ds);

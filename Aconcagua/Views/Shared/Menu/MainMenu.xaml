@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Shared.Menu"
+             xmlns:mapcontrols="clr-namespace:Aconcagua.Views.Shared.Map.Controls"
              mc:Ignorable="d"  d:DesignWidth="800">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -170,6 +171,59 @@
                             </Button>
                         </StackPanel>
                     </HeaderedContentControl>
+
+                    <HeaderedContentControl Header="Nodos" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="M_ActivarCN" Click="M_ActivarCN_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="&#xE70F;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                        <TextBlock Text="Editar" FontSize="12" Grid.Row="1" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,10,0,0" Foreground="#333333"/>
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="M_DesactivarCN" Visibility="Collapsed" Click="M_DesactivarCN_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="&#xE711;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                        <TextBlock Text="Dejar de editar" FontSize="12" Grid.Row="1" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,10,0,0" Foreground="#333333"/>
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+
+                                <Button  x:Name="M_CargarNodos" Click="M_CargarNodos_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
+                                        <TextBlock Text="&#xE707;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                        <TextBlock Text="Descargar nodos" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button  x:Name="M_DeseleccionarNodo" Visibility="Collapsed" Click="M_DeseleccionarNodo_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
+                                        <TextBlock Text="&#xE711;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                        <TextBlock Text="Quitar selección" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
+                                    </StackPanel>
+                                </Button>
+
+
+
+                            </StackPanel>
+                        </StackPanel>
+                </HeaderedContentControl>
+
+
+                    <HeaderedContentControl Visibility="Collapsed" d:Visibility="Visible" x:Name="MaxCapacityMenuHeaderedContentControl" Header="Capacidad máxima" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <mapcontrols:CapacitySlider Width="100" Height="72" ValueChanged="CapacitySlider_ValueChanged" />
+                        </StackPanel>
+                    </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
 
@@ -213,6 +267,7 @@
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Administrar" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
 
                                 <Button  x:Name="TP_Itinerarios_Administrar" Click="TP_Itinerarios_Administrar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
@@ -229,6 +284,18 @@
                                 </Button>
 
                             </StackPanel>
+
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+
+                            <Button  x:Name="TP_Vias_Administrar" Click="TP_Vias_Administrar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
+                                        <TextBlock Text="&#xE7E3;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
+                                    <TextBlock Text="Vías" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
+                                </StackPanel>
+                            </Button>
+
+                        </StackPanel>
+                        </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl x:Name="SelectedItinerary__Options" Visibility="Collapsed" d:Visibility="Visible" Header="Itinerario" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">

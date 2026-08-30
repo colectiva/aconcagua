@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Dock.Panels"
              xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
              xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
                 d:Height="250" d:Width="320">
     <Grid>
@@ -16,11 +17,20 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <shared:PanelHeader Grid.Row="0" Title="Muelles" Panel="R0" />
-            <ListBox Grid.Row="1" x:Name="DockList" 
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <xctk:WatermarkTextBox Grid.Column="0" Watermark="Buscar muelles cercanos" x:Name="qTxt" Margin="5,0" Height="26" />
+                <Button Grid.Column="1" x:Name="SearchButton" Click="SearchButton_Click" Content="Buscar" Margin="0,0,5,0" Padding="5,0" />
+            </Grid>
+            <ListBox Grid.Row="2" x:Name="DockList" 
                  BorderThickness="1" Margin="5"
                  BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -48,21 +58,37 @@
                                     <MenuItem Header="Propiedades" x:Name="PropertiesItem" Click="PropertiesItem_Click" />
                                 </ContextMenu>
                             </Border.ContextMenu>-->
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}" 
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" 
                                        FontSize="12" 
                                        Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
                                        TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Via.PrettyName}" 
+                                       FontSize="12" 
+                                       Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                                           Opacity="0.7"
+                                       TextTrimming="CharacterEllipsis"/>
 
-                                
-                            </StackPanel>
+                                <TextBlock Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Text="{Binding Distance}" 
+                                       FontSize="10" 
+                                       Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
+                                       TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
             <controls:PaginatorControl HorizontalAlignment="Stretch" Height="30"
                                        BorderThickness="0,0,0,0"
-                                       BorderBrush="LightGray" Grid.Row="2" Margin="0,0" x:Name="MainPaginatorControl" />
+                                       BorderBrush="LightGray" Grid.Row="3" Margin="0,0" x:Name="MainPaginatorControl" />
             
             
         </Grid>

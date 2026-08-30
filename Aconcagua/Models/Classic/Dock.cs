@@ -1,10 +1,7 @@
 ﻿using Aconcagua.Core.Geo;
+using Aconcagua.Models.Map;
 using GMap.NET;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 
 namespace Aconcagua.Models.Classic {
     public class DockDto {
@@ -18,6 +15,10 @@ namespace Aconcagua.Models.Classic {
         [JsonConverter(typeof(DoubleOrStringConverter))]
         [JsonPropertyName("distance")]
         public double? Distance { get; set; }
+
+        [JsonPropertyName("via")]
+        public ViaDto Via { get; set; }
+
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
         [JsonPropertyName("updatedAt")]
@@ -35,7 +36,7 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-
+        public Via Via { get; set; }
         public Distance Distance { get; set; }
 
         [JsonPropertyName("updated_at")]
@@ -56,6 +57,7 @@ namespace Aconcagua.Models.Classic {
                 Name = raw.Name,
                 Latitude = raw.Latitude, // Culture.from(raw.Latitude),
                 Longitude = raw.Longitude, // Culture.from(raw.Longitude),
+                Via = new Via(raw.Via),
                 Distance = new Distance(raw.Distance),
                 UpdatedAt = raw.UpdatedAt
             };
@@ -69,8 +71,23 @@ namespace Aconcagua.Models.Classic {
         public string Latitude { get; set; }
         [JsonPropertyName("longitude")]
         public string Longitude { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
 
         public DockCreationRequest() { }
+    }
+
+    public class DockUpdateRequest {
+        [JsonPropertyName("name")]
+        public string Name { get; set; }
+        [JsonPropertyName("latitude")]
+        public string Latitude { get; set; }
+        [JsonPropertyName("longitude")]
+        public string Longitude { get; set; }
+        [JsonPropertyName("viaId")]
+        public int ViaId { get; set; }
+
+        public DockUpdateRequest() { }
     }
 
 
