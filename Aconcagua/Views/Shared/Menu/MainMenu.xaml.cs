@@ -28,6 +28,7 @@ namespace Aconcagua.Views.Shared.Menu {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly MapService mapService;
         private readonly MarkerDesignRepository markerDesignRepository;
+        private readonly PointLocalManager pointLocalManager;
         private readonly RouteLocalRepository routeLocalRepository;
 
         public MainMenu() {
@@ -36,12 +37,16 @@ namespace Aconcagua.Views.Shared.Menu {
                 itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<ItineraryLocalRepository>()!;
                 mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
                 markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
+                pointLocalManager = Aconcagua.App.ServiceProvider.GetService<PointLocalManager>()!;
                 routeLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<RouteLocalRepository>()!;
                 //_itineraryService = App.Services.GetRequiredService<ItineraryService>();
                 //_dockService = App.Services.GetRequiredService<DockService>();
 
                 itineraryLocalRepository.OnItineraryStateChanged += ItineraryLocalRepository_OnItineraryStateChanged;
                 routeLocalRepository.OnRouteStateChanged += RouteLocalRepository_OnRouteStateChanged;
+
+                pointLocalManager.OnCreationModeStateChanged += PointLocalManager_OnCreationModeStateChanged;
+                pointLocalManager.OnSelectionChanged += PointLocalManager_OnSelectionChanged;
 
                 if (Window.GetWindow(this) is MainWindow window) {
                    
@@ -50,6 +55,16 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
+        private void PointLocalManager_OnSelectionChanged(object? sender, ManageablePoint? e) {
+            bool showButton = !(e == null);
+            this.M_DeseleccionarNodo.Visibility = showButton ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void PointLocalManager_OnCreationModeStateChanged(object? sender, bool on) {
+            this.M_ActivarCN.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+            this.M_DesactivarCN.Visibility = !on ? Visibility.Collapsed : Visibility.Visible;
+            this.MaxCapacityMenuHeaderedContentControl.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        }
 
         public void ItineraryLocalRepository_OnItineraryStateChanged(object? sender, Models.Classic.Itinerary? data) {
             var visibility = data != null ? Visibility.Visible : Visibility.Collapsed;
@@ -229,12 +244,39 @@ namespace Aconcagua.Views.Shared.Menu {
             itineraryLocalRepository.ClearCurrentItinerary();
             routeLocalRepository.ClearCurrentRoute();
             markerDesignRepository.Clear();
+            pointLocalManager.Clear();
         }
 
         private void TP_Muelles_Listar_Click(object sender, RoutedEventArgs e) {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.ShowPanelR0(new Aconcagua.Views.Dock.Panels.DockPanel());
             }
+        }
+
+        private void TP_Vias_Administrar_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                window.ShowPanelR0(new Aconcagua.Views.Via.Panel.ViaListPanel());
+            }
+        }
+
+        private async void M_CargarNodos_Click(object sender, RoutedEventArgs e) {
+            await pointLocalManager.DownloadPoints();
+        }
+
+        private void M_ActivarCN_Click(object sender, RoutedEventArgs e) {
+            pointLocalManager.CreationMode = true;
+        }
+
+        private void M_DesactivarCN_Click(object sender, RoutedEventArgs e) {
+            pointLocalManager.CreationMode = false;
+        }
+
+        private void CapacitySlider_ValueChanged(object sender, int e) {
+            pointLocalManager.Capacity = Convert.ToInt32(e);
+        }
+
+        private void M_DeseleccionarNodo_Click(object sender, RoutedEventArgs e) {
+            pointLocalManager.Selected = null;
         }
     }
 }

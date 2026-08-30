@@ -2,6 +2,7 @@
 using Aconcagua.Models.Api;
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
+using Aconcagua.Services.Map;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -24,19 +25,26 @@ namespace Aconcagua.Views.Dock.Panels {
     public partial class DockPanel : UserControl {
 
         private readonly DockService _dockService;
+        private readonly MapService _mapService;
         private readonly MarkerDesignRepository _markerDesignRepository;
         private readonly Paginator<Models.Classic.Dock> _paginator;
+
+        public bool NeedsRestart { get; set; } = true;
 
         public DockPanel() {
             InitializeComponent();
             this._dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
+            this._mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
             this._markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
             this._paginator = new Paginator<Models.Classic.Dock>()
                 .PageSize(8)
                 .Loader(async (p, s) => {
+                    var position = _mapService.Map.Position;
+                    var finalPage = NeedsRestart ? 0 : p;
+                    this.NeedsRestart = false;
                     var page = new Page<Models.Classic.Dock>();
                     await _dockService
-                        .SpringPage(p, s)
+                        .Search(this.qTxt.Text, position, p, s)
                         .Ok(res => {
                             page = res;
                         })
@@ -48,7 +56,16 @@ namespace Aconcagua.Views.Dock.Panels {
                 });
             this.MainPaginatorControl.Paginator = this._paginator;
             this.DockList.ItemsSource = this._paginator.Items;
+            this._mapService.Map.OnPositionChanged += Map_OnPositionChanged;
             this._paginator.Load();
+        }
+
+        private void Map_OnPositionChanged(GMap.NET.PointLatLng _point) {
+            this.NeedsRestart = true;
+        }
+
+        private async void SearchButton_Click(object sender, RoutedEventArgs e) {
+            await this._paginator.First();
         }
     }
 }

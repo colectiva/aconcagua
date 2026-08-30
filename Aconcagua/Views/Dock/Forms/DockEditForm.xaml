@@ -3,9 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:Aconcagua.Views.Controls" 
-             xmlns:viewmodels="clr-namespace:Aconcagua.ViewModels" 
-             d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
+             xmlns:local="clr-namespace:Aconcagua.Views.Controls"
              mc:Ignorable="d">
     <Grid>
         <Grid.RowDefinitions>
@@ -13,6 +11,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -25,9 +24,11 @@
         <TextBlock x:Name="TxtError" Grid.Row="4" Foreground="Red" FontSize="11" 
                        TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
 
-        <Separator Grid.Row="5" Margin="0,0,0,12"/>
+        <CheckBox Content="" Margin="0,6,0,12" Grid.Row="5" x:Name="cbVia" />
 
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Separator Grid.Row="6" Margin="0,0,0,12"/>
+
+        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="BtnCancel" Content="Cancelar" Width="75" Height="28" Margin="0,0,8,0" Click="BtnCancel_Click"/>
             <Button x:Name="BtnSave" Content="Guardar" Width="75" Height="28" IsDefault="True" Click="BtnSave_Click"/>
         </StackPanel>

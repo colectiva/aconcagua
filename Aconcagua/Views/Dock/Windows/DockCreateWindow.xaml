@@ -5,6 +5,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Dock"
         mc:Ignorable="d" Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Nuevo muelle" Height="480" Width="320">
+        Title="Nuevo muelle" Height="Auto" MinHeight="500" Width="320">
     <Grid x:Name="ContainerGrid" Margin="10"/>
 </Window>

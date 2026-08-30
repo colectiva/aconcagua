@@ -1,0 +1,66 @@
+﻿using Aconcagua.Models.Api;
+using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
+using Aconcagua.Services.Api.Impl;
+using System.Net.Http;
+using System.Net.Http.Headers;
+
+namespace Aconcagua.Services.Map.Impl {
+    public class PointServiceImpl : PointService {
+        private readonly HttpClient _httpClient;
+        private readonly AuthService _authService;
+        private readonly ApiService _apiService;
+        public PointServiceImpl(HttpClient httpClient, AuthService authService) {
+            _httpClient = httpClient;
+            _httpClient.DefaultRequestHeaders.Add("Accept", "application/json");
+            _authService = authService;
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", _authService.Token);
+            _apiService = new ApiServiceImpl(_httpClient, _authService);
+        }
+        public ApiRequest<Point, Point> Create(PointCreationRequest request) {
+            return _apiService
+                .Post<Point>($"/api/points")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+        public ApiRequest<List<Point>, List<Point>> ListAll() {
+            return _apiService
+                .Get<List<Point>>($"/maps/points/all")
+                .Json().Debug();
+        }
+        public ApiRequest<List<Point>, List<Point>> ListByVia(int viaId) {
+            return _apiService
+                .Get<List<Point>>($"/maps/points/filter")
+                .Query(new { via = viaId.ToString() })
+                .Json().Debug();
+        }
+
+        public ApiRequest<Point, Point> FindById(long id) {
+            return _apiService
+                .Get<Point>($"/api/points/{id}")
+                .Json().Debug();
+        }
+        public ApiRequest<Point, Point> Edit(long id, PointUpdateRequest request) {
+            return _apiService
+                .Patch<Point>($"/api/points/{id}")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+        public ApiRequest<Point, Point> ConnectNavigable(long originId, NavigableConnectionRequest request) {
+            return _apiService
+                .Post<Point>($"/maps/points/i/{originId}/navigable-routes")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+        public ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndNavigable(long originId, NavigablePointRequest request) {
+            return _apiService
+                .Post<NavigablePointResponse>($"/maps/points/i/{originId}/navigable-routes/new-target")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+    }
+}

@@ -7,6 +7,6 @@
         mc:Ignorable="d" Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Title="Editar muelle" Height="480" Width="320">
+        Title="Editar muelle" Height="Auto" MinHeight="500" Width="320">
     <Grid x:Name="ContainerGrid" Margin="10"/>
 </Window>

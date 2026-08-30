@@ -39,6 +39,8 @@ namespace Aconcagua {
             services.AddSingleton<ItineraryLocalRepository>();
             services.AddSingleton<RouteLocalRepository>();
             services.AddSingleton<MarkerDesignRepository>();
+            services.AddSingleton<ViaLocalController>();
+            services.AddSingleton<PointLocalManager>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
 
             // 3. Registrar el resto de los servicios. 
@@ -48,6 +50,8 @@ namespace Aconcagua {
             services.AddHttpClient<RouteService, RouteServiceImpl>();
             services.AddHttpClient<QueryService, QueryServiceImpl>();
             services.AddHttpClient<SecurityService, SecurityServiceImpl>();
+            services.AddHttpClient<ViaService, ViaServiceImpl>();
+            services.AddHttpClient<PointService, PointServiceImpl>();
 
             /* 
             // 1. Registrar servicios

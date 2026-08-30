@@ -1,5 +1,7 @@
 ﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
+using Aconcagua.Views.Shared.Map;
 using GMap.NET;
 using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
@@ -11,7 +13,9 @@ namespace Aconcagua.Views.Controls {
 
     public partial class DockCreateForm : UserControl {
         private PointLatLng _position { get; set; }
+        private readonly AuthService _authService;
         private readonly DockService _dockService;
+        private readonly ViaLocalController _viaLocalController;
 
         public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
@@ -22,8 +26,17 @@ namespace Aconcagua.Views.Controls {
 
         public DockCreateForm(PointLatLng position) : this() {
             _position = position;
+            _authService = Aconcagua.App.ServiceProvider.GetService<AuthService>()!;
             _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
+            _viaLocalController = Aconcagua.App.ServiceProvider.GetService<ViaLocalController>()!;
+
+            _viaLocalController.StateChanged += _viaLocalController_StateChanged;
+            TxtVia.Text = $"Via: {_viaLocalController.Current?.Name ?? "N/A"}";
             Loaded += DockEditForm_Loaded;
+        }
+
+        private void _viaLocalController_StateChanged(object? sender, Models.Map.Via? e) {
+            TxtVia.Text = $"Via: {e?.Name?? "N/A"}";
         }
 
         private async void DockEditForm_Loaded(object sender, RoutedEventArgs e) {
@@ -33,6 +46,9 @@ namespace Aconcagua.Views.Controls {
             }
         }
 
+        public string BuildViaURI() {
+            return $"{_authService.BaseUrl}/api/vias/{_viaLocalController.Current.Id}";
+        }
 
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
             if (string.IsNullOrWhiteSpace(TxtName.Text)) {
@@ -45,6 +61,11 @@ namespace Aconcagua.Views.Controls {
                 return;
             }
 
+            if (_viaLocalController.Current == null) {
+                ShowError("Debe seleccionar una vía. ");
+                return;
+            }
+
             SetLoadingState(true);
             HideError();
 
@@ -53,7 +74,8 @@ namespace Aconcagua.Views.Controls {
             var payload = new DockCreationRequest() {
                 Name = TxtName.Text.Trim(),
                 Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
-                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture)
+                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
+                Via = BuildViaURI()
             };
 
             await _dockService

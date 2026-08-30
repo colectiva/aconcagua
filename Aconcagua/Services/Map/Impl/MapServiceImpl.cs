@@ -18,6 +18,19 @@ namespace Aconcagua.Services.Map.Impl {
         public GMapControl Map { get; private set; }
         public PointLatLng RightClick { get; private set; }
 
+        private PointLatLng? _dblClick = null;
+        public PointLatLng? DoubleClick {
+            get { return _dblClick; }
+            set {
+                _dblClick = value;
+                OnDoubleClick?.Invoke(this, value);
+            }
+        }
+        public event EventHandler<PointLatLng?>? OnDoubleClick;
+
+
+        public event MouseEventHandler? MouseMove;
+
         public MapServiceImpl() {
         }
 
@@ -41,6 +54,19 @@ namespace Aconcagua.Services.Map.Impl {
 
             Map.ContextMenuOpening += Map_ContextMenuOpening;
             Map.OnMapZoomChanged += Map_OnMapZoomChanged;
+
+            Map.MouseDoubleClick += Map_MouseDoubleClick;
+            Map.MouseMove += Map_MouseMove;
+        }
+
+        private void Map_MouseMove(object sender, MouseEventArgs e) {
+            this.MouseMove?.Invoke(this, e);
+        }
+
+        private void Map_MouseDoubleClick(object sender, MouseButtonEventArgs e) {
+            var mousePosition = Mouse.GetPosition(Map);
+            var position = Map.FromLocalToLatLng((int)mousePosition.X, (int)mousePosition.Y);
+            this.DoubleClick = position;
         }
 
         private void Map_OnMapZoomChanged() {

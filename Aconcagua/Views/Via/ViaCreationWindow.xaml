@@ -1,0 +1,25 @@
+﻿<Window xmlns:Controls="clr-namespace:Aconcagua.Views.Via.Controls"  x:Class="Aconcagua.Views.Via.ViaCreationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Via"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Title="Nueva vía" Height="225" Width="300">
+    <StackPanel Orientation="Vertical" Margin="10">
+
+        <TextBlock Margin="0,5,0,0">Nombre:</TextBlock>
+        <xctk:WatermarkTextBox x:Name="nameTxt" Watermark="No incluir prefijo. Ej. 'Sarmiento', 'Capitán'."
+                   TextWrapping="Wrap" 
+                   AcceptsReturn="True"
+                   Margin="0,5" />
+
+        <TextBlock Margin="0,5,0,0">Categoría:</TextBlock>
+        <Controls:ViaCategorySelector Margin="0,5,0,0" x:Name="categorySelector" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="CancelBtn" Click="CancelBtn_Click" Height="26" Margin="10,0,0,0" Padding="10,0">Cancelar</Button>
+            <Button x:Name="AcceptBtn" Click="AcceptBtn_Click" Height="26" Margin="10,0,0,0" Padding="10,0">Crear</Button>
+        </StackPanel>
+    </StackPanel>
+</Window>
