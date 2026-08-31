@@ -1,4 +1,6 @@
 ﻿using Aconcagua.Core.App;
+using Aconcagua.Services.Api;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -10,6 +12,7 @@ namespace Aconcagua.Views.Itinerary {
         public event EventHandler EditRequested;
         public event EventHandler DeleteRequested;
         public event EventHandler ReloadStopoversRequested;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public ItineraryPropertiesView() {
             InitializeComponent();
         }

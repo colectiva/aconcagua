@@ -1,5 +1,7 @@
-﻿using GMap.NET.MapProviders;
+﻿using Aconcagua.Services.Api;
+using GMap.NET.MapProviders;
 using GMap.NET.WindowsPresentation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,7 +12,8 @@ namespace Aconcagua.Views.Shared.Map {
     [Obsolete]
     public class BaseMapController : INotifyPropertyChanged {
 
-        private GMapControl MapControl; 
+        private GMapControl MapControl;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public event PropertyChangedEventHandler? PropertyChanged;
 
         protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) {

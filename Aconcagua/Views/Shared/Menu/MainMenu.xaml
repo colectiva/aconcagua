@@ -427,7 +427,7 @@
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Programa" Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal">
                             <Button x:Name="U_Version" Click="U_Version_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
                                 <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <Grid.RowDefinitions>
@@ -437,16 +437,38 @@
                                     <TextBlock Text="&#xECAA;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
 
                                     <TextBlock Text="Versión" 
-                                           FontSize="12" Grid.Row="1"
-                                           TextAlignment="Center" 
-                                               TextWrapping="WrapWithOverflow"
-                                               MaxWidth="80"
-                                               Height="32"
-                                               Panel.ZIndex="200"
-                                           Margin="0,10,0,0" 
-                                           Foreground="#333333"/>
+               FontSize="12" Grid.Row="1"
+               TextAlignment="Center" 
+                   TextWrapping="WrapWithOverflow"
+                   MaxWidth="80"
+                   Height="32"
+                   Panel.ZIndex="200"
+               Margin="0,10,0,0" 
+               Foreground="#333333"/>
                                 </Grid>
                             </Button>
+
+
+                            <Button x:Name="U_Tareas" Click="U_Tareas_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
+                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="&#xECAA;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
+
+                                    <TextBlock Text="Tareas" 
+               FontSize="12" Grid.Row="1"
+               TextAlignment="Center" 
+                   TextWrapping="WrapWithOverflow"
+                   MaxWidth="80"
+                   Height="32"
+                   Panel.ZIndex="200"
+               Margin="0,10,0,0" 
+               Foreground="#333333"/>
+                                </Grid>
+                            </Button>
+
                         </StackPanel>
                     </HeaderedContentControl>
                 </StackPanel>

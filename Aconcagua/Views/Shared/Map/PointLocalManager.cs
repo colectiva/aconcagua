@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.Geo;
 using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using Aconcagua.Views.Shared.Map.Controls;
 using GMap.NET;
@@ -28,6 +29,7 @@ namespace Aconcagua.Views.Shared.Map {
     public class PointLocalManager {
         private readonly PointService _pointService;
         private readonly MapService _mapService;
+        private readonly TaskQueueService _tqs;
         private readonly ViaLocalController _viaLocalController;
 
         public Dictionary<long, ManageablePoint> Points { get; set; } = new Dictionary<long, ManageablePoint>();
@@ -89,6 +91,7 @@ namespace Aconcagua.Views.Shared.Map {
         public PointLocalManager() {
             this._pointService = Aconcagua.App.ServiceProvider.GetService<PointService>()!;
             this._mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
+            this._tqs = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
             this._viaLocalController = Aconcagua.App.ServiceProvider.GetService<ViaLocalController>()!;
 
 
@@ -100,14 +103,25 @@ namespace Aconcagua.Views.Shared.Map {
 
         private async void _viaLocalController_StateChanged(object? sender, Models.Map.Via? e) {
             if(e != null) {
-                await _pointService
-                    .ListByVia(e.Id)
-                    .Ok(nodes => {
-                        foreach (var item in nodes) {
-                            AddOrUpdate(item);
-                        }
-                    })
-                    .RunAsync();
+                await _tqs.RunTaskAsync($"Descargando nodos de {e.PrettyName}", async (progress, token) => {
+                    await _pointService
+                        .ListByVia(e.Id)
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(async (nodes) => {
+                            await _tqs.RunTaskAsync($"Renderizando nodos de {e.PrettyName}", async (pl, token) => {
+                                double total = nodes.Count;
+                                double processed = 0;
+                                foreach (var item in nodes) {
+                                    AddOrUpdate(item);
+                                    processed++;
+                                    pl.Report((int)Math.Round(((double)processed / (double)total)*100));
+                                    await Task.Delay(1);
+                                }
+                            });
+                        })
+                        .RunAsync();
+                });
             }
         }
 
@@ -227,13 +241,17 @@ namespace Aconcagua.Views.Shared.Map {
                     TargetId = targetId
                 };
 
-                await _pointService
+                await _tqs.RunTaskAsync($"Conectando nodos", async (progress, token) => {
+                    await _pointService
                     .ConnectNavigable(originId, request)
                     .Ok(point => {
                         AddOrUpdate(point);
-                        this.Selected = mp; 
+                        this.Selected = mp;
                     })
+                    .WithCancellation(token)
+                    .ReportProgress(progress)
                     .RunAsync();
+                });
             }
         }
 
@@ -308,14 +326,20 @@ namespace Aconcagua.Views.Shared.Map {
         }
 
         public async Task DownloadPoints() {
-            await _pointService
+
+            await _tqs.RunTaskAsync($"Descargando nodos", async (progress, token) => {
+                await _pointService
                 .ListAll()
                 .Ok(list => {
-                    foreach(var item in list) {
+                    foreach (var item in list) {
                         AddOrUpdate(item);
                     }
                 })
+                .WithCancellation(token)
+                .ReportProgress(progress)
                 .RunAsync();
+            });
+
         }
 
         public void Clear() {
@@ -326,31 +350,41 @@ namespace Aconcagua.Views.Shared.Map {
 
         public async Task CreatePoint(PointLatLng position) {
             if(Selected != null && _viaLocalController.Current != null) {
-                await _pointService
-                    .CreatePointAndNavigable(Selected.Data.Id, new NavigablePointRequest() {
-                        Capacity = this.Capacity,
-                        Depth = 100,
-                        Distance = this.MapDistance.Meters??0,
-                        Latitude = position.Lat,
-                        Longitude = position.Lng,
-                        Via = _viaLocalController.Current.Id.ToString()
-                    })
-                    .Ok(res => {
-                        var origin = AddOrUpdate(res.Origin);
-                        var target = AddOrUpdate(res.Target);
-                        this.Selected = target;
-                    })
-                    .RunAsync();
+
+                await _tqs.RunTaskAsync($"Creando y vinculando nodo", async (progress, token) => {
+                    await _pointService
+                        .CreatePointAndNavigable(Selected.Data.Id, new NavigablePointRequest() {
+                            Capacity = this.Capacity,
+                            Depth = 100,
+                            Distance = this.MapDistance.Meters ?? 0,
+                            Latitude = position.Lat,
+                            Longitude = position.Lng,
+                            Via = _viaLocalController.Current.Id.ToString()
+                        })
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(res => {
+                            var origin = AddOrUpdate(res.Origin);
+                            var target = AddOrUpdate(res.Target);
+                            this.Selected = target;
+                        })
+                        .RunAsync();
+                });
             } else {
-                await _pointService
-                    .Create(new PointCreationRequest() {
-                        Latitude = position.Lat,
-                        Longitude = position.Lng
-                    })
-                    .Ok(e => {
-                        this.Selected = AddOrUpdate(e);
-                    })
-                    .RunAsync();
+
+                await _tqs.RunTaskAsync($"Creando nodo", async (progress, token) => {
+                    await _pointService
+                        .Create(new PointCreationRequest() {
+                            Latitude = position.Lat,
+                            Longitude = position.Lng
+                        })
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(e => {
+                            this.Selected = AddOrUpdate(e);
+                        })
+                        .RunAsync();
+                });
             }
         }
 

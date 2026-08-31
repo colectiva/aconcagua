@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using GMap.NET;
 using GMap.NET.WindowsPresentation;
@@ -22,6 +23,7 @@ namespace Aconcagua.Views.Shared.Map {
         public bool IsDrawing { get; private set; } = false;
         private List<PointLatLng> _currentDrawingPoints = new();
         private GMapPolygon? _previewPolygon;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public event Action<PolygonModel, PointLatLng>? OnPolygonRightClicked;
 

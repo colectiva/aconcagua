@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository _itineraryLocalRepository;
         private readonly MarkerDesignRepository _markerDesignRepository;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         // private List<Stopover> _stopovers = new(); 
         private ObservableCollection<Stopover> _stopovers = new();
@@ -54,21 +56,33 @@ namespace Aconcagua.Views.Itinerary {
         private async void LoadDataAsync() {
             if (_itineraryLocalRepository.current == null) return;
             IsBusy = true;
-            await _itineraryService
+
+            await tq.RunTaskAsync("Descargando información de paradas", async (p, t) => {
+                await _itineraryService
                 .SpringGetStopovers(_itineraryLocalRepository.current.Id)
-                .Ok(allStopovers => {
+                .WithCancellation(t)
+                .ReportProgress(p)
+                .Ok(async (allStopovers) => {
                     // _stopovers = allStopovers.Where(s => s.DockId == _targetDock.Id).ToList();
-                    _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.Dock.Id == _targetDock.Id));
-                    _markerDesignRepository.Find(_targetDock.Id, marker => {
-                        marker.ClearStopovers();
-                        foreach (var stopover in _stopovers) {
-                            marker.AddOrUpdateStopover(stopover);
-                        }
+                    await tq.RunTaskAsync("Renderizando paradas", async (p1, t1) => {
+                        _stopovers = new ObservableCollection<Stopover>(allStopovers.Where(s => s.Dock.Id == _targetDock.Id));
+                        double to = _stopovers.Count;
+                        double c = 0;
+                        _markerDesignRepository.Find(_targetDock.Id, async (marker) => {
+                            marker.ClearStopovers();
+                            foreach (var stopover in _stopovers) {
+                                marker.AddOrUpdateStopover(stopover);
+                                c++;
+                                p1.Report((int)Math.Round((c / to) * 100));
+                                await Task.Delay(1);
+                            }
+                        });
                     });
                     LstStopovers.ItemsSource = _stopovers;
                     logger.Log($"Se actualizaron las paradas del itinerario #{_itineraryLocalRepository.current.Id}.");
                 })
                 .RunAsync();
+            });
             IsBusy = false;
         }
 
@@ -78,34 +92,39 @@ namespace Aconcagua.Views.Itinerary {
             logger.Log("Añadiendo parada...");
             TimeSpan? val = TxtDistanceInput.Value;
             if (val == null) return;
-            await _itineraryService
-                .SpringAddStopover(_itineraryLocalRepository.current.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
-                .Debug()
-                .Ok(stopover => {
-                    logger.Log("Parada registrada con éxito!");
-                    _stopovers.Add(stopover);
-                    TxtDistanceInput.Text = "00:00:00";
-                    IsBusy = false;
-                    _markerDesignRepository.Find(_targetDock.Id, marker => {
-                        marker.ClearStopovers();
-                        foreach (var stopover in _stopovers) {
-                            marker.AddOrUpdateStopover(stopover);
-                        }
-                    });
-                })
-                .FatalError(err => {
-                    MessageBox.Show($"Error: {err.Message}", "Error");
-                    logger.Log("Hubo un error al intentar guardar la parada. ");
-                })
-                .RunAsync();
+            await tq.RunTaskAsync("Registrando parada", async (p1, t1) => {
+                await _itineraryService
+                    .SpringAddStopover(_itineraryLocalRepository.current.Id, _targetDock.Id, ((int)val.Value.TotalSeconds))
+                    .Debug().WithCancellation(t1).ReportProgress(p1)
+                    .Ok(stopover => {
+                        logger.Log("Parada registrada con éxito!");
+                        _stopovers.Add(stopover);
+                        TxtDistanceInput.Text = "00:00:00";
+                        IsBusy = false;
+                        _markerDesignRepository.Find(_targetDock.Id, marker => {
+                            marker.ClearStopovers();
+                            foreach (var stopover in _stopovers) {
+                                marker.AddOrUpdateStopover(stopover);
+                            }
+                        });
+                    })
+                    .FatalError(err => {
+                        MessageBox.Show($"Error: {err.Message}", "Error");
+                        logger.Log("Hubo un error al intentar guardar la parada. ");
+                    })
+                    .RunAsync();
+            });
             IsBusy = false;
         }
 
         private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
             if (LstStopovers.SelectedItem is Stopover selected) {
                 Debug.WriteLine($"Stopover selected to remove: #{selected.Id}");
-                await _itineraryService
+
+                await tq.RunTaskAsync("Eliminando parada", async (p, t) => {
+                    await _itineraryService
                     .SpringDeleteStopover(selected.Id)
+                    .WithCancellation(t).ReportProgress(p)
                     .NoContent(status => {
                         int ppl = ((int)status);
                         if (ppl >= 200 && ppl < 300) {
@@ -121,6 +140,7 @@ namespace Aconcagua.Views.Itinerary {
                         }
                     })
                     .RunAsync();
+                }); IsBusy = false;
             }
         }
 

@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ namespace Aconcagua.Views.Route {
         private readonly RouteService _routeService;
         private readonly RouteLocalRepository _routeLocalRepository;
         private readonly MarkerDesignRepository _markerDesignRepository;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         // private List<ScheduleDto> _schedules = new();
         private ObservableCollection<Schedule> _schedules = new();
@@ -38,8 +40,8 @@ namespace Aconcagua.Views.Route {
             InitializeComponent();
             _targetDock = dock;
             _routeLocalRepository = Aconcagua.App.ServiceProvider.GetService<RouteLocalRepository>()!;
-            _routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!; ;
-            _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!; ;
+            _routeService = Aconcagua.App.ServiceProvider.GetService<RouteService>()!;
+            _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
             DataContext = this;
             logger = new StatusLogger(this);
             this.panelHeader.Title = $"Horarios para: {dock.Name}";
@@ -49,24 +51,34 @@ namespace Aconcagua.Views.Route {
 
         private async void LoadDataAsync() {
             if (_routeLocalRepository.current == null) return;
-            IsBusy = true;
 
-            await _routeService
-                .SpringGetSchedules(_routeLocalRepository.current!.Id)
-                .Ok(x => {
-                    var allSchedules = x.Content;
-                    _schedules = new ObservableCollection<Schedule>(allSchedules.Where<Schedule>(s => s.Dock.Id == _targetDock.Id).OrderBy(s => s.Time));
-                    _markerDesignRepository.Find(_targetDock.Id, marker => {
-                        marker.ClearSchedules(); 
-                        foreach (var schedule in _schedules) {
-                            marker.AddOrUpdateSchedule(schedule); 
-                        }
-                        LstSchedules.ItemsSource = _schedules;
-                        logger.Log($"Se actualizaron los horarios de la ruta #{_routeLocalRepository.current.Id}.");
-                    });
-                })
-                .RunAsync();
-            IsBusy = false;
+            await tq.RunTaskAsync($"Descargando horarios del recorrido #{_routeLocalRepository.current!.Id}", async (p, t) => {
+                IsBusy = true;
+                await _routeService
+                    .SpringGetSchedules(_routeLocalRepository.current!.Id)
+                    .Ok(async (x) => {
+                        var allSchedules = x.Content;
+                        _schedules = new ObservableCollection<Schedule>(allSchedules.Where<Schedule>(s => s.Dock.Id == _targetDock.Id).OrderBy(s => s.Time));
+                        _markerDesignRepository.Find(_targetDock.Id, async (marker) => {
+
+                            await tq.RunTaskAsync("Renderizando horarios en el mapa", async (p, t) => {
+                                marker.ClearSchedules();
+                                double tt = _schedules.Count;
+                                double c = 0;
+                                foreach (var schedule in _schedules) {
+                                    marker.AddOrUpdateSchedule(schedule);
+                                    c++;
+                                    p.Report((int)Math.Round((c / tt) * 100));
+                                    await Task.Delay(1);
+                                }
+                            });
+                            LstSchedules.ItemsSource = _schedules;
+                            logger.Log($"Se actualizaron los horarios de la ruta #{_routeLocalRepository.current.Id}.");
+                        });
+                    })
+                    .RunAsync();
+                IsBusy = false;
+            });
         }
 
         private async void BtnAddSchedule_Click(object sender, RoutedEventArgs e) {
@@ -78,44 +90,49 @@ namespace Aconcagua.Views.Route {
                 IsBusy = false;
                 return;
             }
-            TimeOnly timeOnly = TimeOnly.FromDateTime(val.Value);
-            await _routeService
-                .SpringCreateSchedule(_routeLocalRepository.current.Id, _targetDock.Id, timeOnly)
-                .Ok(createdSchedule => {
-                    logger.Log("Horario registrado con éxito!"); 
-                    TxtTimeInput.Text = "00:00:00";
-                    _schedules.Add(createdSchedule);
-                    IsBusy = false;
-                    _markerDesignRepository.Find(_targetDock.Id, marker => {
-                        marker.ClearStopovers();
-                        foreach (var schedule in _schedules) {
-                            marker.AddOrUpdateSchedule(schedule);
-                        }
-                    });
-                })
-                .RunAsync();
-            IsBusy = false;
-        }
-
-        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
-            if (sender is MenuItem menuItem && menuItem.DataContext is Schedule selected) {
-                IsBusy = true;
-                logger.Log("Eliminando horario...");
-
+            await tq.RunTaskAsync("Registrando horario", async (p, t) => {
+                TimeOnly timeOnly = TimeOnly.FromDateTime(val.Value);
                 await _routeService
-                    .SpringDeleteSchedule(selected.Id)
-                    .Ok(s => {
-                        logger.Log("Horario eliminado con éxito!");
+                    .SpringCreateSchedule(_routeLocalRepository.current.Id, _targetDock.Id, timeOnly)
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(createdSchedule => {
+                        logger.Log("Horario registrado con éxito!");
+                        TxtTimeInput.Text = "00:00:00";
+                        _schedules.Add(createdSchedule);
                         IsBusy = false;
-                        _schedules.Remove(selected);
                         _markerDesignRepository.Find(_targetDock.Id, marker => {
-                            marker.ClearSchedules();
+                            marker.ClearStopovers();
                             foreach (var schedule in _schedules) {
                                 marker.AddOrUpdateSchedule(schedule);
                             }
                         });
                     })
                     .RunAsync();
+            });
+                IsBusy = false;
+        }
+
+        private async void MenuItemDelete_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Schedule selected) {
+                await tq.RunTaskAsync("Eliminando horario", async (p, t) => {
+                    IsBusy = true;
+                    logger.Log("Eliminando horario...");
+                    await _routeService
+                        .SpringDeleteSchedule(selected.Id)
+                        .WithCancellation(t).ReportProgress(p)
+                        .Ok(s => {
+                            logger.Log("Horario eliminado con éxito!");
+                            IsBusy = false;
+                            _schedules.Remove(selected);
+                            _markerDesignRepository.Find(_targetDock.Id, marker => {
+                                marker.ClearSchedules();
+                                foreach (var schedule in _schedules) {
+                                    marker.AddOrUpdateSchedule(schedule);
+                                }
+                            });
+                        })
+                        .RunAsync();
+                });
                 IsBusy = false;
             } else {
                 logger.QuickLog("Elija un horario primero.");

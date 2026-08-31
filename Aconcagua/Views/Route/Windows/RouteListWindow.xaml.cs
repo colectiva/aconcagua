@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models;
 using Aconcagua.Models.Api;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
@@ -28,6 +29,7 @@ namespace Aconcagua.Views.Route {
         private readonly CompanyService _companyService;
         private readonly RouteService _routeService;
         private readonly RouteLocalRepository _routeLocalRepository;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         private readonly Paginator<Models.Classic.Route> paginator;
 
@@ -39,11 +41,15 @@ namespace Aconcagua.Views.Route {
             paginator = new Paginator<Models.Classic.Route>()
                 .Loader(async (page, size) => {
                     var p = new Page<Models.Classic.Route>();
-                    await _routeService
-                        .SpringPage(page, size)
-                        .Debug()
-                        .Ok(c => { p = c; })
-                        .RunAsync();
+
+                    await tq.RunTaskAsync("Descargando información de recorridos", async (p1, t) => {
+                        await _routeService
+                            .SpringPage(page, size)
+                            .WithCancellation(t).ReportProgress(p1)
+                            .Debug()
+                            .Ok(c => { p = c; })
+                            .RunAsync();
+                    });
                     return p;
                 });
             LstRoutes.ItemsSource = paginator.Items;
@@ -108,8 +114,11 @@ namespace Aconcagua.Views.Route {
                     MessageBoxImage.Warning);
 
             if (confirmacion == MessageBoxResult.Yes) {
-                await _routeService
+
+                await tq.RunTaskAsync("Eliminando recorrido", async (p, t) => {
+                    await _routeService
                     .SpringDelete(selected.Id)
+                    .WithCancellation(t).ReportProgress(p)
                     .Ok(x => {
                         if (LstRoutes.ItemsSource is List<Models.Classic.Route> listaActual) {
                             listaActual.Remove(selected);
@@ -121,6 +130,7 @@ namespace Aconcagua.Views.Route {
                         MessageBox.Show("Ruta eliminada correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
                     })
                     .RunAsync();
+                });
             }
         }
 

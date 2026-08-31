@@ -11,6 +11,7 @@ namespace Aconcagua.Views {
     public partial class LoginWindow : Window {
         private readonly AuthService _authService;
         private readonly CredentialManager _credentialManager;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public LoginWindow() {
             InitializeComponent();
@@ -31,25 +32,28 @@ namespace Aconcagua.Views {
                 BtnLogin.IsEnabled = true;
                 return;
             }
-            _authService.SetBaseUrl(baseUrl);
-            await _authService
-                .Login(email, password, baseUrl)
-                .Ok(data => {
-                    if (ChkRemember.IsChecked == true) {
-                        _credentialManager.SaveAccount(new SavedAccount {
-                            Email = email,
-                            Password = password,
-                            BaseUrl = baseUrl
-                        });
-                    }
-                    DialogResult = true;
-                })
-                .FatalError(err => {
-                    BtnLogin.IsEnabled = true;
-                    ErrorHandler.Detailed(HttpErrorTemplate.Default().With(err))(err);
-                })
-                .RunAsync();
 
+            await tq.RunTaskAsync($"Autenticando como {email}@{baseUrl}", async (p, t) => { 
+                _authService.SetBaseUrl(baseUrl);
+                await _authService
+                    .Login(email, password, baseUrl)
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(data => {
+                        if (ChkRemember.IsChecked == true) {
+                            _credentialManager.SaveAccount(new SavedAccount {
+                                Email = email,
+                                Password = password,
+                                BaseUrl = baseUrl
+                            });
+                        }
+                        DialogResult = true;
+                    })
+                    .FatalError(err => {
+                        BtnLogin.IsEnabled = true;
+                        ErrorHandler.Detailed(HttpErrorTemplate.Default().With(err))(err);
+                    })
+                    .RunAsync();
+            });
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e) {

@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
 using Aconcagua.Views.App;
+using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using Aconcagua.Views.Shared.Map;
@@ -277,6 +278,13 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private void M_DeseleccionarNodo_Click(object sender, RoutedEventArgs e) {
             pointLocalManager.Selected = null;
+        }
+
+        private void U_Tareas_Click(object sender, RoutedEventArgs e) {
+            var w = new TaskWindow() {
+                Owner = Window.GetWindow(this)
+            };
+            w.Show();
         }
     }
 }
