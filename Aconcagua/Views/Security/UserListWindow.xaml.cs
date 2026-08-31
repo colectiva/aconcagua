@@ -26,6 +26,7 @@ namespace Aconcagua.Views.Security {
     public partial class UserListWindow : UserControl {
 
         private readonly SecurityService securityService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         private readonly Paginator<User> paginator = new Paginator<User>(); 
 
         public UserListWindow() {
@@ -33,12 +34,16 @@ namespace Aconcagua.Views.Security {
             this.securityService = Aconcagua.App.ServiceProvider.GetService<SecurityService>()!;
             this.paginator.Loader(async (page, size) => {
                 var p = new Models.Api.Page<User>();
-                await this.securityService
+
+                await tq.RunTaskAsync("Descargando información de usuarios", async (p1, t) => {
+                    await this.securityService
                     .Page(page, size)
+                    .WithCancellation(t).ReportProgress(p1)
                     .Ok(res => {
                         p = res;
                     })
                     .RunAsync();
+                });
                 return p;
             });
             this.MainPaginatorControl.Paginator = this.paginator;

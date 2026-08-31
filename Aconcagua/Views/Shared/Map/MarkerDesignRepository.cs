@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
 using Aconcagua.Views.Controls;
@@ -19,6 +20,7 @@ namespace Aconcagua.Views.Shared.Map {
         #region Servicios
         private readonly MapService _mapService;
         private readonly DockService _dockService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         #endregion
 
         #region Eventos propios
@@ -56,13 +58,22 @@ namespace Aconcagua.Views.Shared.Map {
         /// <returns></returns>
         public async Task RefreshDocks() {
             //s.Log("Actualizando muelles...");
-            await _dockService
+
+            await tq.RunTaskAsync("Descargando información de muelles", async (p, t) => {
+                await _dockService
                 .SpringList()
                 .Debug()
-                .Ok(list => {
-                    foreach (var dock in list.Content) AddOrUpdate(dock);
+                .Ok(async (list) => {
+                    double tt = list.Content.Count;
+                    double c = 0;
+                    foreach (var dock in list.Content) {
+                        AddOrUpdate(dock);
+                        c++;
+                        p.Report((int)Math.Round((c / tt) * 100));
+                    }
                 })
                 .RunAsync();
+            });
         }
 
         /// <summary>
@@ -127,16 +138,19 @@ namespace Aconcagua.Views.Shared.Map {
                     Owner = window
                 };
                 if (confirmDialog.ShowDialog() == true) {
-                    await _dockService
+
+                    await tq.RunTaskAsync("Eliminando muelle", async (p, t) => {
+                        await _dockService
                         .Delete(selectedDock.Id)
-                        .Debug()
+                        .Debug().WithCancellation(t).ReportProgress(p)
                         .NoContent(_status => {
-                            if(((int)_status) >= 200 || ((int)_status) < 300){
+                            if (((int)_status) >= 200 || ((int)_status) < 300) {
                                 Remove(selectedDock.Id);
                                 //s.Log("Muelle eliminado correctamente.");
                             }
                         })
                         .RunAsync();
+                    });
                 }
             };
             markerControl.OnItineraryCreationRequested += (_s, selectedDock) => {

@@ -1,4 +1,5 @@
-﻿using Aconcagua.Services.Map;
+﻿using Aconcagua.Services.Api;
+using Aconcagua.Services.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,7 @@ namespace Aconcagua.Views.Shared.Map {
 
         public Models.Map.Via? Current { get; private set; }
         public event EventHandler<Models.Map.Via?>? StateChanged;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public ViaLocalController() {
             _viaService = Aconcagua.App.ServiceProvider.GetService<ViaService>()!;
@@ -28,10 +30,14 @@ namespace Aconcagua.Views.Shared.Map {
         }
 
         public async Task Load(int id) {
-            await _viaService
+            await tq.RunTaskAsync("Descargando información de vía", async (p, t) => {
+                await _viaService
                 .FindById(id)
+                .WithCancellation(t)
+                .ReportProgress(p)
                 .Ok(async (e) => await this.Load(e))
                 .RunAsync();
+            });
         }
 
     }

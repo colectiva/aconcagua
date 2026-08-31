@@ -11,6 +11,7 @@ namespace Aconcagua.Views.Security {
     public partial class UserWindow : Window, INotifyPropertyChanged {
         private readonly SecurityService _securityService;
         private User _currentUser;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public ObservableCollection<Role> MisAuthorities { get; set; } = new ObservableCollection<Role>();
 
@@ -33,14 +34,20 @@ namespace Aconcagua.Views.Security {
                 if (CurrentUser == null) return;
 
                 if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
-                    await _securityService
-                    .Grant(CurrentUser.Username, ((Role)e.NewItems[0]).Name)
-                    .RunAsync();
+                    await tq.RunTaskAsync("Concediendo permiso", async (p, t) => {
+                        await _securityService
+                            .Grant(CurrentUser.Username, ((Role)e.NewItems[0]).Name)
+                            .WithCancellation(t).ReportProgress(p)
+                            .RunAsync();
+                    });
 
                 if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove)
-                    await _securityService
-                    .Revoke(CurrentUser.Username, ((Role)e.OldItems[0]).Name)
-                    .RunAsync();
+                    await tq.RunTaskAsync("Denegando permiso", async (p, t) => {
+                        await _securityService
+                            .Revoke(CurrentUser.Username, ((Role)e.OldItems[0]).Name)
+                            .WithCancellation(t).ReportProgress(p)
+                            .RunAsync();
+                    });
             };
         }
 

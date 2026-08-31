@@ -9,6 +9,7 @@ namespace Aconcagua.Views {
     public partial class AccountSelectorWindow : Window {
         private readonly AuthService _authService;
         private readonly CredentialManager _credentialManager;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public AccountSelectorWindow() {
             InitializeComponent();
@@ -25,18 +26,20 @@ namespace Aconcagua.Views {
         private async void LstAccounts_MouseDoubleClick(object sender, MouseButtonEventArgs e) {
             if (LstAccounts.SelectedItem is SavedAccount selected) {
 
-                this.IsEnabled = false;
+                await tq.RunTaskAsync($"Autenticando como {selected.Email}@{selected.BaseUrl}", async (p, t) => {
+                    this.IsEnabled = false;
 
-                await _authService
-                    .Login(selected.Email, selected.Password, selected.BaseUrl)
-                    .Ok(data => {
-                        DialogResult = true;
-                    })
-                    .FatalError(err => {
-                        IsEnabled = true;
-                        ErrorHandler.Detailed(HttpErrorTemplate.Default())(err);
-                    })
-                    .RunAsync();
+                    await _authService
+                        .Login(selected.Email, selected.Password, selected.BaseUrl)
+                        .Ok(data => {
+                            DialogResult = true;
+                        }).WithCancellation(t).ReportProgress(p)
+                        .FatalError(err => {
+                            IsEnabled = true;
+                            ErrorHandler.Detailed(HttpErrorTemplate.Default())(err);
+                        })
+                        .RunAsync();
+                });
             }
         }
 

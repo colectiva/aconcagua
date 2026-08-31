@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using Aconcagua.Services.Api;
+using Microsoft.Extensions.DependencyInjection;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 
@@ -6,6 +8,7 @@ namespace Aconcagua.Views.Route {
 
     public partial class RoutePropertiesView : UserControl {
 
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public event EventHandler EditRequested;
         public event EventHandler DeleteRequested;
         public event EventHandler ReloadSchedulesRequested;

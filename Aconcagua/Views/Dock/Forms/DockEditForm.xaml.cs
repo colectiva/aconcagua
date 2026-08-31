@@ -13,6 +13,7 @@ namespace Aconcagua.Views.Controls {
         private readonly AuthService _authService;
         private readonly DockService _dockService;
         private readonly ViaLocalController _viaLocalController;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         // Eventos para notificar a la ventana o vista contenedora
         public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
@@ -85,27 +86,26 @@ namespace Aconcagua.Views.Controls {
                     viaId = (_viaLocalController.Current.Id);
                 }
             }
-            
-
-            SetLoadingState(true);
-            HideError();
 
 
-
-            var pos = positionControl.Coordinate.Value;
-            var payload = new DockUpdateRequest() {
-                Name = TxtName.Text.Trim(),
-                Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
-                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
-                ViaId = viaId
-            };
-            await _dockService
-                .Update(dock.Id, payload)
-                .Debug()
-                .Ok(x => OnSaveSuccess?.Invoke(this, x))
-                .Error(e => ShowError(e.Message))
-                .RunAsync();
-            SetLoadingState(false);
+            await tq.RunTaskAsync("Actualizando datos del muelle", async (p, t) => {
+                SetLoadingState(true);
+                HideError();
+                var pos = positionControl.Coordinate.Value;
+                var payload = new DockUpdateRequest() {
+                    Name = TxtName.Text.Trim(),
+                    Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
+                    Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
+                    ViaId = viaId
+                };
+                await _dockService
+                    .Update(dock.Id, payload)
+                    .Debug().WithCancellation(t).ReportProgress(p)
+                    .Ok(x => OnSaveSuccess?.Invoke(this, x))
+                    .Error(e => ShowError(e.Message))
+                    .RunAsync();
+                SetLoadingState(false);
+            });
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e) {

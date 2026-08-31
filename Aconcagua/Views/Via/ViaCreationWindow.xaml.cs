@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
@@ -10,6 +11,7 @@ namespace Aconcagua.Views.Via {
     public partial class ViaCreationWindow : Window {
 
         private readonly ViaService _viaService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public Models.Map.Via? Created { get; private set; } = null;
 
         public ViaCreationWindow() {
@@ -39,14 +41,18 @@ namespace Aconcagua.Views.Via {
                 Name = this.nameTxt.Text,
                 Category = this.categorySelector.SelectedCategory
             };
-            await _viaService
+
+            await tq.RunTaskAsync("Creando vía", async (p, t) => {
+                await _viaService
                 .Create(request)
+                .WithCancellation(t).ReportProgress(p)
                 .Ok(response => {
                     this.Created = response;
                     this.DialogResult = true;
                     this.Close();
                 })
                 .RunAsync();
+            });
         }
 
     }

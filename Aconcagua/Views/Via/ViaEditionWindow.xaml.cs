@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Map;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
@@ -10,6 +11,7 @@ namespace Aconcagua.Views.Via {
     public partial class ViaEditionWindow : Window {
 
         private readonly ViaService _viaService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public int Id { get; private set; }
         public Models.Map.Via? Updated { get; private set; } = null;
 
@@ -27,7 +29,10 @@ namespace Aconcagua.Views.Via {
         }
 
         private async Task Load(int id) {
-            await _viaService.FindById(id).Ok(UpdateUI).RunAsync();
+
+            await tq.RunTaskAsync("Descargando información de vía", async (p, t) => {
+                await _viaService.FindById(id).Ok(UpdateUI).RunAsync();
+            });
         }
 
         private void UpdateUI(Models.Map.Via data) {
@@ -58,7 +63,9 @@ namespace Aconcagua.Views.Via {
                 Name = this.nameTxt.Text,
                 Category = this.categorySelector.SelectedCategory
             };
-            await _viaService
+
+            await tq.RunTaskAsync("Actualizando vía", async (p, t) => {
+                await _viaService
                 .Update(this.Id, request)
                 .Ok(response => {
                     this.Updated = response;
@@ -66,6 +73,7 @@ namespace Aconcagua.Views.Via {
                     this.Close();
                 })
                 .RunAsync();
+            });
         }
     }
 }

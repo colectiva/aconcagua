@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Api;
 using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
 using Aconcagua.Views.Shared.Map;
@@ -28,6 +29,7 @@ namespace Aconcagua.Views.Dock.Panels {
         private readonly MapService _mapService;
         private readonly MarkerDesignRepository _markerDesignRepository;
         private readonly Paginator<Models.Classic.Dock> _paginator;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public bool NeedsRestart { get; set; } = true;
 
@@ -39,19 +41,34 @@ namespace Aconcagua.Views.Dock.Panels {
             this._paginator = new Paginator<Models.Classic.Dock>()
                 .PageSize(8)
                 .Loader(async (p, s) => {
-                    var position = _mapService.Map.Position;
-                    var finalPage = NeedsRestart ? 0 : p;
-                    this.NeedsRestart = false;
+
                     var page = new Page<Models.Classic.Dock>();
-                    await _dockService
-                        .Search(this.qTxt.Text, position, p, s)
-                        .Ok(res => {
-                            page = res;
-                        })
-                        .RunAsync();
-                    foreach(var dock in page.Content) {
-                        this._markerDesignRepository.AddOrUpdate(dock);
-                    }
+
+                    await tq.RunTaskAsync("Descargando información de muelles", async (pr, tk) => {
+                        var position = _mapService.Map.Position;
+                        var finalPage = NeedsRestart ? 0 : p;
+                        this.NeedsRestart = false;
+                        await _dockService
+                            .Search(this.qTxt.Text, position, p, s)
+                            .WithCancellation(tk)
+                            .ReportProgress(pr)
+                            .Ok(res => {
+                                page = res;
+                            })
+                            .RunAsync();
+                    });
+
+                    await tq.RunTaskAsync("Renderizando muelles", async (p, t) => {
+                        double total = page.Content.Count;
+                        double c = 0;
+                        foreach (var dock in page.Content) {
+                            this._markerDesignRepository.AddOrUpdate(dock);
+                            c++;
+                            p.Report((int)Math.Round((c / total) * 100));
+                            Task.Delay(1);
+                        }
+                        p.Report(100);
+                    });
                     return page;
                 });
             this.MainPaginatorControl.Paginator = this._paginator;

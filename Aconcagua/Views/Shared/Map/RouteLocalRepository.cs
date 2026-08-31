@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.Views.Controls;
@@ -17,6 +18,7 @@ namespace Aconcagua.Views.Shared.Map {
 
         private readonly RouteService routeService;
         private readonly MarkerDesignRepository markerDesignRepository;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public Models.Classic.Route? current { get; set; }
         private readonly Dictionary<int, Schedule> _repository = new();
@@ -51,12 +53,15 @@ namespace Aconcagua.Views.Shared.Map {
 
         public async Task LoadRoute(int routeId) {
             ClearCurrentRoute();
-            await routeService
+
+            await tq.RunTaskAsync("Descargando información de recorrido", async (p, t) => {
+                await routeService
                 .SpringFind(routeId)
-                .Ok(x => { 
+                .Ok(x => {
                     current = x;
                 })
                 .RunAsync();
+            });
             if(current != null) 
                 await this.LoadRoute(current);
 
@@ -114,14 +119,24 @@ namespace Aconcagua.Views.Shared.Map {
 
         public async Task DownloadSchedules() {
             if (current == null) return;
-            await routeService
+
+            await tq.RunTaskAsync("Descargando información de horarios", async (p, t) => {
+                await routeService
                 .SpringGetSchedules(current.Id)
-                .Ok(list => {
-                    foreach (var schedule in list.Content) {
-                        AddOrUpdate(schedule);
-                    }
+                .Ok(async (list) => {
+                    double tt = list.Content.Count;
+                    double c = 0;
+                    await tq.RunTaskAsync("Descargando información de horarios", async (p1, t1) => {
+                        foreach (var schedule in list.Content) {
+                            AddOrUpdate(schedule);
+                            c++;
+                            p1.Report((int)Math.Round((c / tt) * 100));
+                            await Task.Delay(1);
+                        }
+                    });
                 })
                 .RunAsync();
+            });
         }
     }
 }

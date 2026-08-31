@@ -16,6 +16,7 @@ namespace Aconcagua.Views.Controls {
         private readonly AuthService _authService;
         private readonly DockService _dockService;
         private readonly ViaLocalController _viaLocalController;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
@@ -66,32 +67,36 @@ namespace Aconcagua.Views.Controls {
                 return;
             }
 
-            SetLoadingState(true);
-            HideError();
 
-            var pos = positionControl.Coordinate.Value;
+            await tq.RunTaskAsync("Creando muelle", async (p, t) => {
+                SetLoadingState(true);
+                HideError();
 
-            var payload = new DockCreationRequest() {
-                Name = TxtName.Text.Trim(),
-                Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
-                Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
-                Via = BuildViaURI()
-            };
+                var pos = positionControl.Coordinate.Value;
 
-            await _dockService
-                .Create(payload)
-                .Debug()
-                .Ok(x => {
-                    if(x == null) {
-                        Debug.WriteLine("MUELLE NUEVO ES NULL!");
-                    }
-                    Debug.WriteLine($"MUELLE: {x.Name}");
-                    OnSaveSuccess?.Invoke(this, x);
-                })
-                .Error(err => {
-                    ShowError($"{err.Message}");
-                })
-                .RunAsync();
+                var payload = new DockCreationRequest() {
+                    Name = TxtName.Text.Trim(),
+                    Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
+                    Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
+                    Via = BuildViaURI()
+                };
+
+                await _dockService
+                    .Create(payload)
+                    .Debug()
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(x => {
+                        if (x == null) {
+                            Debug.WriteLine("MUELLE NUEVO ES NULL!");
+                        }
+                        Debug.WriteLine($"MUELLE: {x.Name}");
+                        OnSaveSuccess?.Invoke(this, x);
+                    })
+                    .Error(err => {
+                        ShowError($"{err.Message}");
+                    })
+                    .RunAsync();
+            });
 
         }
 

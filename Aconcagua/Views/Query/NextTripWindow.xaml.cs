@@ -11,6 +11,7 @@ namespace Aconcagua.Views.Query {
         private readonly Models.Classic.Dock _destination;
         private readonly QueryService _queryService;
         private readonly StatusLogger _logger;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         TextBlock LoggableWindow.LogText => this.LogText;
 
@@ -70,13 +71,15 @@ namespace Aconcagua.Views.Query {
                 Weekday = (char)CbWeekday.SelectedValue
             };
 
-            await _queryService
+            await tq.RunTaskAsync("Calculando viajes", async (p, t) => {
+                await _queryService
                 .SpringFindNextTrip(request)
                 .Ok(x => {
                     LstTrips.ItemsSource = x;
                     _logger.Log($"Se encontraron {x.Count} resultados.");
                 })
                 .RunAsync();
+            });
 
         }
 

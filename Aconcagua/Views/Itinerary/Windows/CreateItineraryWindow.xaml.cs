@@ -1,4 +1,5 @@
-﻿using Aconcagua.Services.Classic;
+﻿using Aconcagua.Services.Api;
+using Aconcagua.Services.Classic;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -21,6 +22,7 @@ namespace Aconcagua.Views.Itinerary {
     public partial class CreateItineraryWindow : Window, INotifyPropertyChanged {
 
         private readonly ItineraryService _itineraryService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         private Models.Classic.Dock dock;
         private int? existingId { get; set; } = null;
@@ -63,8 +65,11 @@ namespace Aconcagua.Views.Itinerary {
             if (this.existingId == null) { return; }
             this.IsBusy = true;
 
-            await _itineraryService
+            await tq.RunTaskAsync("Descargando información de itinerario", async (p, t) => {
+                await _itineraryService
                 .SpringFind(this.existingId ?? 0)
+                .WithCancellation(t)
+                .ReportProgress(p)
                 .Ok(data => {
                     if (data == null) { DialogResult = false; return; }
                     this.dock = data.Dock;
@@ -73,6 +78,7 @@ namespace Aconcagua.Views.Itinerary {
                     descriptionTxt.Text = data.Description;
                 })
                 .RunAsync();
+            });
             this.IsBusy = false;
         }
 
