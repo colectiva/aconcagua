@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -11,6 +12,7 @@ using System.Windows.Input;
 namespace Aconcagua.ViewModels.Routes {
     public class RouteEditionViewModel : INotifyPropertyChanged {
         private readonly RouteService routeService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
@@ -75,13 +77,17 @@ namespace Aconcagua.ViewModels.Routes {
 
 
         public async Task Load(int id) {
-            await routeService
-                .SpringFind(id)
-                .Ok(x => {
-                    this.route = x;
-                    UpdateUI();
-                })
-                .RunAsync();
+            await tq.RunTaskAsync("Descargando información sobre el recorrido", async (p, t) => {
+                await routeService
+                    .SpringFind(id)
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(x => {
+                        this.route = x;
+                        UpdateUI();
+                    })
+                    .RunAsync(); 
+            });
+            
         }
 
         public void UpdateUI() {
@@ -106,12 +112,15 @@ namespace Aconcagua.ViewModels.Routes {
                 _companyURI: SelectedCompany!.Id,
                 itineraryId: route.Itinerary.Id
             );
-            await routeService
-                .SpringUpdate(route.Id, request)
-                .Ok(data => {
-                    OnSuccess?.Invoke(this, data);
-                })
-                .RunAsync();
+            await tq.RunTaskAsync("Descargando información sobre el recorrido", async (p, t) => {
+                await routeService
+                    .SpringUpdate(route.Id, request)
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(data => {
+                        OnSuccess?.Invoke(this, data);
+                    })
+                    .RunAsync();
+            });
             this.IsSaving = false;
         }
     }

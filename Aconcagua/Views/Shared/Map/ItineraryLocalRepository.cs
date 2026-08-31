@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Controls;
 using Aconcagua.Views.Itinerary;
@@ -10,6 +11,7 @@ namespace Aconcagua.Views.Shared.Map {
 
         private readonly ItineraryService itineraryService;
         private readonly MarkerDesignRepository markerDesignRepository;
+        private readonly TaskQueueService _tqs = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public Models.Classic.Itinerary? current { get; set; }
         private readonly Dictionary<int, Stopover> _repository = new();
 
@@ -89,19 +91,20 @@ namespace Aconcagua.Views.Shared.Map {
         }
 
         public async Task LoadItinerary(Models.Classic.Itinerary data) {
+
             ClearCurrentItinerary();
             current = data;
             if (current != null) {
-                OnItineraryStateChanged?.Invoke(this, current);
-                markerDesignRepository.ToggleItineraryMode(true);
-                DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
-                marker.setFirstStopover();
-                foreach (var m in markerDesignRepository.GetAllMarkers()) {
-                    DockMarker dockMarker = m.Shape as DockMarker;
-                    dockMarker.OnManageStopoversRequested -= DockMarker_OnManageStopoversRequested;
-                    dockMarker.OnManageStopoversRequested += DockMarker_OnManageStopoversRequested;
-                }
-                await DownloadStopovers();
+                    OnItineraryStateChanged?.Invoke(this, current);
+                    markerDesignRepository.ToggleItineraryMode(true);
+                    DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
+                    marker.setFirstStopover();
+                    foreach (var m in markerDesignRepository.GetAllMarkers()) {
+                        DockMarker dockMarker = m.Shape as DockMarker;
+                        dockMarker.OnManageStopoversRequested -= DockMarker_OnManageStopoversRequested;
+                        dockMarker.OnManageStopoversRequested += DockMarker_OnManageStopoversRequested;
+                    }
+            await DownloadStopovers();
             }
         }
 
@@ -138,10 +141,26 @@ namespace Aconcagua.Views.Shared.Map {
 
         public async Task DownloadStopovers() {
             if (current == null) return;
-            await itineraryService
-                .SpringGetStopovers(current.Id)
-                .Ok(list => list.ForEach(AddOrUpdate))
-                .RunAsync();
+
+            await _tqs.RunTaskAsync($"Descargando información de paradas", async (progress, token) => {
+                await itineraryService
+                    .SpringGetStopovers(current.Id)
+                    .WithCancellation(token)
+                    .ReportProgress(progress)
+                    .Ok(async (list) => {
+                        await _tqs.RunTaskAsync($"Renderizando paradas en el mapa", async (p, token) => {
+                            double total = list.Count;
+                            double processed = 0;
+                            foreach (var item in list) {
+                                AddOrUpdate(item);
+                                processed++;
+                                p.Report((int)Math.Round(100 * (processed / total)));
+                                await Task.Delay(1);
+                            }
+                        });
+                    })
+                    .RunAsync();
+            });
         }
 
 

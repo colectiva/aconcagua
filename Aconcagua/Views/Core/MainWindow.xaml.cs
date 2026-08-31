@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Api;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using Aconcagua.Views;
@@ -14,13 +15,15 @@ namespace Aconcagua {
         private readonly StatusLogger s;
         private readonly MapFunService _funService;
         private readonly MapService _mapService;
+        private readonly TaskQueueService _taskQueueService;
 
         TextBlock LoggableWindow.LogText => this.LogText;
 
         public MainWindow(
             MapService mapService,
             MarkerDesignRepository markerRepository,
-            MapFunService fs
+            MapFunService fs,
+            TaskQueueService taskQueueService
         ) {
             InitializeComponent();
             _mapService = mapService;
@@ -28,9 +31,11 @@ namespace Aconcagua {
             _funService = fs;
             s = new StatusLogger(this);
             _markerRepository = markerRepository;
+            _taskQueueService = taskQueueService;
             //_mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
+            this.TaskProgressGrid.DataContext = _taskQueueService;
         }
-               
+
 
         /* // TODO: Implementar en el menú principal
 
@@ -50,7 +55,12 @@ namespace Aconcagua {
             s.Log("Polígono guardado.");
         } // */
 
-        
+        private void BtnCancelCurrent_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.Tag is TaskInfo task) {
+                task.Cancel();
+            }
+        }
+
         private async void MenuNewDock_Click(object sender, RoutedEventArgs e) {
             var editWindow = new DockCreateWindow(_mapService.RightClick) {
                 Owner = this

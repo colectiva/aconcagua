@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Api;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,7 @@ namespace Aconcagua.Views.Itinerary {
         private readonly ItineraryService _itineraryService;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         //private readonly StatusLogger w;
+        private readonly TaskQueueService _tqs = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         private readonly Paginator<Models.Classic.Itinerary> paginator;
 
@@ -28,13 +30,17 @@ namespace Aconcagua.Views.Itinerary {
 
             this.paginator = new Paginator<Models.Classic.Itinerary>().Loader(async (page, size) => {
                 var p = new Page<Models.Classic.Itinerary>();
-                await _itineraryService
-                    .SpringPage(page, size)
-                    .Debug()
-                    .Ok(c => {
-                        p = c;
-                    })
-                    .RunAsync();
+                await _tqs.RunTaskAsync($"Cargando itinerarios (Página {page})", async (progress, token) => {
+                    await _itineraryService
+                        .SpringPage(page, size)
+                        .Debug()
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(c => {
+                            p = c;
+                        })
+                        .RunAsync();
+                });
                 return p;
             });
             MainPaginatorControl.Paginator = this.paginator;
@@ -86,17 +92,21 @@ namespace Aconcagua.Views.Itinerary {
                     MessageBoxImage.Warning);
 
             if (confirmacion == MessageBoxResult.Yes) {
-                await _itineraryService
-                    .SpringDelete(selected.Id)
-                    .Ok(s => {
-                        if (LstItineraries.ItemsSource is List<Models.Classic.Itinerary> listaActual) {
-                            listaActual.Remove(selected);
-                            LstItineraries.Items.Refresh();
-                            itineraryLocalRepository.ClearCurrentItinerary();
-                        }
-                        MessageBox.Show("Itinerario eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
-                    })
-                    .RunAsync();
+                await _tqs.RunTaskAsync($"Eliminando itinerario #{selected.Id}", async (progress, token) => { 
+                    await _itineraryService
+                        .SpringDelete(selected.Id)
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(s => {
+                            if (LstItineraries.ItemsSource is List<Models.Classic.Itinerary> listaActual) {
+                                listaActual.Remove(selected);
+                                LstItineraries.Items.Refresh();
+                                itineraryLocalRepository.ClearCurrentItinerary();
+                            }
+                            MessageBox.Show("Itinerario eliminado correctamente.", "Éxito", MessageBoxButton.OK, MessageBoxImage.Information);
+                        })
+                        .RunAsync();
+                });
             }
         }
 

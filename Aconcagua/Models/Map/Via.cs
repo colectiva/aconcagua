@@ -47,13 +47,15 @@ namespace Aconcagua.Models.Map {
         public DateTime UpdatedAt { get; set; }
         public DateTime? DeletedAt { get; set; }
 
-        public Via(ViaDto dto) {
-            this.Id = dto.Id;
-            this.Name = dto.Name;
-            this.Category = dto.Category;
-            this.CreatedAt = dto.CreatedAt;
-            this.UpdatedAt = dto.UpdatedAt;
-            this.DeletedAt = dto.DeletedAt;
+        public Via(ViaDto? dto) {
+            if(dto != null) {
+                this.Id = dto.Id;
+                this.Name = dto.Name;
+                this.Category = dto.Category;
+                this.CreatedAt = dto.CreatedAt;
+                this.UpdatedAt = dto.UpdatedAt;
+                this.DeletedAt = dto.DeletedAt;
+            }
         }
 
         public string PrettyName {

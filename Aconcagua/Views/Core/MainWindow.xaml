@@ -11,6 +11,9 @@
         Title="Aconcagua" Height="600" Width="1000">
     <!-- AllowsTransparency="True"  WindowStyle="None"
         ResizeMode="CanResizeWithGrip" !-->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
     <WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="32" 
                             CornerRadius="0" 
@@ -117,10 +120,49 @@
                 </Border>
             </Grid>
 
-
             <StatusBar Grid.Row="2" Grid.ColumnSpan="2">
-                <StatusBarItem>
-                    <TextBlock x:Name="LogText" Text="Listo" FontSize="12" VerticalAlignment="Center"/>
+                <StatusBar.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </ItemsPanelTemplate>
+                </StatusBar.ItemsPanel>
+                <StatusBarItem Grid.Column="1">
+                    <TextBlock x:Name="LogText" Text="Listo" FontSize="12" TextAlignment="Right" VerticalAlignment="Center"/>
+                </StatusBarItem>
+
+                <StatusBarItem Grid.Column="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <Grid x:Name="TaskProgressGrid" 
+              Visibility="{Binding HasTasks, Converter={StaticResource BoolToVis}}" 
+              Margin="5,0,5,0" MinWidth="250">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Content="&#xE711;" 
+                            FontFamily="Segoe MDL2 Assets" 
+                            FontSize="10"
+                            Background="Transparent" Margin="5,0"
+                            BorderThickness="0"  Grid.Column="0" 
+                            VerticalAlignment="Center"
+                            Click="BtnCancelCurrent_Click" 
+                            Tag="{Binding CurrentTask}" />
+                        
+                        <TextBlock Text="{Binding CurrentTask.Description}" Grid.Column="2" d:Text="Cargando nodos para luego realizar esta acción de hacer la petición a la API"
+                       FontSize="12" 
+                       TextTrimming="CharacterEllipsis" />
+
+                        <ProgressBar Value="{Binding CurrentTask.Progress}" Grid.Column="1" Width="100" d:Value="40"
+                         Minimum="0" Maximum="100" Height="14" Margin="0,0,10,0" />
+
+                    </Grid>
                 </StatusBarItem>
             </StatusBar>
         </Grid>

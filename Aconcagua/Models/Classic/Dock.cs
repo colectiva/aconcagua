@@ -17,7 +17,7 @@ namespace Aconcagua.Models.Classic {
         public double? Distance { get; set; }
 
         [JsonPropertyName("via")]
-        public ViaDto Via { get; set; }
+        public ViaDto? Via { get; set; }
 
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
@@ -36,7 +36,7 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
-        public Via Via { get; set; }
+        public Via? Via { get; set; }
         public Distance Distance { get; set; }
 
         [JsonPropertyName("updated_at")]

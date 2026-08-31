@@ -15,6 +15,7 @@ namespace Aconcagua.Services.Map.Impl {
         private readonly MapOverlayService _overlayService;
         private readonly MapService _mapService;
         private readonly MarkerDesignRepository _markerDesignRepository;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
 
         private Models.Classic.Dock? _pendingTripOrigin = null;
@@ -59,21 +60,31 @@ namespace Aconcagua.Services.Map.Impl {
 
         public async Task findNearbyDocks() {
             // s.Log("Cargando...");
-            _overlayService.ClearGroup("nearest_docks");
-            await _dockService
-                .FindNearestDocks(_mapService.RightClick, 5)
-                .Ok(data => {
-                    if (data == null || data.Content.Count == 0) {
-                        //s.Log("No se encontraron muelles cercanos.");
-                        return;
-                    }
-                    foreach (var dock in data.Content) {
-                        _markerDesignRepository.AddOrUpdate(dock);
-                        _overlayService.DrawRouteWithDistance("nearest_docks", _mapService.RightClick, dock.Position, dock.Distance.ToString());
-                    }
-                    // s.Log($"Se trazaron rutas a los {data.Content.Count} muelles más cercanos.");
-                })
-                .RunAsync();
+
+            await tq.RunTaskAsync($"Limpiando capa", async (progress, token) => {
+                _overlayService.ClearGroup("nearest_docks");
+                progress.Report(100);
+            });
+            await tq.RunTaskAsync($"Ubicando muelles cercanos", async (progress, token) => {
+                await _dockService
+                    .FindNearestDocks(_mapService.RightClick, 5)
+                    .WithCancellation(token).ReportProgress(progress)
+                    .Ok(data => {
+                        Task.Delay(1);
+                        if (data == null || data.Content.Count == 0) {
+                            //s.Log("No se encontraron muelles cercanos.");
+                            return;
+                        }
+                        foreach (var dock in data.Content) {
+                            _markerDesignRepository.AddOrUpdate(dock);
+                            _overlayService.DrawRouteWithDistance("nearest_docks", _mapService.RightClick, dock.Position, dock.Distance.ToString());
+                        }
+                        progress.Report(100);
+                        Task.Delay(1);
+                        // s.Log($"Se trazaron rutas a los {data.Content.Count} muelles más cercanos.");
+                    })
+                    .RunAsync();
+            });
         }
 
     }

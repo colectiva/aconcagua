@@ -34,6 +34,7 @@ namespace Aconcagua {
                 return new AuthServiceImpl(client);
             });
 
+            services.AddSingleton<TaskQueueService, TaskQueueServiceImpl>();
             services.AddSingleton<MapService, MapServiceImpl>();
             services.AddSingleton<MapOverlayService, MapOverlayServiceImpl>();
             services.AddSingleton<ItineraryLocalRepository>();

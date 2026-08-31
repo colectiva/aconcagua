@@ -2,6 +2,7 @@
 using Aconcagua.Core.Network;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -21,6 +22,9 @@ namespace Aconcagua.Models.Api {
         private string? _accept { get; set; }
 
         private string? _token { get; set; }
+
+        private CancellationToken _cancellationToken = CancellationToken.None;
+        private IProgress<int> _progress = new Progress<int>();
 
         private bool _log;
 
@@ -52,6 +56,17 @@ namespace Aconcagua.Models.Api {
             this._token = token;
             return this;
         }
+
+        public ApiRequest<R, T> WithCancellation(CancellationToken token) {
+            _cancellationToken = token;
+            return this;
+        }
+
+        public ApiRequest<R, T> ReportProgress(IProgress<int> progress) {
+            this._progress = progress;
+            return this;
+        }
+
 
         public ApiRequest<R, T> Query(string name, object? value) {
             _query[name] = value;
@@ -139,7 +154,11 @@ namespace Aconcagua.Models.Api {
             }
             if(this._token != null) 
                 req._token = this._token;
-            return req;
+
+            return req
+                .WithCancellation(this._cancellationToken)
+                .ReportProgress(this._progress);
+
         }
 
         public async Task RunAsync() {
@@ -162,8 +181,41 @@ namespace Aconcagua.Models.Api {
                 }
 
                 // HTTP request
-                using var response = await _client.SendAsync(requestMessage);
-                string jsonResponse = await response.Content.ReadAsStringAsync();
+
+
+
+
+                /* using var response = await _client.SendAsync(requestMessage, _cancellationToken);
+                string jsonResponse = await response.Content.ReadAsStringAsync(); //*/
+                using var response = await _client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, _cancellationToken);
+
+                string jsonResponse = string.Empty;
+                var totalBytes = response.Content.Headers.ContentLength;
+
+                using (var stream = await response.Content.ReadAsStreamAsync(_cancellationToken))
+                using (var ms = new MemoryStream()) {
+                    var buffer = new byte[8192]; // Buffer de 8KB
+                    int bytesRead;
+                    long totalRead = 0;
+
+                    while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, _cancellationToken)) > 0) {
+                        await ms.WriteAsync(buffer, 0, bytesRead, _cancellationToken);
+                        totalRead += bytesRead;
+
+                        if (totalBytes.HasValue && this._progress != null) {
+                            int percentage = (int)Math.Round((double)totalRead / totalBytes.Value * 100);
+                            this._progress.Report(percentage);
+                        }
+                    }
+
+                    jsonResponse = Encoding.UTF8.GetString(ms.ToArray());
+                }
+
+
+
+
+
+
 
                 // Response log
                 if (_log) {

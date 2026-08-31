@@ -1,5 +1,7 @@
 ﻿using Aconcagua.Models.Classic;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,6 +12,7 @@ using System.Windows.Input;
 namespace Aconcagua.ViewModels.Routes {
     public class RouteCreationViewModel : INotifyPropertyChanged {
         private readonly RouteService routeService;
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
@@ -93,13 +96,15 @@ namespace Aconcagua.ViewModels.Routes {
                 _companyURI: SelectedCompany!.Id,
                 _startTime: TimeOnly.FromTimeSpan(StartTime)
             );
-
-            await routeService
-                .SpringCreate(request)
-                .Ok(data => {
-                    OnSuccess?.Invoke(this, data);
-                })
-                .RunAsync();
+            await tq.RunTaskAsync("Creando recorrido", async (p, t) => {
+                await routeService
+                    .SpringCreate(request)
+                    .WithCancellation(t).ReportProgress(p)
+                    .Ok(async (data) => {
+                        OnSuccess?.Invoke(this, data);
+                    })
+                    .RunAsync();            
+            });
             this.IsSaving = false;
         }
     }
