@@ -127,13 +127,16 @@ namespace Aconcagua.Core.App {
         public async Task<Paginator<T>> Go(int page) {
             if (_loader == null || page < 1 || (TotalPages > 0 && page > TotalPages))
                 return this;
+            try {
+                var data = await this._loader.Invoke(page - 1, Size);
+                Add(data.Content);
 
-            var data = await this._loader.Invoke(page - 1, Size);
-            Add(data.Content);
+                this.Page = data.Pageable.Number + 1;
+                this.TotalPages = data.Pageable.TotalPages;
+                this.TotalElements = data.Pageable.TotalElements;
+            } catch(Exception e) {
 
-            this.Page = data.Pageable.Number + 1;
-            this.TotalPages = data.Pageable.TotalPages;
-            this.TotalElements = data.Pageable.TotalElements;
+            }
 
             return this;
         }

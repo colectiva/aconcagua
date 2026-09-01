@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Api;
+using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
 using Aconcagua.Views.Shared.Map;
@@ -24,8 +25,9 @@ namespace Aconcagua.Views.Via.Panel {
     public partial class ViaListPanel : UserControl {
 
         private readonly ViaService _viaService;
-        private readonly ViaLocalController _viaLocalController; 
+        private readonly ViaLocalController _viaLocalController;
 
+        private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         private readonly Paginator<Models.Map.Via> _paginator = new Paginator<Models.Map.Via>();
 
         public ViaListPanel() {
@@ -35,10 +37,13 @@ namespace Aconcagua.Views.Via.Panel {
             _paginator
                 .Loader(async (page, size) => {
                     var p = new Page<Models.Map.Via>();
-                    await _viaService
-                        .Page(page, size)
-                        .Ok(s => p = s)
-                        .RunAsync();
+                    await tq.RunTaskAsync("Descargando información de vías", async (p1, t) => {
+                        await _viaService
+                            .Page(page, size)
+                            .WithCancellation(t).ReportProgress(p1)
+                            .Ok(s => p = s)
+                            .RunAsync();
+                    });
                     return p;
                 });
             this.MainPaginatorControl.Paginator = _paginator;

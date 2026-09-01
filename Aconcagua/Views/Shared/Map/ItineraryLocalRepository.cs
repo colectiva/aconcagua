@@ -48,27 +48,22 @@ namespace Aconcagua.Views.Shared.Map {
         public void ClearCurrentItinerary() {
             markerDesignRepository.ToggleItineraryMode(false);
             foreach (var stopover in _repository.Values) {
-                var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
+                var dockMarker = markerDesignRepository.GetOrUpdate(stopover.Dock);
                 dockMarker?.RemoveStopover(stopover.Id);
             }
             if(current != null) {
-
-                DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
-                marker.ClearStopovers();
+                DockMarker? marker = markerDesignRepository.GetOrUpdate(current.Dock);
+                if(marker != null) marker.ClearStopovers();
             }
             _repository.Clear();
             current = null;
             OnItineraryStateChanged?.Invoke(this, current);
-            //_mos.ClearGroup("itinerary_routes"); // Si estás dibujando líneas
         }
 
         public void RemoveStopover(int stopoverId) {
             if (_repository.TryGetValue(stopoverId, out var stopover)) {
-                // Sacarlo del mapa
-                var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
+                var dockMarker = markerDesignRepository.GetOrUpdate(stopover.Dock);
                 dockMarker?.RemoveStopover(stopoverId);
-
-                // Sacarlo de la memoria
                 _repository.Remove(stopoverId);
             }
         }
@@ -97,14 +92,14 @@ namespace Aconcagua.Views.Shared.Map {
             if (current != null) {
                     OnItineraryStateChanged?.Invoke(this, current);
                     markerDesignRepository.ToggleItineraryMode(true);
-                    DockMarker marker = markerDesignRepository.GetById(current.Dock.Id);
+                    DockMarker marker = markerDesignRepository.GetOrUpdate(current.Dock);
                     marker.setFirstStopover();
                     foreach (var m in markerDesignRepository.GetAllMarkers()) {
                         DockMarker dockMarker = m.Shape as DockMarker;
                         dockMarker.OnManageStopoversRequested -= DockMarker_OnManageStopoversRequested;
                         dockMarker.OnManageStopoversRequested += DockMarker_OnManageStopoversRequested;
                     }
-            await DownloadStopovers();
+                    await DownloadStopovers();
             }
         }
 
@@ -121,7 +116,7 @@ namespace Aconcagua.Views.Shared.Map {
 
             _repository[stopover.Id] = stopover;
 
-            var dockMarker = markerDesignRepository.GetById(stopover.Dock.Id);
+            var dockMarker = markerDesignRepository.GetOrUpdate(stopover.Dock);
             if (dockMarker != null) {
                 dockMarker.AddOrUpdateStopover(stopover);
             }

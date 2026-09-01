@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Shared.Menu"
              xmlns:mapcontrols="clr-namespace:Aconcagua.Views.Shared.Map.Controls"
-             mc:Ignorable="d"  d:DesignWidth="800">
+             mc:Ignorable="d"  d:DesignWidth="900">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -123,7 +123,6 @@
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
-
     <Grid Background="#F5F6F7">
         <TabControl SelectionChanged="TabControl_Selected" Style="{StaticResource RibbonTabControlStyle}">
             <TabItem IsSelected="True" x:Name="HiddenTab" Visibility="Collapsed"></TabItem>
@@ -134,91 +133,34 @@
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Navegación" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                            <Button  x:Name="M_ZoomIn" Click="M_ZoomIn_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                    <TextBlock Text="&#xE8A3;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                    <TextBlock Text="Acercar" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                </StackPanel>
-                            </Button>
-                            <Button  x:Name="M_ZoomOut" Click="M_ZoomOut_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE71F;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Column="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                    <TextBlock Text="Alejar" FontSize="12" Grid.Column="1" TextAlignment="Center" Margin="10,0,0,0" Foreground="#333333"/>
-                                </StackPanel>
-                            </Button>
-
+                            <Button x:Name="M_ZoomIn" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8A3;" Content="Acercar" Click="M_ZoomIn_Click" />
+                            <Button x:Name="M_ZoomOut" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE71F;" Content="Acercar" Click="M_ZoomOut_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Acciones" Style="{StaticResource RibbonGroupStyle}">
-
                         <StackPanel Orientation="Vertical">
-                            <Button x:Name="M_Limpiar" Click="M_Limpiar_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="&#xE894;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Limpiar" 
-                           FontSize="12" Grid.Row="1"
-                           TextAlignment="Center" 
-                                               TextWrapping="Wrap" MaxWidth="70"
-                           Margin="0,10,0,0" 
-                           Foreground="#333333"/>
-                                </Grid>
-                            </Button>
+                            <Button x:Name="M_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE894;" Content="Limpiar" Click="M_Limpiar_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
-
                     <HeaderedContentControl Header="Nodos" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
                             <StackPanel Orientation="Horizontal">
-                                <Button x:Name="M_ActivarCN" Click="M_ActivarCN_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Text="&#xE70F;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Editar" FontSize="12" Grid.Row="1" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,10,0,0" Foreground="#333333"/>
-                                    </Grid>
-                                </Button>
-                                <Button x:Name="M_DesactivarCN" Visibility="Collapsed" Click="M_DesactivarCN_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" />
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Text="&#xE711;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Dejar de editar" FontSize="12" Grid.Row="1" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,10,0,0" Foreground="#333333"/>
-                                    </Grid>
-                                </Button>
+                                <Button x:Name="M_ActivarCN" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE70F;" Content="Editar" Click="M_ActivarCN_Click" />
+                                <Button x:Name="M_DesactivarCN" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE711;" Content="Dejar de editar" Click="M_DesactivarCN_Click" Visibility="Collapsed" />
                             </StackPanel>
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                                <Button  x:Name="M_CargarNodos" Click="M_CargarNodos_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE707;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Descargar nodos" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
-                                <Button  x:Name="M_DeseleccionarNodo" Visibility="Collapsed" Click="M_DeseleccionarNodo_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE711;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Quitar selección" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
-
-
+                                <Button x:Name="M_CargarNodos" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE707;" Content="Descargar nodos" Click="M_CargarNodos_Click" />
+                                <Button x:Name="M_DeseleccionarNodo" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE711;" Content="Quitar selección" Visibility="Collapsed" Click="M_DeseleccionarNodo_Click" />
                             </StackPanel>
                         </StackPanel>
-                </HeaderedContentControl>
-
-
+                    </HeaderedContentControl>
                     <HeaderedContentControl Visibility="Collapsed" d:Visibility="Visible" x:Name="MaxCapacityMenuHeaderedContentControl" Header="Capacidad máxima" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
                             <mapcontrols:CapacitySlider Width="100" Height="72" ValueChanged="CapacitySlider_ValueChanged" />
@@ -226,254 +168,85 @@
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
-
             <TabItem Header="Transporte público" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
                     <HeaderedContentControl Header="Muelles" Style="{StaticResource RibbonGroupStyle}">
-
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="TP_Muelles_Recargar" Click="TP_Muelles_Recargar_Click" Height="64" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="&#xE72C;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Recargar" 
-                                               FontSize="12" Grid.Row="1"
-                                               TextAlignment="Center" 
-                                               Margin="0,10,0,0" 
-                                               Foreground="#333333"/>
-                                </Grid>
-                            </Button>
-
+                            <Button x:Name="TP_Muelles_Recargar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE72C;" Content="Recargar" Click="TP_Muelles_Recargar_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                                <Button  x:Name="TP_Muelles_Listar" Click="TP_Muelles_Listar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE707;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Administrar" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button  x:Name="TP_Muelles_Limpiar" Click="M_Limpiar_Click" Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="&#xE8BB;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Column="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Limpiar" FontSize="12" Grid.Column="1" TextAlignment="Center" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
+                                <Button x:Name="TP_Muelles_Listar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE707;" Content="Administrar" Click="TP_Muelles_Listar_Click" />
+                                <Button x:Name="TP_Muelles_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE894;" Content="Limpiar" Click="M_Limpiar_Click" />
                             </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Administrar" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                                <Button  x:Name="TP_Itinerarios_Administrar" Click="TP_Itinerarios_Administrar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                    <TextBlock Text="&#xE916;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Itinerarios" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button  x:Name="TP_Rutas_Administrar" Click="TP_Rutas_Administrar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xF003;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Column="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Recorridos" FontSize="12" Grid.Column="1" TextAlignment="Center" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                <Button x:Name="TP_Itinerarios_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE916;" Content="Itinerarios" Click="TP_Itinerarios_Administrar_Click" />
+                                <Button x:Name="TP_Rutas_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xF003;" Content="Recorridos" Click="TP_Rutas_Administrar_Click" />
                             </StackPanel>
-
-                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                            <Button  x:Name="TP_Vias_Administrar" Click="TP_Vias_Administrar_Click"  Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE7E3;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                    <TextBlock Text="Vías" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                </StackPanel>
-                            </Button>
-
-                        </StackPanel>
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                <Button x:Name="TP_Vias_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE7E3;" Content="Vías" Click="TP_Vias_Administrar_Click" />
+                            </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl x:Name="SelectedItinerary__Options" Visibility="Collapsed" d:Visibility="Visible" Header="Itinerario" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-
-                            <Button x:Name="TP_Itinerarios_CrearRuta" Click="TP_Itinerarios_CrearRuta_Click" Height="64" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Text="&#xE78C;" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Crear recorrido" 
-                                       FontSize="12" Grid.Row="1"
-                                               MaxWidth="96"
-                                               TextWrapping="Wrap"
-                                       TextAlignment="Center" 
-                                       Margin="0,10,0,0" 
-                                       Foreground="#333333"/>
-                                </Grid>
-                            </Button>
-
+                            <Button x:Name="TP_Itinerarios_CrearRuta" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE78C;" Content="Crear recorrido" Click="TP_Itinerarios_CrearRuta_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                                <Button x:Name="TP_ITS_Propiedades" Click="TP_ITS_Propiedades_Click" Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE946;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Propiedades" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="TP_ITS_RecargarParadas" Click="TP_ITS_RecargarParadas_Click" Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Column="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Recargar paradas" FontSize="12" Grid.Column="1" TextAlignment="Center" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
+                                <Button x:Name="TP_ITS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE946;" Content="Propiedades" Click="TP_ITS_Propiedades_Click" />
+                                <Button x:Name="TP_ITS_RecargarParadas" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE72C;" Content="Recargar paradas" Click="TP_ITS_RecargarParadas_Click" />
                             </StackPanel>
-                            <Button x:Name="TP_Itinerarios_Limpiar" Click="TP_Itinerarios_Limpiar_Click" Height="64" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Text="&#xE894;" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Limpiar" 
-                                           FontSize="12" Grid.Row="1"
-                                                   MaxWidth="96"
-                                                   TextWrapping="Wrap"
-                                           TextAlignment="Center" 
-                                           Margin="0,10,0,0" 
-                                           Foreground="#333333"/>
-                                </Grid>
-                            </Button>
+                            <Button x:Name="TP_Itinerarios_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE894;" Content="Limpiar" Click="TP_Itinerarios_Limpiar_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl x:Name="SelectedRoute__Options" Visibility="Collapsed" d:Visibility="Visible" Header="Recorrido" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
-
-                                <Button x:Name="TP_RTS_Propiedades" Click="TP_RTS_Propiedades_Click" Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
-                                        <TextBlock Text="&#xE946;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Propiedades" FontSize="12" TextAlignment="Left" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="TP_RTS_RecargarHorarios" Click="TP_RTS_RecargarHorarios_Click" Height="32" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE72C;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Column="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-                                        <TextBlock Text="Recargar horarios" FontSize="12" Grid.Column="1" TextAlignment="Center" Margin="10,0,0,0" Foreground="#333333"/>
-                                    </StackPanel>
-                                </Button>
-
+                                <Button x:Name="TP_RTS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE946;" Content="Propiedades" Click="TP_RTS_Propiedades_Click" />
+                                <Button x:Name="TP_RTS_RecargarHorarios" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE72C;" Content="Recargar horarios" Click="TP_RTS_RecargarHorarios_Click" />
                             </StackPanel>
-
-                            <Button x:Name="TP_Rutas_Limpiar" Click="TP_Rutas_Limpiar_Click" Height="64" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Text="&#xE894;" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Limpiar" 
-                                           FontSize="12" Grid.Row="1"
-                                                   MaxWidth="96"
-                                                   TextWrapping="Wrap"
-                                           TextAlignment="Center" 
-                                           Margin="0,10,0,0" 
-                                           Foreground="#333333"/>
-                                </Grid>
-                            </Button>
+                            <Button x:Name="TP_Rutas_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE894;" Content="Limpiar" Click="TP_Rutas_Limpiar_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
-
             <TabItem Header="Usuarios" x:Name="Users" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
                     <HeaderedContentControl Header="Usuarios" Style="{StaticResource RibbonGroupStyle}">
-
                         <StackPanel Orientation="Vertical">
                             <Security:UserListWindow x:Name="userList" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Autenticación" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Vertical">
-                            <Button x:Name="U_CambiarCuenta" Click="U_CambiarCuenta_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="&#xE748;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Cambiar de cuenta" 
-                                           FontSize="12" Grid.Row="1"
-                                           TextAlignment="Center" 
-                                               TextWrapping="WrapWithOverflow"
-                                               MaxWidth="80"
-                                               Height="32"
-                                               Panel.ZIndex="200"
-                                           Margin="0,10,0,0" 
-                                           Foreground="#333333"/>
-                                </Grid>
-                            </Button>
+                            <Button x:Name="U_CambiarCuenta" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE748;" Content="Cambiar de cuenta" Click="U_CambiarCuenta_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Programa" Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <Button x:Name="U_Version" Click="U_Version_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="&#xECAA;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Versión" 
-               FontSize="12" Grid.Row="1"
-               TextAlignment="Center" 
-                   TextWrapping="WrapWithOverflow"
-                   MaxWidth="80"
-                   Height="32"
-                   Panel.ZIndex="200"
-               Margin="0,10,0,0" 
-               Foreground="#333333"/>
-                                </Grid>
-                            </Button>
-
-
-                            <Button x:Name="U_Tareas" Click="U_Tareas_Click" Height="72" Style="{StaticResource RibbonButtonStyle}" Margin="2,0">
-                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Text="&#xECAA;" Foreground="{StaticResource RibbonTabSelectedBorder}" TextAlignment="Center" Grid.Row="0" FontFamily="Segoe Fluent Icons" FontSize="16" />
-
-                                    <TextBlock Text="Tareas" 
-               FontSize="12" Grid.Row="1"
-               TextAlignment="Center" 
-                   TextWrapping="WrapWithOverflow"
-                   MaxWidth="80"
-                   Height="32"
-                   Panel.ZIndex="200"
-               Margin="0,10,0,0" 
-               Foreground="#333333"/>
-                                </Grid>
-                            </Button>
-
+                        <StackPanel Orientation="Vertical">
+                            <Button x:Name="U_Version" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xECAA;" Content="Versión" Click="U_Version_Click" />
+                            <Button x:Name="U_Tareas" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8A9;" Content="Procesos" Click="U_Tareas_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
-
         </TabControl>
     </Grid>
 </UserControl>

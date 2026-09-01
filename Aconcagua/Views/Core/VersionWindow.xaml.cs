@@ -19,7 +19,7 @@ namespace Aconcagua.Views.App {
         public VersionWindow() {
             InitializeComponent();
             var version = Assembly.GetExecutingAssembly().GetName().Version;
-            VersionText.Text = $"Versión {version.Major}.{version.Minor}.{version.Build} Balcarce";
+            VersionText.Text = $"Versión {version.Major}.{version.Minor}.{version.Build} Chocotorta";
         }
 
         private void AcceptBtn_Click(object sender, RoutedEventArgs e) {

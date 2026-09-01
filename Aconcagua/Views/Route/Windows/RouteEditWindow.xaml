@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Aconcagua.Views.Route" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit" xmlns:Company="clr-namespace:Aconcagua.Views.Company"
         Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
         mc:Ignorable="d"
-        Title="Editar ruta" Height="460" Width="330">
+        Title="Editar ruta" Width="330">
     <Grid Margin="10,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />

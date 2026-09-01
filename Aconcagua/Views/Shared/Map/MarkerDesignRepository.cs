@@ -108,6 +108,13 @@ namespace Aconcagua.Views.Shared.Map {
             }
         }
 
+        public DockMarker? GetOrUpdate(Models.Classic.Dock dock) {
+            if (dock == null) return null;
+            var d = GetById(dock.Id);
+            if (d == null) return AddOrUpdate(dock);
+            return d;
+        }
+
         /// <summary>
         /// Añade o actualiza un marcador con datos nuevos
         /// </summary>

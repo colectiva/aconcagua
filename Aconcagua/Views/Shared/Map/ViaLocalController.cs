@@ -32,11 +32,11 @@ namespace Aconcagua.Views.Shared.Map {
         public async Task Load(int id) {
             await tq.RunTaskAsync("Descargando información de vía", async (p, t) => {
                 await _viaService
-                .FindById(id)
-                .WithCancellation(t)
-                .ReportProgress(p)
-                .Ok(async (e) => await this.Load(e))
-                .RunAsync();
+                    .FindById(id)
+                    .WithCancellation(t)
+                    .ReportProgress(p)
+                    .Ok(async (e) => await this.Load(e))
+                    .RunAsync();
             });
         }
 

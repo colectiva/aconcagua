@@ -34,7 +34,7 @@ namespace Aconcagua.Views.Shared.Map {
             markerDesignRepository.ToggleRouteMode(false); 
 
             foreach (var schedule in _repository.Values) {
-                var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
+                var dockMarker = markerDesignRepository.GetOrUpdate(schedule.Dock);
                 dockMarker?.RemoveSchedule(schedule.Id);
             }
 
@@ -45,7 +45,7 @@ namespace Aconcagua.Views.Shared.Map {
 
         public void RemoveSchedule(int scheduleId) {
             if (_repository.TryGetValue(scheduleId, out var schedule)) {
-                var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
+                var dockMarker = markerDesignRepository.GetOrUpdate(schedule.Dock);
                 dockMarker?.RemoveSchedule(scheduleId);
                 _repository.Remove(scheduleId);
             }
@@ -98,7 +98,7 @@ namespace Aconcagua.Views.Shared.Map {
 
             _repository[schedule.Id] = schedule;
 
-            var dockMarker = markerDesignRepository.GetById(schedule.Dock.Id);
+            var dockMarker = markerDesignRepository.GetOrUpdate(schedule.Dock);
             if (dockMarker != null) {
                 Debug.WriteLine($"Schedule #{schedule.Id} en AddOrUpdate.");
                 dockMarker.AddOrUpdateSchedule(schedule); 
