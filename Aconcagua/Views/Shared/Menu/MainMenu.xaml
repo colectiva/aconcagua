@@ -200,31 +200,31 @@
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="TP_Itinerarios_CrearRuta" Style="{StaticResource RibbonButtonLargeStyle}" 
                                     Tag="&#xE78C;" Content="Crear recorrido" Click="TP_Itinerarios_CrearRuta_Click" />
+                            <Button x:Name="TP_ITS_RecargarParadas" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE72C;" Content="Recargar paradas" Click="TP_ITS_RecargarParadas_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="TP_ITS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE946;" Content="Propiedades" Click="TP_ITS_Propiedades_Click" />
-                                <Button x:Name="TP_ITS_RecargarParadas" Style="{StaticResource RibbonButtonSmallStyle}" 
-                                    Tag="&#xE72C;" Content="Recargar paradas" Click="TP_ITS_RecargarParadas_Click" />
-                            </StackPanel>
-                            <Button x:Name="TP_Itinerarios_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                <Button x:Name="TP_Itinerarios_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE894;" Content="Limpiar" Click="TP_Itinerarios_Limpiar_Click" />
+                            </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl x:Name="SelectedRoute__Options" Visibility="Collapsed" d:Visibility="Visible" Header="Recorrido" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
+                            <Button x:Name="TP_RTS_RecargarHorarios" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE72C;" Content="Recargar horarios" Click="TP_RTS_RecargarHorarios_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="TP_RTS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE946;" Content="Propiedades" Click="TP_RTS_Propiedades_Click" />
-                                <Button x:Name="TP_RTS_RecargarHorarios" Style="{StaticResource RibbonButtonSmallStyle}" 
-                                    Tag="&#xE72C;" Content="Recargar horarios" Click="TP_RTS_RecargarHorarios_Click" />
-                            </StackPanel>
-                            <Button x:Name="TP_Rutas_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                <Button x:Name="TP_Rutas_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE894;" Content="Limpiar" Click="TP_Rutas_Limpiar_Click" />
+                            </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
-            <TabItem Header="Usuarios" x:Name="Users" Style="{StaticResource OfficeTabItemStyle}">
+            <TabItem Header="Seguridad" x:Name="Users" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
                     <HeaderedContentControl Header="Usuarios" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Vertical">
@@ -235,6 +235,18 @@
                         <StackPanel Orientation="Vertical">
                             <Button x:Name="U_CambiarCuenta" Style="{StaticResource RibbonButtonLargeStyle}" 
                                     Tag="&#xE748;" Content="Cambiar de cuenta" Click="U_CambiarCuenta_Click" />
+                        </StackPanel>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="Copias de seguridad" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="U_Backups" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                Tag="&#xE753;" Content="Nueva copia de seguridad" Click="U_Backups_Click" />
+                            <StackPanel Orientation="Vertical">
+                                <Button x:Name="U_ListBackups" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xECC5;" Content="Copias guardadas" Click="U_ListBackups_Click" />
+                                <Button x:Name="U_LocalBackups" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE838;" Content="Copias en este equipo" Click="U_LocalBackups_Click" />
+                            </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Programa" Style="{StaticResource RibbonGroupStyle}">

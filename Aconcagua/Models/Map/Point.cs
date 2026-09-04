@@ -19,6 +19,19 @@ namespace Aconcagua.Models.Map {
 
     }
 
+    public class Walkable {
+        [JsonPropertyName("id")]
+        public long Id { get; set; }
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
+        [JsonPropertyName("target")]
+        public CommonPoint Target { get; set; }
+        public Walkable() { }
+
+    }
+
     public class CommonPoint {
         [JsonPropertyName("id")]
         public long Id { get; set; }
@@ -34,6 +47,8 @@ namespace Aconcagua.Models.Map {
     public class Point : CommonPoint {
         [JsonPropertyName("navigableRoutes")]
         public List<Navigable> NavigableRoutes { get; set; } = new List<Navigable>();
+        [JsonPropertyName("walkableRoutes")]
+        public List<Walkable> WalkableRoutes { get; set; } = new List<Walkable>();
         public Point() : base() { }
     }
 
@@ -64,6 +79,17 @@ namespace Aconcagua.Models.Map {
         public NavigableConnectionRequest() { }
     }
 
+    public class WalkableConnectionRequest {
+        [JsonPropertyName("targetId")]
+        public long TargetId { get; set; }
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
+
+        public WalkableConnectionRequest() { }
+    }
+
     public class NavigablePointRequest {
         [JsonPropertyName("latitude")]
         public double Latitude { get; set; }
@@ -80,6 +106,27 @@ namespace Aconcagua.Models.Map {
         public int Capacity { get; set; }
 
         public NavigablePointRequest() { }
+    }
+
+    public class WalkablePointResponse {
+        [JsonPropertyName("origin")]
+        public Point Origin { get; set; }
+        [JsonPropertyName("target")]
+        public Point Target { get; set; }
+        public WalkablePointResponse() { }
+    }
+
+    public class WalkablePointRequest {
+        [JsonPropertyName("latitude")]
+        public double Latitude { get; set; }
+        [JsonPropertyName("longitude")]
+        public double Longitude { get; set; }
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
+
+        public WalkablePointRequest() { }
     }
 
     public class NavigablePointResponse {

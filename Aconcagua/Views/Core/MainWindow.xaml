@@ -72,7 +72,7 @@
         </Menu>
         -->
 
-            <gmap:GMapControl Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded">
+            <gmap:GMapControl Focusable="True" Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded">
                 <gmap:GMapControl.ContextMenu>
                     <ContextMenu x:Name="MapContextMenu">
                         <MenuItem Header="Nuevo" Click="MenuNewDock_Click">

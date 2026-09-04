@@ -4,6 +4,7 @@ using Aconcagua.Services.Classic;
 using Aconcagua.Services.Classic.Impl;
 using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
+using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
@@ -42,9 +43,11 @@ namespace Aconcagua {
             services.AddSingleton<MarkerDesignRepository>();
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManager>();
+            services.AddSingleton<BackupViewModel>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
 
             // 3. Registrar el resto de los servicios. 
+            services.AddHttpClient<BackupService, BackupServiceImpl>();
             services.AddHttpClient<DockService, DockServiceImpl>();
             services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();

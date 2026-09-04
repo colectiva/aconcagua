@@ -62,5 +62,25 @@ namespace Aconcagua.Services.Map.Impl {
                 .Json().Debug();
         }
 
+        public ApiRequest<Point, Point> ConnectWalkable(long originId, WalkableConnectionRequest request) {
+            return _apiService
+                .Post<Point>($"/maps/points/i/{originId}/walkable-routes")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+        public ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndWalkable(long originId, WalkablePointRequest request) {
+            return _apiService
+                .Post<NavigablePointResponse>($"/maps/points/i/{originId}/walkable-routes/new-target")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+        public ApiRequest<object, object> Delete(long id) {
+            return _apiService
+                .Delete<object>($"/api/points/{id}")
+                .Json().Debug();
+        }
+
     }
 }

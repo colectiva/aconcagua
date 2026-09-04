@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Services.Classic;
 using Aconcagua.Services.Map;
+using Aconcagua.ViewModels.Core;
 using Aconcagua.Views.App;
 using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
@@ -26,6 +27,7 @@ namespace Aconcagua.Views.Shared.Menu {
     /// </summary>
     public partial class MainMenu : UserControl {
 
+        private readonly BackupViewModel backupViewModel = Aconcagua.App.ServiceProvider.GetService<BackupViewModel>()!;
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly MapService mapService;
         private readonly MarkerDesignRepository markerDesignRepository;
@@ -285,6 +287,21 @@ namespace Aconcagua.Views.Shared.Menu {
                 Owner = Window.GetWindow(this)
             };
             w.Show();
+        }
+
+        private async void U_Backups_Click(object sender, RoutedEventArgs e) {
+            await backupViewModel.RequestNewBackup();
+        }
+
+        private async void U_ListBackups_Click(object sender, RoutedEventArgs e) {
+            var window = new BackupWindow() {
+                Owner = Window.GetWindow(this)
+            };
+            window.Show();
+        }
+
+        private async void U_LocalBackups_Click(object sender, RoutedEventArgs e) {
+            await backupViewModel.OpenBackupFolderInExplorer();
         }
     }
 }

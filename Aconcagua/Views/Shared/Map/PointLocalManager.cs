@@ -8,6 +8,7 @@ using GMap.NET.WindowsPresentation;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Windows.Input;
 using System.Windows.Shapes;
@@ -19,10 +20,16 @@ namespace Aconcagua.Views.Shared.Map {
         public GMapRoute Route { get; set; }
     }
 
+    public class ManageableWalkable {
+        public Walkable Data { get; set; }
+        public GMapRoute Route { get; set; }
+    }
+
     public class ManageablePoint {
         public Point Data { get; set; }
         public GMapMarker Marker { get; set; }
         public List<ManageableNavigable> Navigables { get; set; } = new List<ManageableNavigable>();
+        public List<ManageableWalkable> Walkables { get; set; } = new List<ManageableWalkable>();
         public ManageablePoint() { }
     }
 
@@ -98,7 +105,29 @@ namespace Aconcagua.Views.Shared.Map {
             this._viaLocalController.StateChanged += _viaLocalController_StateChanged;
             this._mapService.OnDoubleClick += _mapService_OnDoubleClick;
             this._mapService.MouseMove += _mapService_MouseMove;
+            this._mapService.PreviewKeyDown += Map_PreviewKeyDown;
 
+            this._mapService.MapZoomChanged += _mapService_MapZoomChanged;
+
+        }
+
+        private void _mapService_MapZoomChanged() {
+            bool isCompactMode = _mapService.Map.Zoom < 16;
+            foreach (var manageablePoint in Points.Values) {
+                if (manageablePoint.Marker.Shape is MapNodeControl nodeControl) {
+                    nodeControl.IsCompact = isCompactMode;
+                }
+            }
+        }
+
+        private async void Map_PreviewKeyDown(object sender, KeyEventArgs e) {
+            if (e.Key == Key.Delete) {
+                Debug.WriteLine("Supr key detected");
+                if (this.Selected != null && this.CreationMode) {
+                    Debug.WriteLine("Can delete current node");
+                    await DeletePoint(this.Selected);
+                }
+            }
         }
 
         private async void _viaLocalController_StateChanged(object? sender, Models.Map.Via? e) {
@@ -131,6 +160,10 @@ namespace Aconcagua.Views.Shared.Map {
                 return;
             }
 
+            var color = (_viaLocalController.Current?.IsNavigable?? true) ? System.Windows.Media.Brushes.Cyan : System.Windows.Media.Brushes.Yellow;
+            var text = (_viaLocalController.Current?.IsNavigable ?? true) ? $" · C:{this.Capacity}" : "";
+
+
             var mousePos = e.GetPosition(_mapService.Map);
             var mouseLatLng = _mapService.Map.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
             var originLatLng = new PointLatLng(Selected.Data.Latitude, Selected.Data.Longitude);
@@ -143,7 +176,7 @@ namespace Aconcagua.Views.Shared.Map {
 
             _dynamicRoute = new GMapRoute(new List<PointLatLng> { originLatLng, mouseLatLng }) {
                 Shape = new System.Windows.Shapes.Path {
-                    Stroke = System.Windows.Media.Brushes.Magenta,
+                    Stroke = color,
                     StrokeThickness = 2,
                     StrokeDashArray = new System.Windows.Media.DoubleCollection { 4, 2 },
                     IsHitTestVisible = false
@@ -158,7 +191,7 @@ namespace Aconcagua.Views.Shared.Map {
                     CornerRadius = new System.Windows.CornerRadius(3),
                     IsHitTestVisible = false,
                     Child = new System.Windows.Controls.TextBlock {
-                        Text = $"{distanceText} · {_viaLocalController.Current?.Name?? "N/A"} · C:{this.Capacity}",
+                        Text = $"{distanceText} · {_viaLocalController.Current?.Name?? "N/A"}{text}",
                         Foreground = System.Windows.Media.Brushes.White,
                         FontSize = 12
                     }
@@ -198,12 +231,14 @@ namespace Aconcagua.Views.Shared.Map {
 
         public GMapMarker DrawMarker(Point data) {
             var position = new PointLatLng(data.Latitude, data.Longitude);
-            var nodeControl = new MapNodeControl(); // Instanciamos tu UserControl
+            var nodeControl = new MapNodeControl() {
+                IsCompact = _mapService.Map.Zoom < 16
+            };
 
             var marker = new GMapMarker(position) {
                 Shape = nodeControl,
                 ZIndex = 15,
-                Offset = new System.Windows.Point(-6, -6) // Desplazamiento ajustado a 12x12
+                Offset = new System.Windows.Point(-6, -6) // Tamaño total 12x12. 
             };
 
             _mapService.Map.Markers.Add(marker);
@@ -219,9 +254,12 @@ namespace Aconcagua.Views.Shared.Map {
                 return;
             }
 
+            this._mapService.Map.Focus();
+
             // Seleccionar
             if (this.Selected == null || !this.CreationMode) {
                 this.Selected = mp;
+
                 return;
             }
 
@@ -233,29 +271,46 @@ namespace Aconcagua.Views.Shared.Map {
                 var distance = this.MapDistance.Meters;
                 double depth = 100;
                 string via = this._viaLocalController.Current.Id.ToString();
-
-                var request = new NavigableConnectionRequest() {
-                    Depth = depth,
-                    Capacity = this.Capacity,
-                    Distance = distance ?? 0,
-                    TargetId = targetId
-                };
-
-                await _tqs.RunTaskAsync($"Conectando nodos", async (progress, token) => {
-                    await _pointService
-                    .ConnectNavigable(originId, request)
-                    .Ok(point => {
-                        AddOrUpdate(point);
-                        this.Selected = mp;
-                    })
-                    .WithCancellation(token)
-                    .ReportProgress(progress)
-                    .RunAsync();
-                });
+                if(this._viaLocalController.Current.IsNavigable){
+                    var request = new NavigableConnectionRequest() {
+                        Depth = depth,
+                        Capacity = this.Capacity,
+                        Distance = distance ?? 0,
+                        TargetId = targetId
+                    };
+                    await _tqs.RunTaskAsync($"Conectando nodos por agua", async (progress, token) => {
+                        await _pointService
+                        .ConnectNavigable(originId, request)
+                        .Ok(point => {
+                            AddOrUpdate(point);
+                            this.Selected = mp;
+                        })
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .RunAsync();
+                    });
+                }
+                if(this._viaLocalController.Current.IsWalkable) {
+                    var request = new WalkableConnectionRequest() {
+                        Distance = distance ?? 0,
+                        TargetId = targetId
+                    };
+                    await _tqs.RunTaskAsync($"Conectando nodos por tierra", async (progress, token) => {
+                        await _pointService
+                        .ConnectWalkable(originId, request)
+                        .Ok(point => {
+                            AddOrUpdate(point);
+                            this.Selected = mp;
+                        })
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .RunAsync();
+                    });
+                }
             }
         }
 
-        public GMapRoute DrawRoute(Point origin, CommonPoint target) {
+        public GMapRoute DrawRoute(Point origin, CommonPoint target, System.Windows.Media.SolidColorBrush color) {
             var points = new List<PointLatLng> {
                 new PointLatLng(origin.Latitude, origin.Longitude),
                 new PointLatLng(target.Latitude, target.Longitude)
@@ -263,8 +318,8 @@ namespace Aconcagua.Views.Shared.Map {
 
             var route = new GMapRoute(points) {
                 Shape = new System.Windows.Shapes.Path {
-                    Stroke = System.Windows.Media.Brushes.Cyan,
-                    StrokeThickness = 2 //,
+                    Stroke = color,
+                    StrokeThickness = 3 //,
                     // StrokeDashArray = new System.Windows.Media.DoubleCollection { 4, 2 }
                 },
                 ZIndex = 10
@@ -276,7 +331,10 @@ namespace Aconcagua.Views.Shared.Map {
         }
 
         public bool NeedsUpdate(Point data, Point stored) {
-            return stored.Latitude != data.Latitude || stored.Longitude != data.Longitude || data.NavigableRoutes.Count > stored.NavigableRoutes.Count;
+            return stored.Latitude != data.Latitude 
+                || stored.Longitude != data.Longitude
+                || data.NavigableRoutes.Count > stored.NavigableRoutes.Count
+                || data.WalkableRoutes.Count > stored.WalkableRoutes.Count;
         }
 
         public ManageablePoint? AddOrUpdate(Point downloaded) {
@@ -298,12 +356,17 @@ namespace Aconcagua.Views.Shared.Map {
                     // Borrar rutas viejas del mapa para no duplicar líneas
                     foreach (var nav in memory.Navigables) {
                         _mapService.Map.Markers.Remove(nav.Route);
-
+                    }
+                    foreach (var nav in memory.Walkables) {
+                        _mapService.Map.Markers.Remove(nav.Route);
                     }
                 }
 
                 foreach (var nav in downloaded.NavigableRoutes) {
-                    var routeMarker = DrawRoute(downloaded, nav.TargetNode);
+                    var navColor = new System.Windows.Media.SolidColorBrush(
+                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#2979ff")
+                    );
+                    var routeMarker = DrawRoute(downloaded, nav.TargetNode, navColor);
                     mp.Navigables.Add(new ManageableNavigable { Data = nav, Route = routeMarker });
                     if (FindPointInMemory(nav.TargetNode.Id) == null) {
                         var targetAsPoint = new Point {
@@ -316,7 +379,23 @@ namespace Aconcagua.Views.Shared.Map {
                     }
                 }
 
-                // ACÁ ESTÁ LA CLAVE: Usar el indexador en lugar de .Add()
+                foreach (var nav in downloaded.WalkableRoutes) {
+                    var navColor = new System.Windows.Media.SolidColorBrush(
+                        (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#ffeb3b")
+                    );
+                    var routeMarker = DrawRoute(downloaded, nav.Target, navColor);
+                    mp.Walkables.Add(new ManageableWalkable { Data = nav, Route = routeMarker });
+                    if (FindPointInMemory(nav.Target.Id) == null) {
+                        var targetAsPoint = new Point {
+                            Id = nav.Target.Id,
+                            Latitude = nav.Target.Latitude,
+                            Longitude = nav.Target.Longitude
+                        };
+
+                        AddOrUpdate(targetAsPoint);
+                    }
+                }
+
                 Points[downloaded.Id] = mp;
 
                 mp.Marker.Shape.PreviewMouseLeftButtonDown += (sender, e) => OnPointLeftClicked(sender, e, mp);
@@ -348,27 +427,68 @@ namespace Aconcagua.Views.Shared.Map {
             this.CreationMode = false;
         }
 
+        public async Task DeletePoint(ManageablePoint mp) {
+            if (mp == null || !this.CreationMode) return;
+            await _tqs.RunTaskAsync($"Eliminando nodo", async (progress, token) => {
+                await _pointService
+                    .Delete(mp.Data.Id)
+                    .WithCancellation(token)
+                    .ReportProgress(progress)
+                    .Ok((_i) => {
+                        _mapService.Map.Markers.Remove(mp.Marker);
+                        foreach (var nav in mp.Navigables) {
+                            _mapService.Map.Markers.Remove(nav.Route);
+                        }
+                        foreach (var nav in mp.Walkables) {
+                            _mapService.Map.Markers.Remove(nav.Route);
+                        }
+                        Points.Remove(mp.Data.Id);
+                        if (this.Selected?.Data.Id == mp.Data.Id) this.Selected = null;
+                    })
+                    .RunAsync();
+            });
+        }
+
         public async Task CreatePoint(PointLatLng position) {
             if(Selected != null && _viaLocalController.Current != null) {
 
                 await _tqs.RunTaskAsync($"Creando y vinculando nodo", async (progress, token) => {
-                    await _pointService
-                        .CreatePointAndNavigable(Selected.Data.Id, new NavigablePointRequest() {
-                            Capacity = this.Capacity,
-                            Depth = 100,
-                            Distance = this.MapDistance.Meters ?? 0,
-                            Latitude = position.Lat,
-                            Longitude = position.Lng,
-                            Via = _viaLocalController.Current.Id.ToString()
-                        })
-                        .WithCancellation(token)
-                        .ReportProgress(progress)
-                        .Ok(res => {
-                            var origin = AddOrUpdate(res.Origin);
-                            var target = AddOrUpdate(res.Target);
-                            this.Selected = target;
-                        })
-                        .RunAsync();
+                    if (_viaLocalController.Current.IsNavigable) {
+                        await _pointService
+                            .CreatePointAndNavigable(Selected.Data.Id, new NavigablePointRequest() {
+                                Capacity = this.Capacity,
+                                Depth = 100,
+                                Distance = this.MapDistance.Meters ?? 0,
+                                Latitude = position.Lat,
+                                Longitude = position.Lng,
+                                Via = _viaLocalController.Current.Id.ToString()
+                            })
+                            .WithCancellation(token)
+                            .ReportProgress(progress)
+                            .Ok(res => {
+                                var origin = AddOrUpdate(res.Origin);
+                                var target = AddOrUpdate(res.Target);
+                                this.Selected = target;
+                            })
+                            .RunAsync();
+                    }
+                    if (_viaLocalController.Current.IsWalkable) {
+                        await _pointService
+                            .CreatePointAndWalkable(Selected.Data.Id, new WalkablePointRequest() {
+                                Distance = this.MapDistance.Meters ?? 0,
+                                Latitude = position.Lat,
+                                Longitude = position.Lng,
+                                Via = _viaLocalController.Current.Id.ToString()
+                            })
+                            .WithCancellation(token)
+                            .ReportProgress(progress)
+                            .Ok(res => {
+                                var origin = AddOrUpdate(res.Origin);
+                                var target = AddOrUpdate(res.Target);
+                                this.Selected = target;
+                            })
+                            .RunAsync();
+                    }
                 });
             } else {
 

@@ -8,7 +8,10 @@ namespace Aconcagua.Services.Map {
         ApiRequest<List<Point>, List<Point>> ListByVia(int viaId);
         ApiRequest<Point, Point> FindById(long id);
         ApiRequest<Point, Point> Edit(long id, PointUpdateRequest request);
+        ApiRequest<object, object> Delete(long id);
         ApiRequest<Point, Point> ConnectNavigable(long originId, NavigableConnectionRequest request);
         ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndNavigable(long originId, NavigablePointRequest request);
+        ApiRequest<Point, Point> ConnectWalkable(long originId, WalkableConnectionRequest request);
+        ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndWalkable(long originId, WalkablePointRequest request);
     }
 }

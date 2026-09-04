@@ -16,6 +16,7 @@ namespace Aconcagua.Services.Map.Impl {
         private ShareHelper sh = new ShareHelper();
 
         public GMapControl Map { get; private set; }
+
         public PointLatLng RightClick { get; private set; }
 
         private PointLatLng? _dblClick = null;
@@ -30,6 +31,8 @@ namespace Aconcagua.Services.Map.Impl {
 
 
         public event MouseEventHandler? MouseMove;
+        public event KeyEventHandler? PreviewKeyDown;
+        public event MapZoomChanged? MapZoomChanged;
 
         public MapServiceImpl() {
         }
@@ -54,9 +57,19 @@ namespace Aconcagua.Services.Map.Impl {
 
             Map.ContextMenuOpening += Map_ContextMenuOpening;
             Map.OnMapZoomChanged += Map_OnMapZoomChanged;
+            Map.OnMapZoomChanged += Map_OnMapZoomChanged1;
 
             Map.MouseDoubleClick += Map_MouseDoubleClick;
             Map.MouseMove += Map_MouseMove;
+            Map.PreviewKeyDown += Map_PreviewKeyDown;
+        }
+
+        private void Map_OnMapZoomChanged1() {
+            MapZoomChanged?.Invoke();
+        }
+
+        private void Map_PreviewKeyDown(object sender, KeyEventArgs e) {
+            this.PreviewKeyDown?.Invoke(this, e);
         }
 
         private void Map_MouseMove(object sender, MouseEventArgs e) {

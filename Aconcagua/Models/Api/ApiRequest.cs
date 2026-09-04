@@ -161,6 +161,52 @@ namespace Aconcagua.Models.Api {
 
         }
 
+        public async Task<bool> DownloadAsync(string destinationFilePath) {
+            try {
+                using var requestMessage = new HttpRequestMessage(Method, BuildUrl());
+                if (this._token != null) requestMessage.Headers.Add("Authorization", $"Bearer {this._token}");
+
+                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> DOWNLOAD {Method.Method} {BuildUrl()}");
+
+                using var response = await _client.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, _cancellationToken);
+
+                if (!response.IsSuccessStatusCode) {
+                    _onFatalError?.Invoke(new ApiFatalErrorResponse { Message = $"Error HTTP: {response.StatusCode}" });
+                    return false;
+                }
+
+                using var stream = await response.Content.ReadAsStreamAsync(_cancellationToken);
+                using var fileStream = new FileStream(destinationFilePath, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true);
+
+                var totalBytes = response.Content.Headers.ContentLength;
+                var buffer = new byte[8192];
+                int bytesRead;
+                long totalRead = 0;
+
+                while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length, _cancellationToken)) > 0) {
+                    await fileStream.WriteAsync(buffer, 0, bytesRead, _cancellationToken);
+                    totalRead += bytesRead;
+
+                    if (totalBytes.HasValue && this._progress != null) {
+                        int percentage = (int)Math.Round((double)totalRead / totalBytes.Value * 100);
+                        this._progress.Report(percentage);
+                    }
+                }
+
+                if (_log) System.Diagnostics.Debug.WriteLine($"<--- DESCARGA COMPLETADA: {destinationFilePath}");
+                return true;
+
+            } catch (Exception ex) {
+                if (_log) System.Diagnostics.Debug.WriteLine($"<--- EXCEPCIÓN: {ex.Message}");
+                _onFatalError?.Invoke(new ApiFatalErrorResponse {
+                    Message = ex.GetType().Name,
+                    Error = $"{ex.GetType().Name}: {ex.Message}",
+                    Trace = ex.StackTrace
+                });
+                return false;
+            }
+        }
+
         public async Task RunAsync() {
             try {
                 using var requestMessage = new HttpRequestMessage(

@@ -19,7 +19,9 @@ namespace Aconcagua.Models.Map {
     public enum ViaCategory {
         [Description("Río")] RIVER,
         [Description("Canal")] CANAL,
-        [Description("Arroyo")] STREAM
+        [Description("Arroyo")] STREAM,
+        [Description("Camino de sirga")] WALKWAY,
+        [Description("Puente")] BRIDGE
     }
 
     public class ViaDto {
@@ -55,6 +57,25 @@ namespace Aconcagua.Models.Map {
                 this.CreatedAt = dto.CreatedAt;
                 this.UpdatedAt = dto.UpdatedAt;
                 this.DeletedAt = dto.DeletedAt;
+            }
+        }
+
+        [JsonIgnore]
+        public bool IsNavigable { 
+            get { 
+                return 
+                    this.Category.Equals(ViaCategory.RIVER) || 
+                    this.Category.Equals(ViaCategory.CANAL) || 
+                    this.Category.Equals(ViaCategory.STREAM); 
+            } 
+        }
+
+        [JsonIgnore]
+        public bool IsWalkable {
+            get {
+                return
+                    this.Category.Equals(ViaCategory.WALKWAY) ||
+                    this.Category.Equals(ViaCategory.BRIDGE);
             }
         }
 
