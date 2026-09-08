@@ -6,6 +6,7 @@ using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Route;
 using Aconcagua.Views.Shared.Map;
+using Aconcagua.Views.Shared.Map.Impl;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -31,8 +32,10 @@ namespace Aconcagua.Views.Shared.Menu {
         private readonly ItineraryLocalRepository itineraryLocalRepository;
         private readonly MapService mapService;
         private readonly MarkerDesignRepository markerDesignRepository;
-        private readonly PointLocalManager pointLocalManager;
+        private readonly PointLocalManagerImpl pointLocalManager;
         private readonly RouteLocalRepository routeLocalRepository;
+
+        private readonly TransportNetworkFileManager transportNetworkFileManager = Aconcagua.App.ServiceProvider.GetService<TransportNetworkFileManager>()!;
 
         public MainMenu() {
             InitializeComponent();
@@ -40,7 +43,7 @@ namespace Aconcagua.Views.Shared.Menu {
                 itineraryLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<ItineraryLocalRepository>()!;
                 mapService = Aconcagua.App.ServiceProvider.GetService<MapService>()!;
                 markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
-                pointLocalManager = Aconcagua.App.ServiceProvider.GetService<PointLocalManager>()!;
+                pointLocalManager = Aconcagua.App.ServiceProvider.GetService<PointLocalManagerImpl>()!;
                 routeLocalRepository = Aconcagua.App.ServiceProvider.GetRequiredService<RouteLocalRepository>()!;
                 //_itineraryService = App.Services.GetRequiredService<ItineraryService>();
                 //_dockService = App.Services.GetRequiredService<DockService>();
@@ -51,6 +54,8 @@ namespace Aconcagua.Views.Shared.Menu {
                 pointLocalManager.OnCreationModeStateChanged += PointLocalManager_OnCreationModeStateChanged;
                 pointLocalManager.OnSelectionChanged += PointLocalManager_OnSelectionChanged;
 
+                transportNetworkFileManager.FileOpened += TransportNetworkFileManager_FileOpened;
+
                 if (Window.GetWindow(this) is MainWindow window) {
                    
                 }
@@ -58,9 +63,16 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
+        private void TransportNetworkFileManager_FileOpened(object? sender, string e) {
+            bool fileOpened = !string.IsNullOrEmpty(e);
+            this.StackPanel__ShowWhenFileOpened.Visibility = fileOpened ? Visibility.Visible : Visibility.Collapsed;
+            this.M_Commit.Visibility = fileOpened ? Visibility.Visible : Visibility.Collapsed;
+            this.M_SaveBig__ShowWhenNoFileOpened.Visibility = !fileOpened ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         private void PointLocalManager_OnSelectionChanged(object? sender, ManageablePoint? e) {
             bool showButton = !(e == null);
-            this.M_DeseleccionarNodo.Visibility = showButton ? Visibility.Visible : Visibility.Collapsed;
+            this.hcc_SelectedNode.Visibility = showButton ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void PointLocalManager_OnCreationModeStateChanged(object? sender, bool on) {
@@ -302,6 +314,43 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private async void U_LocalBackups_Click(object sender, RoutedEventArgs e) {
             await backupViewModel.OpenBackupFolderInExplorer();
+        }
+        
+        private async void M_SaveAs_Click(object sender, RoutedEventArgs e) {
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog {
+                Filter = "Transport Network File (*.tnet)|*.tnet",
+                DefaultExt = ".tnet"
+            };
+            if (saveFileDialog.ShowDialog() == true) {
+                await transportNetworkFileManager.Export(saveFileDialog.FileName, "Red de transporte sin nombre");
+            }
+        }
+
+        private async void M_LoadFile_Click(object sender, RoutedEventArgs e) {
+            var openFileDialog = new Microsoft.Win32.OpenFileDialog {
+                Filter = "Transport Network File (*.tnet)|*.tnet"
+            };
+            if (openFileDialog.ShowDialog() == true) {
+                await transportNetworkFileManager.Import(openFileDialog.FileName);
+            }
+        }
+
+        private async void M_Save_Click(object sender, RoutedEventArgs e) {
+            if(String.IsNullOrEmpty(transportNetworkFileManager.OpenedFilePath)) {
+                M_SaveAs_Click(sender, e);
+            } else {
+                await transportNetworkFileManager.Export("Red de transporte sin nombre");
+            }
+        }
+
+        private async void M_Commit_Click(object sender, RoutedEventArgs e) {
+            await transportNetworkFileManager.Commit();
+        }
+
+        private async void M_EliminarNodo_Click(object sender, RoutedEventArgs e) {
+            var mp = pointLocalManager.Selected;
+            if (mp == null) return;
+            await pointLocalManager.DeletePoint(mp);
         }
     }
 }

@@ -1,7 +1,9 @@
-﻿using Aconcagua.Models.Api;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Api;
 using Aconcagua.Models.Map;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Api.Impl;
+using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 
@@ -79,6 +81,20 @@ namespace Aconcagua.Services.Map.Impl {
         public ApiRequest<object, object> Delete(long id) {
             return _apiService
                 .Delete<object>($"/api/points/{id}")
+                .Json().Debug();
+        }
+
+        public ApiRequest<List<Point>, List<Point>> FindInArea(double n, double s, double w, double e) {
+            var inv = CultureInfo.InvariantCulture;
+            return _apiService
+                .Get<List<Point>>($"/maps/points/area?n={n.ToString(inv)}&s={s.ToString(inv)}&w={w.ToString(inv)}&e={e.ToString(inv)}")
+                .Json().Debug();
+        }
+
+        public ApiRequest<List<Point>, List<Point>> BulkLoad(TnetFile tnetFile) {
+            return _apiService
+                .Post<List<Point>>($"/maps/points/bulk-load")
+                .SetPayload(tnetFile)
                 .Json().Debug();
         }
 

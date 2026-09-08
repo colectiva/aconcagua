@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
@@ -134,7 +135,7 @@ namespace Aconcagua.Core.App {
                 this.Page = data.Pageable.Number + 1;
                 this.TotalPages = data.Pageable.TotalPages;
                 this.TotalElements = data.Pageable.TotalElements;
-            } catch(Exception e) {
+            } catch(NullReferenceException e) {
 
             }
 

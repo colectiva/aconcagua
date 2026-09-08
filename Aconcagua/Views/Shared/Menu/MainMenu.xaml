@@ -1,11 +1,11 @@
-﻿<UserControl xmlns:Tile="clr-namespace:Aconcagua.Views.Shared.Map.Tile"  xmlns:Security="clr-namespace:Aconcagua.Views.Security"  x:Class="Aconcagua.Views.Shared.Menu.MainMenu"
+﻿<UserControl xmlns:Controls="clr-namespace:Aconcagua.Views.Shared.Controls"  xmlns:Tile="clr-namespace:Aconcagua.Views.Shared.Map.Tile"  xmlns:Security="clr-namespace:Aconcagua.Views.Security"  x:Class="Aconcagua.Views.Shared.Menu.MainMenu"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Shared.Menu"
              xmlns:mapcontrols="clr-namespace:Aconcagua.Views.Shared.Map.Controls"
-             mc:Ignorable="d"  d:DesignWidth="900">
+             mc:Ignorable="d"  d:DesignWidth="1200">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -142,7 +142,7 @@
                     <HeaderedContentControl Header="Acciones" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Vertical">
                             <Button x:Name="M_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
-                                    Tag="&#xE894;" Content="Limpiar" Click="M_Limpiar_Click" />
+                                    Tag="&#xE75C;" Content="Limpiar" Click="M_Limpiar_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Nodos" Style="{StaticResource RibbonGroupStyle}">
@@ -156,8 +156,16 @@
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="M_CargarNodos" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE707;" Content="Descargar nodos" Click="M_CargarNodos_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl x:Name="hcc_SelectedNode" Visibility="Collapsed" d:Visibility="Visible"  Header="Nodo seleccionado" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Vertical">
                                 <Button x:Name="M_DeseleccionarNodo" Style="{StaticResource RibbonButtonSmallStyle}" 
-                                    Tag="&#xE711;" Content="Quitar selección" Visibility="Collapsed" Click="M_DeseleccionarNodo_Click" />
+                                    Tag="&#xE711;" Content="Quitar selección" Click="M_DeseleccionarNodo_Click" />
+                                <Button x:Name="M_EliminarNodo" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE74D;" Content="Eliminar" Click="M_EliminarNodo_Click" />
                             </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
@@ -165,6 +173,31 @@
                         <StackPanel Orientation="Horizontal">
                             <mapcontrols:CapacitySlider Width="100" Height="72" ValueChanged="CapacitySlider_ValueChanged" />
                         </StackPanel>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl d:Visibility="Visible" x:Name="TnetFileMenuHeaderedContentControl" Header="Archivo" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="M_LoadFile" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                        Tag="&#xE8E5;" Content="Abrir" Click="M_LoadFile_Click" />
+                            <Button x:Name="M_SaveBig__ShowWhenNoFileOpened" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                        Tag="&#xE74E;" Content="Guardar" Click="M_Save_Click" />
+                            <StackPanel x:Name="StackPanel__ShowWhenFileOpened" Visibility="Collapsed" d:Visibility="Visible" Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal">
+                                    <Controls:OpenedFileTag Width="190" MaxWidth="190" Margin="5" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Vertical">
+                                        <Button x:Name="M_Save" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                        Tag="&#xE74E;" Content="Guardar" Click="M_Save_Click" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Vertical">
+                                        <Button x:Name="M_SaveAs" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                        Tag="&#xEA35;" Content="Guardar como" Click="M_SaveAs_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button x:Name="M_Commit" Visibility="Collapsed" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                        Tag="&#xE898;" Content="Consolidar" Click="M_Commit_Click" />
+                        </StackPanel>                        
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
