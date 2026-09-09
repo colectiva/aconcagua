@@ -35,6 +35,7 @@ namespace Aconcagua.Views.Via.Panel {
             _viaService = Aconcagua.App.ServiceProvider.GetService<ViaService>()!;
             _viaLocalController = Aconcagua.App.ServiceProvider.GetService<ViaLocalController>()!;
             _paginator
+                .PageSize(8)
                 .Loader(async (page, size) => {
                     var p = new Page<Models.Map.Via>();
                     await tq.RunTaskAsync("Descargando información de vías", async (p1, t) => {

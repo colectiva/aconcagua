@@ -33,6 +33,8 @@ namespace Aconcagua.Services.Map.Impl {
         public event MouseEventHandler? MouseMove;
         public event KeyEventHandler? PreviewKeyDown;
         public event MapZoomChanged? MapZoomChanged;
+        public event MouseButtonEventHandler? PreviewMouseLeftButtonUp;
+        public event MouseButtonEventHandler? PreviewMouseRightButtonUp;
 
         public MapServiceImpl() {
         }
@@ -62,6 +64,16 @@ namespace Aconcagua.Services.Map.Impl {
             Map.MouseDoubleClick += Map_MouseDoubleClick;
             Map.MouseMove += Map_MouseMove;
             Map.PreviewKeyDown += Map_PreviewKeyDown;
+            Map.PreviewMouseLeftButtonUp += Map_PreviewMouseLeftButtonUp;
+            Map.PreviewMouseRightButtonUp += Map_PreviewMouseRightButtonUp;
+        }
+
+        private void Map_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e) {
+            PreviewMouseRightButtonUp?.Invoke(sender, e);
+        }
+
+        private void Map_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
+            PreviewMouseLeftButtonUp?.Invoke(sender, e);
         }
 
         private void Map_OnMapZoomChanged1() {

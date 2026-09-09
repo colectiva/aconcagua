@@ -90,6 +90,8 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         }
         public event EventHandler<bool>? OnCreationModeStateChanged;
 
+        private bool _isDraggingNode = false;
+        private ManageablePoint? _draggedPoint = null;
 
         public PointLocalManagerImpl() {
             this._pointService = Aconcagua.App.ServiceProvider.GetService<PointService>()!;
@@ -105,6 +107,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             this._mapService.MapZoomChanged += _mapService_MapZoomChanged;
 
         }
+
 
         private void _mapService_MapZoomChanged() {
             bool isCompactMode = _mapService.Map.Zoom < 16;
@@ -148,6 +151,33 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         }
 
         private void _mapService_MouseMove(object sender, MouseEventArgs e) {
+
+            var mousePos = e.GetPosition(_mapService.Map);
+            var mouseLatLng = _mapService.Map.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
+            if (_isDraggingNode && _draggedPoint != null) {
+
+                _draggedPoint.Data.Latitude = mouseLatLng.Lat;
+                _draggedPoint.Data.Longitude = mouseLatLng.Lng;
+                _draggedPoint.Marker.Position = mouseLatLng;
+
+                foreach (var nav in _draggedPoint.Navigables) {
+                    UpdateRouteVisual(nav.Route, mouseLatLng, new PointLatLng(nav.Data.TargetNode.Latitude, nav.Data.TargetNode.Longitude));
+                }
+                foreach (var walk in _draggedPoint.Walkables) {
+                    UpdateRouteVisual(walk.Route, mouseLatLng, new PointLatLng(walk.Data.Target.Latitude, walk.Data.Target.Longitude));
+                }
+
+                var incoming = GetIncomingEdges(_draggedPoint.Data.Id);
+                foreach (var incNav in incoming.Navigables) {
+                    UpdateRouteVisual(incNav.Edge.Route, new PointLatLng(incNav.Origin.Data.Latitude, incNav.Origin.Data.Longitude), mouseLatLng);
+                }
+                foreach (var incWalk in incoming.Walkables) {
+                    UpdateRouteVisual(incWalk.Edge.Route, new PointLatLng(incWalk.Origin.Data.Latitude, incWalk.Origin.Data.Longitude), mouseLatLng);
+                }
+
+                return;
+            }
+
             if (!CreationMode || Selected == null) {
                 ClearDynamicRoute();
                 return;
@@ -156,18 +186,17 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             var color = (_viaLocalController.Current?.IsNavigable ?? true) ? System.Windows.Media.Brushes.Cyan : System.Windows.Media.Brushes.Yellow;
             var text = (_viaLocalController.Current?.IsNavigable ?? true) ? $" · C:{this.Capacity}" : "";
 
-
-            var mousePos = e.GetPosition(_mapService.Map);
-            var mouseLatLng = _mapService.Map.FromLocalToLatLng((int)mousePos.X, (int)mousePos.Y);
+            var mousePosCreation = e.GetPosition(_mapService.Map);
+            var mouseLatLngCreation = _mapService.Map.FromLocalToLatLng((int)mousePosCreation.X, (int)mousePosCreation.Y);
             var originLatLng = new PointLatLng(Selected.Data.Latitude, Selected.Data.Longitude);
 
-            this.MapDistance = new Distance(GeoCalculator.GetDistance(originLatLng, mouseLatLng));
+            this.MapDistance = new Distance(GeoCalculator.GetDistance(originLatLng, mouseLatLngCreation));
             var distanceText = this.MapDistance.ToString();
 
             if (_dynamicRoute != null) _mapService.Map.Markers.Remove(_dynamicRoute);
             if (_distanceMarker != null) _mapService.Map.Markers.Remove(_distanceMarker);
 
-            _dynamicRoute = new GMapRoute(new List<PointLatLng> { originLatLng, mouseLatLng }) {
+            _dynamicRoute = new GMapRoute(new List<PointLatLng> { originLatLng, mouseLatLngCreation }) {
                 Shape = new System.Windows.Shapes.Path {
                     Stroke = color,
                     StrokeThickness = 2,
@@ -177,7 +206,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 ZIndex = 20
             };
 
-            _distanceMarker = new GMapMarker(mouseLatLng) {
+            _distanceMarker = new GMapMarker(mouseLatLngCreation) {
                 Shape = new System.Windows.Controls.Border {
                     Background = System.Windows.Media.Brushes.Black,
                     Padding = new System.Windows.Thickness(4, 2, 4, 2),
@@ -196,6 +225,19 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             _mapService.Map.Markers.Add(_dynamicRoute);
             _mapService.Map.Markers.Add(_distanceMarker);
         }
+
+
+        private void UpdateRouteVisual(GMapRoute route, PointLatLng origin, PointLatLng target) {
+            if (route == null) return;
+
+            route.Points.Clear();
+            route.Points.Add(origin);
+            route.Points.Add(target);
+
+            _mapService.Map.Markers.Remove(route);
+            _mapService.Map.Markers.Add(route);
+        }
+
         private void ClearDynamicRoute() {
             if (_dynamicRoute != null) {
                 _mapService.Map.Markers.Remove(_dynamicRoute);
@@ -306,8 +348,141 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         }
 
 
+        private async Task FinishDraggingAsync(ManageablePoint mp) {
+            long nodeId = mp.Data.Id;
+            var nodeLatLng = new PointLatLng(mp.Data.Latitude, mp.Data.Longitude);
+
+            foreach (var nav in mp.Navigables) {
+                var targetLatLng = new PointLatLng(nav.Data.TargetNode.Latitude, nav.Data.TargetNode.Longitude);
+                nav.Data.Distance = GeoCalculator.GetDistance(nodeLatLng, targetLatLng) * 1000;
+            }
+            foreach (var walk in mp.Walkables) {
+                var targetLatLng = new PointLatLng(walk.Data.Target.Latitude, walk.Data.Target.Longitude);
+                walk.Data.Distance = GeoCalculator.GetDistance(nodeLatLng, targetLatLng) * 1000;
+            }
+
+            var incoming = GetIncomingEdges(nodeId);
+            foreach (var incNav in incoming.Navigables) {
+                var originLatLng = new PointLatLng(incNav.Origin.Data.Latitude, incNav.Origin.Data.Longitude);
+                incNav.Edge.Data.Distance = GeoCalculator.GetDistance(originLatLng, nodeLatLng) * 1000;
+            }
+            foreach (var incWalk in incoming.Walkables) {
+                var originLatLng = new PointLatLng(incWalk.Origin.Data.Latitude, incWalk.Origin.Data.Longitude);
+                incWalk.Edge.Data.Distance = GeoCalculator.GetDistance(originLatLng, nodeLatLng) * 1000;
+            }
+
+            await _tqs.RunTaskAsync("Guardando nueva ubicación", async (progress, token) => {
+                if (nodeId > 0) {
+                    await _tqs.RunTaskAsync("Actualizando nodo en el servidor", async (p1, t) => {
+                        await _pointService.Edit(nodeId, new PointUpdateRequest {
+                            Latitude = mp.Data.Latitude,
+                            Longitude = mp.Data.Longitude
+                        })
+                        .ReportProgress(p1)
+                        .WithCancellation(token)
+                        .RunAsync();
+                        p1.Report(100);
+                        await Task.Delay(1);
+                    });
+                }
+
+                progress.Report(20);
+                await Task.Delay(1);
+
+                // Actualizar aristas SALIENTES del server
+                var navs = mp.Navigables.Where(n => n.Data.Id > 0);
+                double tn = navs.Count();
+                double c1 = 0;
+                foreach (var nav in navs) {
+                    await _tqs.RunTaskAsync($"Actualizando aristas navegables salientes ({++c1}/{tn})", async (p1, t) => {
+                        await _pointService
+                            .UpdateNavigableDistance(nav.Data.Id, nav.Data.Distance)
+                            .WithCancellation(t)
+                            .ReportProgress(p1)
+                            .RunAsync();
+                        p1.Report(100);
+                        await Task.Delay(1);
+                    });
+                    progress.Report((int)Math.Round(20 + 20 * (c1 / tn)));
+                    await Task.Delay(1);
+                }
+
+                var walks = mp.Walkables.Where(w => w.Data.Id > 0);
+                double tw = walks.Count();
+                double c2 = 0;
+                foreach (var walk in walks) {
+                    await _tqs.RunTaskAsync($"Actualizando aristas terrestres salientes ({++c2}/{tw})", async (p1, t) => {
+                        await _pointService
+                            .UpdateWalkableDistance(walk.Data.Id, walk.Data.Distance)
+                            .WithCancellation(t)
+                            .ReportProgress(p1)
+                            .RunAsync();
+                        p1.Report(100);
+                        await Task.Delay(1);
+                    });
+                    progress.Report((int)Math.Round(40 + 20 * (c2 / tw)));
+                    await Task.Delay(1);
+                }
+
+                var innavs = incoming.Navigables.Where(n => n.Edge.Data.Id > 0);
+                double inn = innavs.Count();
+                double c3 = 0;
+                foreach (var incNav in innavs) {
+                    await _tqs.RunTaskAsync($"Actualizando aristas navegables entrantes ({++c3}/{inn})", async (p1, t) => {
+                        await _pointService
+                            .UpdateNavigableDistance(incNav.Edge.Data.Id, incNav.Edge.Data.Distance)
+                            .WithCancellation(t)
+                            .ReportProgress(p1)
+                            .RunAsync();
+                        p1.Report(100);
+                        await Task.Delay(1);
+                    });
+                    progress.Report((int)Math.Round(60 + 20 * (c3 / inn)));
+                    await Task.Delay(1);
+                }
+                var inws = incoming.Walkables.Where(w => w.Edge.Data.Id > 0);
+                double inw = inws.Count();
+                double c4 = 0;
+                foreach (var incWalk in inws) {
+                    await _tqs.RunTaskAsync($"Actualizando aristas navegables entrantes ({++c4}/{inw})", async (p1, t) => {
+                        await _pointService
+                            .UpdateWalkableDistance(incWalk.Edge.Data.Id, incWalk.Edge.Data.Distance)
+                            .WithCancellation(t)
+                            .ReportProgress(p1)
+                            .RunAsync();
+                        p1.Report(100);
+                        await Task.Delay(1);
+                    });
+                    progress.Report((int)Math.Round(80 + 20 * (c4 / inw)));
+                    await Task.Delay(1);
+                }
+            });
+        }
+
+
         private async void OnPointLeftClicked(object sender, MouseButtonEventArgs e, ManageablePoint mp) {
             e.Handled = true;
+            this._mapService.Map.Focus();
+
+            if (e.ClickCount == 2) {
+                if (_isDraggingNode && _draggedPoint?.Data.Id == mp.Data.Id) {
+                    // Estaba arrastrándose -> Lo soltamos
+                    var mpToSave = _draggedPoint;
+
+                    _isDraggingNode = false;
+                    _draggedPoint = null;
+
+                    // Llamada para recalcular distancias y guardar
+                    _ = FinishDraggingAsync(mpToSave);
+
+                } else if (!this.CreationMode) {
+                    // No estaba arrastrándose -> Lo agarramos (solo si no estamos creando rutas)
+                    _isDraggingNode = true;
+                    _draggedPoint = mp;
+                    this.Selected = mp;
+                }
+                return;
+            }
 
             // Deseleccionar
             if (this.Selected?.Data.Id == mp.Data.Id) {
@@ -315,7 +490,6 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 return;
             }
 
-            this._mapService.Map.Focus();
 
             // Seleccionar
             if (this.Selected == null || !this.CreationMode) {
@@ -438,6 +612,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 Points[downloaded.Id] = mp;
 
                 mp.Marker.Shape.PreviewMouseLeftButtonDown += (sender, e) => OnPointLeftClicked(sender, e, mp);
+                
 
                 return mp;
             });
@@ -752,6 +927,13 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         }
 
 
+        private void StopDragging() {
+            if (_isDraggingNode && _draggedPoint != null) {
+                _draggedPoint.Marker.Shape.ReleaseMouseCapture();
+                _isDraggingNode = false;
+                _draggedPoint = null;
+            }
+        }
 
     }
 }

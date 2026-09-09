@@ -98,5 +98,22 @@ namespace Aconcagua.Services.Map.Impl {
                 .Json().Debug();
         }
 
+
+        public ApiRequest<object, object> UpdateNavigableDistance(long id, double distance) {
+            return _apiService
+                .Patch<object>($"/maps/edges/n/{id}")
+                .SetPayload(new EdgeDistanceUpdateRequest { Distance = distance })
+                .Json().Debug()
+                .ExpectNoContent();
+        }
+
+        public ApiRequest<object, object> UpdateWalkableDistance(long id, double distance) {
+            return _apiService
+                .Patch<object>($"/maps/edges/w/{id}")
+                .SetPayload(new EdgeDistanceUpdateRequest { Distance = distance })
+                .Json().Debug()
+                .ExpectNoContent();
+        }
+
     }
 }
