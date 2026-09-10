@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <None Remove="Assets\favicon.ico" />
+    <None Remove="Assets\tnet.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,6 +21,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\favicon.ico" />
+    <EmbeddedResource Include="Assets\tnet.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <Resource Include="Views\Core\Aconcagua.png" />
   </ItemGroup>
 

@@ -106,8 +106,12 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             this._mapService.PreviewKeyDown += Map_PreviewKeyDown;
             this._mapService.MapZoomChanged += _mapService_MapZoomChanged;
 
+
+
         }
 
+
+        
 
         private void _mapService_MapZoomChanged() {
             bool isCompactMode = _mapService.Map.Zoom < 16;

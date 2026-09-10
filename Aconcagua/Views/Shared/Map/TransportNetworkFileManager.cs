@@ -30,8 +30,16 @@ namespace Aconcagua.Views.Shared.Map {
         public event EventHandler<string>? FileOpened;
 
 
-        public TransportNetworkFileManager() { 
+        public TransportNetworkFileManager() {
+            Aconcagua.App.OnFileOpened += async (s, path) => {
+                await LoadStartupFile();
+            };
+        }
 
+        private async Task LoadStartupFile() {
+            if (!string.IsNullOrEmpty(Aconcagua.App.StartupFilePath)) {
+                await Import(Aconcagua.App.StartupFilePath);
+            }
         }
 
         public string generateSignature() {
