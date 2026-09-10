@@ -8,10 +8,13 @@ using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
+using Aconcagua.Views.Shared.Map.Impl;
 using Aconcagua.Views.Test;
 using Microsoft.Extensions.DependencyInjection;
 using System.Configuration;
 using System.Data;
+using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Windows;
 
@@ -22,8 +25,35 @@ namespace Aconcagua {
     public partial class App : Application {
         public static IServiceProvider ServiceProvider { get; private set; }
 
+        private static string? _startupFilePath;
+        public static string? StartupFilePath {
+            get { return _startupFilePath; }
+            set {
+                _startupFilePath = value;
+                if (!string.IsNullOrEmpty(value)) {
+                    App.OnFileOpened?.Invoke(null, value);
+                }
+            }
+        }
+
+        public static event EventHandler<string>? OnFileOpened;
+
         protected override void OnStartup(StartupEventArgs e) {
             base.OnStartup(e);
+
+            try {
+                FileExtensionAssociation.RegisterFileAssociation();
+            } catch (Exception ex) {
+                Debug.WriteLine($"Fallo al registrar extensión: {ex.Message}");
+            }
+
+            if (e.Args.Length > 0) {
+                string path = e.Args[0].Trim('"');
+
+                if (File.Exists(path)) {
+                    StartupFilePath = path;
+                }
+            }
 
             var services = new ServiceCollection();
 
@@ -42,8 +72,9 @@ namespace Aconcagua {
             services.AddSingleton<RouteLocalRepository>();
             services.AddSingleton<MarkerDesignRepository>();
             services.AddSingleton<ViaLocalController>();
-            services.AddSingleton<PointLocalManager>();
+            services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
+            services.AddSingleton<TransportNetworkFileManager>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
 
             // 3. Registrar el resto de los servicios. 
@@ -88,9 +119,20 @@ namespace Aconcagua {
 
             ServiceProvider = services.BuildServiceProvider();
 
-            // 3. Mostrar la ventana principal resuelta por el contenedor
+
             var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
+
+            var fileManager = ServiceProvider.GetRequiredService<TransportNetworkFileManager>();
+
+            if (e.Args.Length > 0) {
+                string path = e.Args[0].Trim('"');
+
+                if (File.Exists(path)) {
+                    StartupFilePath = path;
+                }
+            }
+
         }
     }
 

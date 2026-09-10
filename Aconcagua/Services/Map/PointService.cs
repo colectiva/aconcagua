@@ -13,5 +13,10 @@ namespace Aconcagua.Services.Map {
         ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndNavigable(long originId, NavigablePointRequest request);
         ApiRequest<Point, Point> ConnectWalkable(long originId, WalkableConnectionRequest request);
         ApiRequest<NavigablePointResponse, NavigablePointResponse> CreatePointAndWalkable(long originId, WalkablePointRequest request);
+        ApiRequest<List<Point>, List<Point>> FindInArea(double n, double s, double w, double e);
+        ApiRequest<List<Point>, List<Point>> BulkLoad(TnetFile tnetFile);
+
+        ApiRequest<object, object> UpdateNavigableDistance(long id, double distance);
+        ApiRequest<object, object> UpdateWalkableDistance(long id, double distance);
     }
 }

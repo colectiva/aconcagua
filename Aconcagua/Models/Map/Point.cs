@@ -3,6 +3,10 @@ using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Map {
 
+    public class EdgeDistanceUpdateRequest {
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+    }
     public class Navigable {
         [JsonPropertyName("depth")]
         public double Depth { get; set; }
@@ -59,7 +63,9 @@ namespace Aconcagua.Models.Map {
     }
 
     public class PointUpdateRequest {
+        [JsonPropertyName("latitude")]
         public double Latitude { get; set; }
+        [JsonPropertyName("longitude")]
         public double Longitude { get; set; }
         public PointUpdateRequest() { }
     }

@@ -52,8 +52,8 @@
                                 <MenuItem Header="Propiedades" x:Name="PropertiesItem" IsEnabled="False" />
                             </ContextMenu>
                         </Border.ContextMenu>
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" 
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Text="{Binding PrettyName}" 
                                    FontSize="12" 
                                    Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
                                    TextTrimming="CharacterEllipsis" />
