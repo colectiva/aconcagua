@@ -12,16 +12,16 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <Border Background="WhiteSmoke" BorderBrush="#676767" BorderThickness="1" CornerRadius="2">
-        <Grid Margin="10,5" VerticalAlignment="Center">
+    <Border Background="WhiteSmoke" BorderBrush="#60000000" BorderThickness="0.5" CornerRadius="3">
+        <Grid Margin="3" VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Foreground="#676767" FontFamily="Segoe MDL2 Assets" Text="&#xE7C3;" FontSize="12" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" x:Name="txtFileName" Text="(Ningún archivo abierto)" Foreground="Black" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="5,0" VerticalAlignment="Center" />
-            <Button Grid.Column="2" x:Name="btnCloseFile" Click="btnCloseFile_Click" Style="{StaticResource IconButtonStyle}" Foreground="#676767" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="12" Margin="5,0" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="0" Foreground="#676767" FontFamily="Segoe MDL2 Assets" Text="&#xE7C3;" FontSize="14.5" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" x:Name="txtFileName" Text="(Ningún archivo abierto)" Foreground="Black" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="3,0" VerticalAlignment="Center" />
+            <Button Grid.Column="2" x:Name="btnCloseFile" Click="btnCloseFile_Click" Style="{StaticResource IconButtonStyle}" Foreground="#676767" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" FontSize="14.5" Margin="3,0" VerticalAlignment="Center" />
         </Grid>
     </Border>
 </UserControl>

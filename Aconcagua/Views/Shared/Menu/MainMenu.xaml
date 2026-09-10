@@ -43,8 +43,8 @@
                                     <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RibbonTabHoverBackground}" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RibbonTabSelectedBackground}" />
-                                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="#f0f0f0" />
+                                    <Setter TargetName="TabBorder" Property="Background" Value="#FFFFFF" />
+                                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="#FFFFFF" />
                                     <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,1,0,0" />
 
                                     <Setter Property="Foreground" Value="{StaticResource RibbonTabSelectedBorder}" />
@@ -60,7 +60,7 @@
 
             <Style x:Key="RibbonTabControlStyle" TargetType="TabControl">
                 <Setter Property="Padding" Value="0" />
-                <Setter Property="Background" Value="#f0f0f0" />
+                <Setter Property="Background" Value="#FFFFFF" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="TabControl">
@@ -136,13 +136,7 @@
                             <Button x:Name="M_ZoomIn" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE8A3;" Content="Acercar" Click="M_ZoomIn_Click" />
                             <Button x:Name="M_ZoomOut" Style="{StaticResource RibbonButtonSmallStyle}" 
-                                    Tag="&#xE71F;" Content="Acercar" Click="M_ZoomOut_Click" />
-                        </StackPanel>
-                    </HeaderedContentControl>
-                    <HeaderedContentControl Header="Acciones" Style="{StaticResource RibbonGroupStyle}">
-                        <StackPanel Orientation="Vertical">
-                            <Button x:Name="M_Limpiar" Style="{StaticResource RibbonButtonLargeStyle}" 
-                                    Tag="&#xE75C;" Content="Limpiar" Click="M_Limpiar_Click" />
+                                    Tag="&#xE71F;" Content="Alejar" Click="M_ZoomOut_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Nodos" Style="{StaticResource RibbonGroupStyle}">
@@ -156,6 +150,8 @@
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="M_CargarNodos" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE707;" Content="Descargar nodos" Click="M_CargarNodos_Click" />
+                                <Button x:Name="M_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE75C;" Content="Limpiar" Click="M_Limpiar_Click" />
                             </StackPanel>
                         </StackPanel>
                     </HeaderedContentControl>
@@ -222,8 +218,6 @@
                                     Tag="&#xE916;" Content="Itinerarios" Click="TP_Itinerarios_Administrar_Click" />
                                 <Button x:Name="TP_Rutas_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xF003;" Content="Recorridos" Click="TP_Rutas_Administrar_Click" />
-                            </StackPanel>
-                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="TP_Vias_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE7E3;" Content="Vías" Click="TP_Vias_Administrar_Click" />
                             </StackPanel>
