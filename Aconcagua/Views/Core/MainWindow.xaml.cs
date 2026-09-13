@@ -4,6 +4,7 @@ using Aconcagua.Services.Api;
 using Aconcagua.Services.Map;
 using Aconcagua.Views;
 using Aconcagua.Views.Dock;
+using Aconcagua.Views.Shared;
 using Aconcagua.Views.Shared.Map;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,24 +17,29 @@ namespace Aconcagua {
         private readonly MapFunService _funService;
         private readonly MapService _mapService;
         private readonly TaskQueueService _taskQueueService;
+        private readonly MainTabService mainTabService;
 
         TextBlock LoggableWindow.LogText => this.LogText;
+        private bool l1 { get; set; } = false;
 
         public MainWindow(
             MapService mapService,
             MarkerDesignRepository markerRepository,
             MapFunService fs,
-            TaskQueueService taskQueueService
+            TaskQueueService taskQueueService,
+            MainTabService _mainTabService
         ) {
             InitializeComponent();
             _mapService = mapService;
             _mapService.Init(MapControl);
             _funService = fs;
+            mainTabService = _mainTabService;
             s = new StatusLogger(this);
             _markerRepository = markerRepository;
             _taskQueueService = taskQueueService;
             //_mos.OnGroupsChanged += (s, e) => RebuildLayersMenu();
             this.TaskProgressGrid.DataContext = _taskQueueService;
+            mainTabService.Init(this.MainTabControl);
         }
 
 
@@ -107,7 +113,10 @@ namespace Aconcagua {
         }
 
         private async void MapControl_Loaded(object sender, RoutedEventArgs e) {
-            OpenLoginModal();
+            if (!l1) {
+                OpenLoginModal();
+                l1 = true;
+            }
         }
 
 

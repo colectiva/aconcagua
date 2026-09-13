@@ -5,10 +5,11 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Aconcagua.Views.Security {
 
-    public partial class UserWindow : Window, INotifyPropertyChanged {
+    public partial class UserWindow : UserControl, INotifyPropertyChanged {
         private readonly SecurityService _securityService;
         private User _currentUser;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
@@ -29,7 +30,7 @@ namespace Aconcagua.Views.Security {
             _securityService = Aconcagua.App.ServiceProvider.GetService<SecurityService>()!;
             this.CurrentUser = current;
 
-            this.DataContext = this;
+            DataContext = this;
             MisAuthorities.CollectionChanged += async (s, e) => {
                 if (CurrentUser == null) return;
 

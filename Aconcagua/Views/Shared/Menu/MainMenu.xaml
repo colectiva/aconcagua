@@ -284,6 +284,10 @@
                                     Tag="&#xE8A9;" Content="Procesos" Click="U_Tareas_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
+                    <HeaderedContentControl Header="Prueba" Style="{StaticResource RibbonGroupStyle}">
+                        <Button x:Name="U_Test1" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8A9;" Content="Nueva pestaña" Click="U_Test1_Click" />
+                    </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
         </TabControl>

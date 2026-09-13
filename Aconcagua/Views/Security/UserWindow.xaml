@@ -1,4 +1,4 @@
-﻿<Window x:Class="Aconcagua.Views.Security.UserWindow"
+﻿<UserControl x:Class="Aconcagua.Views.Security.UserWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,8 +6,7 @@
         xmlns:local="clr-namespace:Aconcagua.Views.Security"
         xmlns:ctrl="clr-namespace:Aconcagua.Views.Shared.Controls"
         mc:Ignorable="d"
-        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Permisos" Height="350" Width="500">
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
 
     <ScrollViewer>
         <WrapPanel Margin="5,5">
@@ -78,4 +77,4 @@
             </GroupBox>
         </WrapPanel>
     </ScrollViewer>
-</Window>
+</UserControl>
