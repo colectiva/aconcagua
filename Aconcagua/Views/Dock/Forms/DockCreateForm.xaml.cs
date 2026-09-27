@@ -15,6 +15,7 @@ namespace Aconcagua.Views.Controls {
         private PointLatLng _position { get; set; }
         private readonly AuthService _authService;
         private readonly DockService _dockService;
+        private readonly MarkerDesignRepository _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
         private readonly ViaLocalController _viaLocalController;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
@@ -89,7 +90,7 @@ namespace Aconcagua.Views.Controls {
                         if (x == null) {
                             Debug.WriteLine("MUELLE NUEVO ES NULL!");
                         }
-                        Debug.WriteLine($"MUELLE: {x.Name}");
+                        _markerDesignRepository.AddOrUpdate(x);
                         OnSaveSuccess?.Invoke(this, x);
                     })
                     .Error(err => {

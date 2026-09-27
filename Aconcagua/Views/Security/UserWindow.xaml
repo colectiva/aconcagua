@@ -7,15 +7,21 @@
         xmlns:ctrl="clr-namespace:Aconcagua.Views.Shared.Controls"
         mc:Ignorable="d"
         Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        Title="Permisos" Height="350" Width="500">
+        Title="Permisos" Height="450" Width="500">
 
     <ScrollViewer>
         <WrapPanel Margin="5,5">
 
             <GroupBox Header="Mapa" Margin="5,5" Padding="5,0" MinWidth="200">
                 <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Map.Viewer" ToolTip="Allor" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Ver red de transporte
+                    </ctrl:AuthorityCheckBox>
                     <ctrl:AuthorityCheckBox Permission="Map.Editor" ToolTip="Allor" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Editar el mapa
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Map.Consolidate" ToolTip="Allor" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Editar red por lotes
                     </ctrl:AuthorityCheckBox>
                     <ctrl:AuthorityCheckBox Permission="Dock.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Administrar muelles
@@ -73,6 +79,20 @@
                     </ctrl:AuthorityCheckBox>
                     <ctrl:AuthorityCheckBox Permission="Company.Delete" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
                         Eliminar
+                    </ctrl:AuthorityCheckBox>
+                </WrapPanel>
+            </GroupBox>
+
+            <GroupBox Header="Copias de seguridad" Margin="5,5" MinWidth="200" Padding="5,0">
+                <WrapPanel>
+                    <ctrl:AuthorityCheckBox Permission="Backup.Manage" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Administrar copias de seguridad
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Backup.Start" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Iniciar copias de seguridad
+                    </ctrl:AuthorityCheckBox>
+                    <ctrl:AuthorityCheckBox Permission="Backup.Download" Margin="5,5,25,5" Authorities="{Binding MisAuthorities}">
+                        Descargar copias de seguridad
                     </ctrl:AuthorityCheckBox>
                 </WrapPanel>
             </GroupBox>

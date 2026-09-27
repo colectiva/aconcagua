@@ -154,7 +154,7 @@ namespace Aconcagua.Models.Api {
             }
             if(this._token != null) 
                 req._token = this._token;
-
+            req._log = this._log;
             return req
                 .WithCancellation(this._cancellationToken)
                 .ReportProgress(this._progress);
@@ -209,6 +209,7 @@ namespace Aconcagua.Models.Api {
 
         public async Task RunAsync() {
             try {
+                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {BuildUrl()}");
                 using var requestMessage = new HttpRequestMessage(
                     Method,
                     BuildUrl()
@@ -220,7 +221,6 @@ namespace Aconcagua.Models.Api {
                 }
 
                 // Request log
-                if (_log) System.Diagnostics.Debug.WriteLine($"\n---> {Method.Method} {BuildUrl()}");
                 if (Payload != null) {
                     requestMessage.Content = JsonContent.Create(Payload);
                     if (_log) System.Diagnostics.Debug.WriteLine($"---> Body: {JsonSerializer.Serialize(Payload)}");

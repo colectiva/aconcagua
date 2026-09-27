@@ -12,13 +12,10 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Imagen de fondo (pasa por detrás de la barra) -->
             <Image Grid.Row="0" Source="/Views/Core/Aconcagua.png" Stretch="UniformToFill" />
 
-            <!-- Barra de título personalizada (Oscura y 60% transparente) -->
             <Grid Grid.Row="0" VerticalAlignment="Top" Height="30" Background="#A0000000" MouseLeftButtonDown="BarraTitulo_MouseLeftButtonDown">
                 <TextBlock Text="Versión" Foreground="White" VerticalAlignment="Center" Margin="10,0" />
-                <!-- Botón de cerrar opcional para la nueva barra -->
                 <Button Content="&#xE711;" HorizontalAlignment="Right" Width="30" Background="Transparent" Foreground="White" FontFamily="Segoe MDL2 Assets" BorderThickness="0" Click="Cerrar_Click"/>
             </Grid>
 

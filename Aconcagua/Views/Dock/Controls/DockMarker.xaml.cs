@@ -40,6 +40,13 @@ namespace Aconcagua.Views.Controls {
             TxtName.Text = dock.Name;
             MenuId.Header = $"Id: {dock.Id}";
             MenuTitle.Header = dock.Name;
+            if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)) {
+                StopoversList.Visibility = Visibility.Visible;
+                StopoversList.ItemsSource = new List<string> { "00:34:00", "01:15:00" };
+
+                SchedulesList.Visibility = Visibility.Visible;
+                SchedulesList.ItemsSource = new List<string> { "10:30", "14:45" };
+            }
         }
 
         public void setFirstStopover() {

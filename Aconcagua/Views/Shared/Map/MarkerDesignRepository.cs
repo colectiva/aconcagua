@@ -127,7 +127,8 @@ namespace Aconcagua.Views.Shared.Map {
             var markerControl = new DockMarker(dock);
             var marker = new GMapMarker(dock.Position) {
                 Shape = markerControl,
-                Offset = new System.Windows.Point(-6, -6)
+                Offset = new System.Windows.Point(-6, -6),
+                ZIndex = 25
             };
             markerControl.OnEditRequested += async (_s, selectedDock) => {
                 var editWindow = new DockEditWindow(selectedDock) {

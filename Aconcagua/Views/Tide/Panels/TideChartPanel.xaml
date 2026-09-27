@@ -1,0 +1,35 @@
+﻿<UserControl x:Class="Aconcagua.Views.Tide.Panels.TideChartPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Tide.Panels"
+             mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
+                xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+               d:Height="250" d:Width="320">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <shared:PanelHeader x:Name="ph" Grid.Row="0" Title="Mareas" Panel="R1" />
+            <lvc:CartesianChart 
+                BorderThickness="1" Margin="5"
+                BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                x:Name="Chart"
+                ZoomMode="X"
+                Grid.Row="1">
+            </lvc:CartesianChart>
+
+        </Grid>
+
+    </Grid>
+</UserControl>

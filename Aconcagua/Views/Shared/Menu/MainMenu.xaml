@@ -251,6 +251,16 @@
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>
+            <TabItem Header="Clima" x:Name="Weather" Style="{StaticResource OfficeTabItemStyle}">
+                <StackPanel Orientation="Horizontal" Margin="8,4">
+                    <HeaderedContentControl Header="Estaciones hidrológicas" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Vertical">
+                            <Button x:Name="C_UpdateNSs" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE71D;" Content="Administrar" Click="C_UpdateNSs_Click" />
+                        </StackPanel>
+                    </HeaderedContentControl>
+                </StackPanel>
+            </TabItem>
             <TabItem Header="Seguridad" x:Name="Users" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
                     <HeaderedContentControl Header="Usuarios" Style="{StaticResource RibbonGroupStyle}">

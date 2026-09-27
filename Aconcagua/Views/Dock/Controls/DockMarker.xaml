@@ -8,6 +8,7 @@
              Cursor="Hand"
              MouseEnter="UserControl_MouseEnter"
              MouseLeave="UserControl_MouseLeave"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              MouseDown="UserControl_MouseDown"
              
              >
@@ -49,7 +50,7 @@
                             <Setter Property="Background" Value="#FFFFFFFF" />
                             <Setter Property="Effect">
                                 <Setter.Value>
-                                    <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.5" Direction="250" />
+                                    <DropShadowEffect BlurRadius="3" ShadowDepth="1" Opacity="0.7" Direction="250" />
                                 </Setter.Value>
                             </Setter>
                         </DataTrigger>
@@ -64,7 +65,7 @@
                             <Setter Property="Foreground" Value="White" />
                             <Setter Property="Effect">
                                 <Setter.Value>
-                                    <DropShadowEffect BlurRadius="2" ShadowDepth="0" Color="Black" Opacity="1" />
+                                    <DropShadowEffect BlurRadius="3" ShadowDepth="0.1" Color="Black" Opacity="1" />
                                 </Setter.Value>
                             </Setter>
                             <Style.Triggers>
@@ -76,36 +77,28 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <Border x:Name="StartingBadge" Visibility="Collapsed" Background="#E3F2FD" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="⏱ " FontSize="10" Foreground="#1976D2"/>
-                        <TextBlock Text="Inicio" FontSize="10" Foreground="#1976D2" FontWeight="SemiBold"/>
+                <Border x:Name="StartingBadge" Visibility="Collapsed" Background="White" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="2" Padding="4,0" Margin="0,0,0,2" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Inicio" FontSize="12" Padding="4,0,4,0" Foreground="#1976D2" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
-                <!-- Lista de Stopovers (Cartelitos dinámicos) -->
                 <ItemsControl x:Name="StopoversList" Visibility="Collapsed" Margin="0,4,0,0">
-                    
-
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <!-- Estilo de "Etiqueta/Badge" para cada Stopover -->
-                            <Border Background="#E3F2FD" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
+                            <Border Background="White" BorderBrush="#90CAF9" BorderThickness="1" CornerRadius="2" Padding="4,0" Margin="0,0,0,2" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="⏱ " FontSize="10" Foreground="#1976D2"/>
-                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="#1976D2" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding}" FontSize="12" Padding="4,0,4,0" Foreground="#1976D2" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <!-- Lista de Schedules -->
                 <ItemsControl x:Name="SchedulesList" Visibility="Collapsed" Margin="0,2,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#E8F5E9" BorderBrush="#81C784" BorderThickness="1" CornerRadius="4" Padding="4,2" Margin="0,0,0,2" HorizontalAlignment="Left">
+                            <Border Background="White" BorderBrush="#81C784" BorderThickness="1" CornerRadius="2" Padding="4,0" Margin="0,0,0,2" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🕒 " FontSize="10" Foreground="#2E7D32"/>
-                                    <TextBlock Text="{Binding}" FontSize="10" Foreground="#2E7D32" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding}" FontSize="12" Padding="4,0,4,0"  Foreground="#2E7D32" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>

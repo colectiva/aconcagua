@@ -14,6 +14,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
     public class ManageableNavigable {
         public Navigable Data { get; set; }
         public GMapRoute Route { get; set; }
+
     }
 
     public class ManageableWalkable {

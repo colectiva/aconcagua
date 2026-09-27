@@ -13,6 +13,7 @@ namespace Aconcagua.Views.Controls {
         private readonly AuthService _authService;
         private readonly DockService _dockService;
         private readonly ViaLocalController _viaLocalController;
+        private readonly MarkerDesignRepository _markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
 
         // Eventos para notificar a la ventana o vista contenedora
@@ -101,7 +102,10 @@ namespace Aconcagua.Views.Controls {
                 await _dockService
                     .Update(dock.Id, payload)
                     .Debug().WithCancellation(t).ReportProgress(p)
-                    .Ok(x => OnSaveSuccess?.Invoke(this, x))
+                    .Ok(x => {
+                        _markerDesignRepository.AddOrUpdate(x);
+                        OnSaveSuccess?.Invoke(this, x);
+                    })
                     .Error(e => ShowError(e.Message))
                     .RunAsync();
                 SetLoadingState(false);

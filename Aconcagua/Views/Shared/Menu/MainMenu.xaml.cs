@@ -34,7 +34,7 @@ namespace Aconcagua.Views.Shared.Menu {
         private readonly MarkerDesignRepository markerDesignRepository;
         private readonly PointLocalManagerImpl pointLocalManager;
         private readonly RouteLocalRepository routeLocalRepository;
-
+        private readonly NetworkStationLocalManager networkStationLocalManager = Aconcagua.App.ServiceProvider.GetService<NetworkStationLocalManager>()!;
         private readonly TransportNetworkFileManager transportNetworkFileManager = Aconcagua.App.ServiceProvider.GetService<TransportNetworkFileManager>()!;
 
         public MainMenu() {
@@ -351,6 +351,12 @@ namespace Aconcagua.Views.Shared.Menu {
             var mp = pointLocalManager.Selected;
             if (mp == null) return;
             await pointLocalManager.DeletePoint(mp);
+        }
+
+        private async void C_UpdateNSs_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                window.ShowPanelR0(new Aconcagua.Views.Tide.Panels.NetworkStationsPanel());
+            }
         }
     }
 }

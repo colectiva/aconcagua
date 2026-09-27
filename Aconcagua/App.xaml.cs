@@ -1,6 +1,8 @@
 ﻿using Aconcagua.Services.Api;
 using Aconcagua.Services.Api.Impl;
 using Aconcagua.Services.Classic;
+using Aconcagua.Services.Classic.Hydrology;
+using Aconcagua.Services.Classic.Hydrology.Impl;
 using Aconcagua.Services.Classic.Impl;
 using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
@@ -71,6 +73,7 @@ namespace Aconcagua {
             services.AddSingleton<ItineraryLocalRepository>();
             services.AddSingleton<RouteLocalRepository>();
             services.AddSingleton<MarkerDesignRepository>();
+            services.AddSingleton<NetworkStationLocalManager, NetworkStationLocalManagerImpl>();
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
@@ -87,6 +90,9 @@ namespace Aconcagua {
             services.AddHttpClient<SecurityService, SecurityServiceImpl>();
             services.AddHttpClient<ViaService, ViaServiceImpl>();
             services.AddHttpClient<PointService, PointServiceImpl>();
+            services.AddHttpClient<NetworkSourceService, NetworkSourceServiceImpl>();
+            services.AddHttpClient<NetworkStationService, NetworkStationServiceImpl>();
+            services.AddHttpClient<TideService, TideServiceImpl>();
 
             /* 
             // 1. Registrar servicios
