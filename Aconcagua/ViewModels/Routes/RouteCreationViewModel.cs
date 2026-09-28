@@ -59,6 +59,17 @@ namespace Aconcagua.ViewModels.Routes {
             }
         }
 
+        private Branch? _selectedBranch;
+        public Branch? SelectedBranch {
+            get => _selectedBranch;
+            set {
+                _selectedBranch = value;
+                if(value != null) this.StartTime = value.DepartureTime.ToTimeSpan();
+                OnPropertyChanged();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
         private bool _isSaving;
         public bool IsSaving {
             get => _isSaving;
@@ -92,8 +103,7 @@ namespace Aconcagua.ViewModels.Routes {
                 _itineraryURI: _itinerary.Id,
                 _description: Description,
                 _name: Name,
-                _availability: Availability,
-                _companyURI: SelectedCompany!.Id,
+                _branchId: SelectedBranch!.Id,
                 _startTime: TimeOnly.FromTimeSpan(StartTime)
             );
             await tq.RunTaskAsync("Creando recorrido", async (p, t) => {

@@ -82,6 +82,7 @@ namespace Aconcagua {
 
             // 3. Registrar el resto de los servicios. 
             services.AddHttpClient<BackupService, BackupServiceImpl>();
+            services.AddHttpClient<BranchService, BranchServiceImpl>();
             services.AddHttpClient<DockService, DockServiceImpl>();
             services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();

@@ -36,6 +36,9 @@ namespace Aconcagua.Services.Classic.Impl {
         public string BuildCompanyURI(int id) {
             return $"{_authService.BaseUrl}/api/companies/{id}";
         }
+        public string BuildBranchURI(int id) {
+            return $"{_authService.BaseUrl}/api/branches/{id}";
+        }
         public ApiRequest<RouteDto, Route> SpringFind(int id) {
             return api
                 .Get<RouteDto>($"/api/routes/{id}")
@@ -90,11 +93,10 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Post<RouteDto>("/api/routes/generate")
                 .SetPayload(new {
                     itineraryId = request.ItineraryId,
-                    companyId = request.CompanyId,
                     description = request.Description,
-                    availability = request.Availability,
                     name = request.Name,
-                    startTime = request.StartTime
+                    startTime = request.StartTime,
+                    branchId = request.BranchId
                 })
                 .Query(new { projection = "populated" })
                 .Debug()
@@ -106,10 +108,9 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Json()
                 .SetPayload(new {
                     itinerary = BuildItineraryURI(request.ItineraryId),
-                    company = BuildCompanyURI(request.CompanyId),
                     description = request.Description,
-                    availability = request.Availability,
-                    name = request.Name
+                    name = request.Name,
+                    branch = BuildBranchURI(request.BranchId)
                 })
                 .Debug()
                 .Query(new { projection = "populated" })

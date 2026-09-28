@@ -105,11 +105,13 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
+        [JsonIgnore]
         public string Availability { get; set; }
         [JsonPropertyName("itinerary")]
         public ItineraryDto Itinerary { get; set; }
-        [JsonPropertyName("company")]
+        [JsonPropertyName("branch")]
+        public BranchDto Branch { get; set; }
+        [JsonIgnore]
         public Company Company { get; set; }
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
@@ -125,7 +127,12 @@ namespace Aconcagua.Models.Classic {
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+        public Branch Branch { get; set; }
+        [Obsolete]
+        [JsonIgnore]
         public Availability Availability { get; set; }
+        [Obsolete]
+        [JsonIgnore]
         public Company Company { get; set; }
         public Itinerary Itinerary { get; set; }
         public DateTime CreatedAt { get; set; }
@@ -136,8 +143,9 @@ namespace Aconcagua.Models.Classic {
         public Route(RouteDto data) {
             Id = data.Id;
             Description = data.Description;
-            this.Availability = new Availability(data.Availability);
-            Company = data.Company;
+            //this.Availability = new Availability(data.Availability);
+            // Company = data.Company;
+            Branch = new Branch(data.Branch);
             Itinerary = new Itinerary(data.Itinerary);
             CreatedAt = data.CreatedAt;
             UpdatedAt = data.UpdatedAt;
@@ -158,10 +166,8 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
-        public string Availability { get; set; }
-        [JsonPropertyName("company")]
-        public int CompanyId { get; set; }
+        [JsonPropertyName("branchId")]
+        public int BranchId { get; set; }
         [JsonPropertyName("start_time")]
         public TimeOnly StartTime { get; set; }
 
@@ -170,17 +176,15 @@ namespace Aconcagua.Models.Classic {
         public RouteCreationRequest(
             int _itineraryURI,
             string _description,
-            Availability _availability,
-            int _companyURI,
             TimeOnly _startTime,
-            string _name
+            string _name,
+            int _branchId
         ): this() {
             ItineraryId = _itineraryURI;
             Description = _description;
-            Availability = _availability.ToString();
-            CompanyId = _companyURI;
             StartTime = _startTime;
             Name = _name;
+            BranchId = _branchId;
         }
 
 
@@ -191,27 +195,23 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
-        public string Availability { get; set; }
-        [JsonPropertyName("company")]
-        public int CompanyId { get; set; }
         [JsonPropertyName("itinerary")]
         public int ItineraryId { get; set; }
+        [JsonPropertyName("branchId")]
+        public int BranchId { get; set; }
 
         public RouteUpdateRequest() { }
 
         public RouteUpdateRequest(
             string _name,
             string _description,
-            Availability _availability,
-            int _companyURI,
-            int itineraryId
+            int itineraryId,
+            int branchId
         ) : this() {
             Name = _name;
             Description = _description;
-            Availability = _availability.ToString();
-            CompanyId = _companyURI;
             ItineraryId = itineraryId;
+            BranchId = branchId;
         }
 
 
