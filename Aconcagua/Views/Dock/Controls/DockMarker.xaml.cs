@@ -28,6 +28,7 @@ namespace Aconcagua.Views.Controls {
         public event EventHandler<Models.Classic.Dock> OnDeleteRequested;
         public event EventHandler<Models.Classic.Dock> OnManageStopoversRequested;
         public event EventHandler<Models.Classic.Dock> OnItineraryCreationRequested;
+        public event EventHandler<Models.Classic.Dock> OnBranchCreationRequested;
         public event EventHandler<Models.Classic.Dock> OnManageSchedulesRequested;
         private bool isFirstStopover = false;
         private readonly Dictionary<int, Stopover> _stopovers = new();
@@ -175,5 +176,8 @@ namespace Aconcagua.Views.Controls {
             OnCalculateTripRequested?.Invoke(this, DockData);
         }
 
+        private void CreateBranch_Click(object sender, RoutedEventArgs e) {
+            OnBranchCreationRequested?.Invoke(this, DockData);
+        }
     }
 }

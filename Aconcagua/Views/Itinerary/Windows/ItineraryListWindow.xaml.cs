@@ -115,48 +115,7 @@ namespace Aconcagua.Views.Itinerary {
                 await Delete(selected);
             }
         }
-
-        private void propertiesView_EditRequested(object sender, EventArgs e) {
-            var current = itineraryLocalRepository.current;
-            if (current == null) return;
-            Edit(current);
-        }
-
-        private async void propertiesView_DeleteRequested(object sender, EventArgs e) {
-            var current = itineraryLocalRepository.current;
-            if (current == null) return;
-            await Delete(current);
-        }
-
-        private async void propertiesView_ReloadStopoversRequested(object sender, EventArgs e) {
-            var current = itineraryLocalRepository.current;
-            if (current == null) return;
-            await itineraryLocalRepository.DownloadStopovers();
-
-        }
-
-        private async void NextPageBtn_Click(object sender, RoutedEventArgs e) {
-            await this.paginator.Next();
-        }
-
-        private async void PrevPageBtn_Click(object sender, RoutedEventArgs e) {
-            await this.paginator.Previous();
-
-        }
-
-        private async void LastPageBtn_Click(object sender, RoutedEventArgs e) {
-            await this.paginator.Last();
-
-        }
-
-        private async void FirstPageBtn_Click(object sender, RoutedEventArgs e) {
-            await this.paginator.First();
-
-        }
-
-        private void MenuItem_Click(object sender, RoutedEventArgs e) {
-
-        }
+               
 
         private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
             var current = itineraryLocalRepository.current;
@@ -173,8 +132,5 @@ namespace Aconcagua.Views.Itinerary {
             }
         }
 
-        private void PanelHeader_Close(object sender, RoutedEventArgs e) {
-
-        }
     }
 }

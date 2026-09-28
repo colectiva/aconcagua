@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace Aconcagua.Models.Classic.Hydrology {
     public class NetworkStation {
         [JsonProperty("id")]
-        public long Id { get; set; }
+        public int Id { get; set; }
         [JsonProperty("name")]
         public string Name { get; set; }
         [JsonProperty("latitude")]

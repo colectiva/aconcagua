@@ -15,5 +15,9 @@ namespace Aconcagua.Services.Classic {
         ApiRequest<RouteDto, Route> SpringDelete(int id);
         ApiRequest<ScheduleDto, Schedule> SpringCreateSchedule(int routeId, int dockId, TimeOnly time);
         ApiRequest<ScheduleDto, Schedule> SpringDeleteSchedule(int scheduleId);
+
+        ApiRequest<RouteConditionDto, RouteCondition> AddCondition(RouteConditionCreationRequest request);
+        ApiRequest<SpringRes<EmbeddedRouteCondition>, List<RouteCondition>> GetConditions(int routeId);
+        ApiRequest<RouteConditionDto, RouteCondition> DeleteCondition(int conditionId);
     }
 }

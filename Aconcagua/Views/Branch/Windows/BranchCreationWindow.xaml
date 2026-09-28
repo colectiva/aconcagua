@@ -1,0 +1,40 @@
+﻿<Window xmlns:Route="clr-namespace:Aconcagua.Views.Route"  x:Class="Aconcagua.Views.Branch.Windows.BranchCreationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Branch.Windows"
+        mc:Ignorable="d"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        xmlns:Company="clr-namespace:Aconcagua.Views.Company"
+        Title="Nuevo ramal" Width="330">
+    <Grid Margin="10,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <TextBlock Margin="0,5,0,0" Text="{Binding ItineraryText}" />
+            <TextBlock Margin="0,5,0,0">Nombre:</TextBlock>
+            <xctk:WatermarkTextBox x:Name="nameTxt" Watermark="Ej.: Recorrido 456-1"
+               TextWrapping="Wrap" 
+               AcceptsReturn="True"
+               Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+               VerticalScrollBarVisibility="Auto"
+               Grid.Row="1" Margin="0,5" />
+            <Route:AvailabilitySelector Value="{Binding Availability, Mode=TwoWay}" Margin="0,5" />
+
+            <TextBlock Margin="0,5,0,0">Hora de inicio:</TextBlock>
+            <xctk:TimeSpanUpDown Value="{Binding StartTime}" x:Name="startTimeTxt" Margin="0,5" Minimum="00:00:00" Maximum="23:59:00" />
+
+            <TextBlock Margin="0,5,0,0">Empresa:</TextBlock>
+            <Company:CompanySelector x:Name="CmbCompanies" Margin="0,5" Selected="{Binding SelectedCompany}" />
+
+        </StackPanel>
+        <StackPanel Margin="0,10" Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button x:Name="cancelBtn" Height="24" Click="cancelBtn_Click" Content="Cancelar" Padding="5,0" Margin="5,0" />
+            <Button x:Name="createBtn" Command="{Binding CreateCommand}" Content="Crear" Padding="5,0" Margin="5,0" />
+        </StackPanel>
+    </Grid>
+</Window>

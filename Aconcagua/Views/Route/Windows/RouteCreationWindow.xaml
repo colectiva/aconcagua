@@ -1,11 +1,11 @@
-﻿<Window xmlns:Controls="clr-namespace:Aconcagua.Views.Branch.Controls"  xmlns:Company="clr-namespace:Aconcagua.Views.Company"  x:Class="Aconcagua.Views.Route.RouteCreationWindow"
+﻿<Window xmlns:Controls="clr-namespace:Aconcagua.Views.Branch.Controls"    x:Class="Aconcagua.Views.Route.RouteCreationWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Route" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         Icon="/Assets/favicon.ico" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-        mc:Ignorable="d"
+        mc:Ignorable="d" xmlns:Company="clr-namespace:Aconcagua.Views.Company"
         Title="Nueva ruta" Width="330">
     <Grid Margin="10,0">
         <Grid.RowDefinitions>

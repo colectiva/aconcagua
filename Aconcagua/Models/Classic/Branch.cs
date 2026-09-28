@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -6,23 +6,23 @@ using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Classic {
     public class BranchDto {
-        [JsonProperty("availability")]
+        [JsonPropertyName("availability")]
         public string Availability { get; set; }
-        [JsonProperty("company")]
+        [JsonPropertyName("company")]
         public Company Company { get; set; }
-        [JsonProperty("createdAt")]
+        [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
-        [JsonProperty("deletedAt")]
+        [JsonPropertyName("deletedAt")]
         public DateTime? DeletedAt { get; set; }
-        [JsonProperty("updatedAt")]
+        [JsonPropertyName("updatedAt")]
         public DateTime? UpdatedAt { get; set; }
-        [JsonProperty("departureDock")]
+        [JsonPropertyName("departureDock")]
         public DockDto DepartureDock { get; set; }
-        [JsonProperty("departureTime")]
+        [JsonPropertyName("departureTime")]
         public TimeOnly DepartureTime { get; set; }
-        [JsonProperty("id")]
+        [JsonPropertyName("id")]
         public int Id { get; set; }
-        [JsonProperty("name")]
+        [JsonPropertyName("name")]
         public string Name { get; set; }
         public BranchDto() { }
     }
@@ -59,21 +59,23 @@ namespace Aconcagua.Models.Classic {
     }
 
     public class EmbeddedBranch {
-        [JsonProperty("branches")]
+        [JsonPropertyName("branches")]
         public List<BranchDto> Branches { get; set; }
     }
 
     public class BranchRequestFromDockDto {
-        [JsonProperty("name")]
+        [JsonPropertyName("name")]
         public string Name { get; set; }
-        [JsonProperty("availability")]
+        [JsonPropertyName("availability")]
         public string Availability { get; set; }
-        [JsonProperty("company")]
+        [JsonPropertyName("company")]
         public int CompanyId { get; set; }
-        [JsonProperty("departureDock")]
-        public DockDto DepartureDock { get; set; }
-        [JsonProperty("departureTime")]
+        [JsonPropertyName("departureDock")]
+        public int DepartureDock { get; set; }
+        [JsonPropertyName("departureTime")]
         public TimeOnly DepartureTime { get; set; }
+
+        public BranchRequestFromDockDto() { }
 
     }
 

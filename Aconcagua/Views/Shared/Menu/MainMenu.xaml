@@ -213,6 +213,11 @@
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Administrar" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                <Button x:Name="TP_Ramales_Administrar" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE7C1;" Content="Ramales" Click="TP_Ramales_Administrar_Click" />
+                            </StackPanel>
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
                                 <Button x:Name="TP_Itinerarios_Administrar" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE916;" Content="Itinerarios" Click="TP_Itinerarios_Administrar_Click" />
@@ -242,6 +247,8 @@
                             <Button x:Name="TP_RTS_RecargarHorarios" Style="{StaticResource RibbonButtonLargeStyle}" 
                                     Tag="&#xE72C;" Content="Recargar horarios" Click="TP_RTS_RecargarHorarios_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                <Button x:Name="TP_Ruta_Condiciones" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE7B3;" Content="Condiciones" Click="TP_Ruta_Condiciones_Click" />
                                 <Button x:Name="TP_RTS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE946;" Content="Propiedades" Click="TP_RTS_Propiedades_Click" />
                                 <Button x:Name="TP_Rutas_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 

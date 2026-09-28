@@ -1,0 +1,86 @@
+﻿<Window x:Class="Aconcagua.Views.Tide.Controls.NetworkStationSelectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Tide.Controls"
+        xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+        mc:Ignorable="d"
+        Title="Seleccionar estación hidrológica"
+        Width="300"
+        Height="350"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ListBox Grid.Row="0"
+             x:Name="LstBranches"
+             Margin="0"
+             BorderThickness="1"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             SelectionChanged="LstBranches_SelectionChanged">
+
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment"
+                        Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Padding="8,6" 
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" 
+                            BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
+                                   TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding River}" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                                       Opacity="0.7"
+                                   TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Row="0"
+                                   Grid.Column="1"
+                                   Text="{Binding LastTideHeight, StringFormat={}{0} m}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="5,0,0,0" />
+                            <TextBlock Text="{Binding LastTideTime}"
+                                           Grid.Row="1"
+                                           Grid.Column="1"
+                                   FontSize="10"
+                                   Opacity="0.7"
+                                   HorizontalAlignment="Right"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+
+        </ListBox>
+
+        <controls:PaginatorControl Grid.Row="1"
+                               x:Name="MainPaginatorControl"
+                               Height="30"
+                               HorizontalAlignment="Stretch"
+                               BorderThickness="0"/>
+
+    </Grid>
+</Window>

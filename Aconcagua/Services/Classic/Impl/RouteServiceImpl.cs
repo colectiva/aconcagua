@@ -39,6 +39,9 @@ namespace Aconcagua.Services.Classic.Impl {
         public string BuildBranchURI(int id) {
             return $"{_authService.BaseUrl}/api/branches/{id}";
         }
+        public string BuildStationURI(int id) {
+            return $"{_authService.BaseUrl}/api/networkStations/{id}";
+        }
         public ApiRequest<RouteDto, Route> SpringFind(int id) {
             return api
                 .Get<RouteDto>($"/api/routes/{id}")
@@ -140,5 +143,41 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Json().Debug()
                 .Map(x => new Schedule(x));
         }
+
+
+        public ApiRequest<RouteConditionDto, RouteCondition> AddCondition(RouteConditionCreationRequest request) {
+            return api
+                .Post<RouteConditionDto>("/api/routeConditions")
+                .Query(new { projection = "full" })
+                .Json().SetPayload(new {
+                    station = BuildStationURI(request.StationId),
+                    minLevel = request.MinLevel,
+                    maxLevel = request.MaxLevel,
+                    route = BuildRouteURI(request.RouteId)
+                })
+                .Map(x => new RouteCondition(x))
+                .Debug();
+        }
+        public ApiRequest<SpringRes<EmbeddedRouteCondition>, List<RouteCondition>> GetConditions(int routeId) {
+            return api
+                .Get<SpringRes<EmbeddedRouteCondition>>($"/api/routes/{routeId}/conditions")
+                .Query(new { projection = "full" })
+                .Json().Debug()
+                .Map(x => {
+                    var list = new List<RouteCondition>();
+                    foreach (var item in x.Embedded.RouteConditions) {
+                        list.Add(new RouteCondition(item));
+                    }
+                    return list;
+                });
+        }
+        public ApiRequest<RouteConditionDto, RouteCondition> DeleteCondition(int conditionId) {
+            return api
+                .Delete<RouteConditionDto>($"/api/routeConditions/{conditionId}")
+                .Query(new { projection = "full" })
+                .Json().Debug()
+                .Map(x => new RouteCondition(x));
+        }
+
     }
 }

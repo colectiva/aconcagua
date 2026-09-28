@@ -52,7 +52,7 @@ namespace Aconcagua.Services.Classic.Impl {
         }
         public ApiRequest<BranchDto, Branch> Update(int id, BranchRequestFromDockDto dto) {
             return api
-                .Post<BranchDto>($"/branches/{id}")
+                .Put<BranchDto>($"/branches/{id}")
                 .SetPayload(dto)
                 .Map(x => new Branch(x))
                 .Json().Debug();

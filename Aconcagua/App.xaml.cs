@@ -74,6 +74,7 @@ namespace Aconcagua {
             services.AddSingleton<RouteLocalRepository>();
             services.AddSingleton<MarkerDesignRepository>();
             services.AddSingleton<NetworkStationLocalManager, NetworkStationLocalManagerImpl>();
+            services.AddSingleton<BranchLocalManager, BranchLocalManagerImpl>();
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
@@ -124,9 +125,16 @@ namespace Aconcagua {
             services.AddTransient<TestWindow>();
             // services.AddTransient<ItineraryListWindow>();
 
+
             ServiceProvider = services.BuildServiceProvider();
 
 
+            // Lanzar servicios autónomos:
+            var _branchLocalManager = ServiceProvider.GetService<BranchLocalManager>();
+
+
+
+            // Ventana principal
             var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
 
