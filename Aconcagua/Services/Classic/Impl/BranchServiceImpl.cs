@@ -22,6 +22,34 @@ namespace Aconcagua.Services.Classic.Impl {
                 new AuthenticationHeaderValue("Bearer", _authService.Token);
             this.api = new ApiServiceImpl(_httpClient, _authService);
         }
+        public ApiRequest<SpringRes<EmbeddedBranch>, List<Branch>> FindByDay(char day) {
+            return api
+                .Get<SpringRes<EmbeddedBranch>>($"/api/branches/search/byDay")
+                .Query(new { day, projection = "full" })
+                .Map(x => {
+                    var list = new List<Branch>();
+                    foreach (var item in x.Embedded.Branches) {
+                        list.Add(new Branch(item));
+                    }
+                    return list;
+                }).Json().Debug();
+        }
+
+        public ApiRequest<List<DepartureDto>, List<Departure>> FindDepartures(char day, DateTime time) {
+            var targetDate = time.ToString("yyyy-MM-dd");
+            return api
+                .Get<List<DepartureDto>>($"/branches/departures")
+                .Query(new { day, targetDate })
+                .Map(x => {
+                    var list = new List<Departure>();
+                    foreach (var item in x) {
+                        list.Add(new Departure(item));
+                    }
+                    return list;
+                }).Json().Debug();
+        }
+
+
         public ApiRequest<SpringPageRes<EmbeddedBranch>, Page<Branch>> Page(int page, int size) {
             return api
                 .Get<SpringPageRes<EmbeddedBranch>>("/api/branches")

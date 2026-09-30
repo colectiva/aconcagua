@@ -29,9 +29,11 @@
                VerticalScrollBarVisibility="Auto"
                Grid.Row="1" Height="50" Margin="0,5" />
 
-            <Controls:BranchSelector x:Name="branchSelector" Margin="0,5" SelectedBranch="{Binding SelectedBranch}" />
+            <Controls:BranchSelector x:Name="branchSelector" Margin="0,5" SelectedBranch="{Binding SelectedBranch, Mode=TwoWay}" />
             <TextBlock Margin="0,5,0,0">Hora de inicio:</TextBlock>
-            <xctk:TimeSpanUpDown Value="{Binding StartTime}" x:Name="startTimeTxt" Margin="0,5" Minimum="00:00:00" Maximum="23:59:00" />
+            <xctk:TimeSpanUpDown Value="{Binding StartTime, Mode=TwoWay}" x:Name="startTimeTxt" Margin="0,5" Minimum="00:00:00" Maximum="23:59:00" />
+            
+            <CheckBox x:Name="cbOriginal" IsChecked="{Binding IsOriginal, Mode=TwoWay}" Content="Es recorrido principal del ramal" />
 
         </StackPanel>
         <StackPanel Margin="0,10" Grid.Row="1" HorizontalAlignment="Right" Orientation="Horizontal">

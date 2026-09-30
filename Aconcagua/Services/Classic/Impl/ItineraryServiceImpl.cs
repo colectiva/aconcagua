@@ -119,5 +119,14 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Debug()
                 .ExpectNoContent();
         }
+
+
+        public ApiRequest<BulkTaskResponse, BulkTaskResponse> CopyStopovers(StopoverCopyRequest request) {
+            return api
+                .Post<BulkTaskResponse>("/stopovers/copy")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
     }
 }

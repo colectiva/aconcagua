@@ -48,7 +48,7 @@ namespace Aconcagua.Models.Classic {
             this.Id = dto.Id;
             this.MaxLevel = dto.MaxLevel;
             this.MinLevel = dto.MinLevel;
-            this.Route = new Route(dto.Route);
+            if(dto.Route != null) this.Route = new Route(dto.Route);
             this.Station = dto.Station;
             this.UpdatedAt = dto.UpdatedAt;
         }

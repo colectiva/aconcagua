@@ -199,6 +199,10 @@
             </TabItem>
             <TabItem Header="Transporte público" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
+                    <HeaderedContentControl Header="Operaciones" Style="{StaticResource RibbonGroupStyle}">
+                        <Button x:Name="TP_Op_Departures" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                    Tag="&#xE8A7;" Content="Estado del transporte" Click="TP_Op_Departures_Click" />
+                    </HeaderedContentControl>
                     <HeaderedContentControl Header="Muelles" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="TP_Muelles_Recargar" Style="{StaticResource RibbonButtonLargeStyle}" 
@@ -235,6 +239,8 @@
                             <Button x:Name="TP_ITS_RecargarParadas" Style="{StaticResource RibbonButtonLargeStyle}" 
                                     Tag="&#xE72C;" Content="Recargar paradas" Click="TP_ITS_RecargarParadas_Click" />
                             <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                                <Button x:Name="TP_Itinerarios_CopiarHorarios" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8C8;" Content="Copiar paradas" Click="TP_Itinerarios_CopiarHorarios_Click" />
                                 <Button x:Name="TP_ITS_Propiedades" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE946;" Content="Propiedades" Click="TP_ITS_Propiedades_Click" />
                                 <Button x:Name="TP_Itinerarios_Limpiar" Style="{StaticResource RibbonButtonSmallStyle}" 

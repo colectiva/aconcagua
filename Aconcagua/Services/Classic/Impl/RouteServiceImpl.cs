@@ -60,6 +60,22 @@ namespace Aconcagua.Services.Classic.Impl {
                     foreach (var item in res.Embedded.Routes) {
                         page.Content.Add(new Route(item));
                     }
+                    page.Pageable = res.Page;
+                    return page;
+                });
+        }
+
+        public ApiRequest<SpringRes<EmbeddedRoute>, List<Route>> FindByBranch(int branchId) {
+            return api
+                .Get<SpringRes<EmbeddedRoute>>($"/api/branches/{branchId}/routes")
+                .Query(new { projection = "populated" })
+                .Json()
+                .Debug()
+                .Map(res => {
+                    var page = new List<Route>();
+                    foreach (var item in res.Embedded.Routes) {
+                        page.Add(new Route(item));
+                    }
                     return page;
                 });
         }
@@ -99,7 +115,8 @@ namespace Aconcagua.Services.Classic.Impl {
                     description = request.Description,
                     name = request.Name,
                     startTime = request.StartTime,
-                    branchId = request.BranchId
+                    branchId = request.BranchId,
+                    original = request.Original
                 })
                 .Query(new { projection = "populated" })
                 .Debug()
@@ -113,7 +130,8 @@ namespace Aconcagua.Services.Classic.Impl {
                     itinerary = BuildItineraryURI(request.ItineraryId),
                     description = request.Description,
                     name = request.Name,
-                    branch = BuildBranchURI(request.BranchId)
+                    branch = BuildBranchURI(request.BranchId),
+                    original = request.Original
                 })
                 .Debug()
                 .Query(new { projection = "populated" })

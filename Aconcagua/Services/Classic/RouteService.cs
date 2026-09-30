@@ -8,6 +8,7 @@ namespace Aconcagua.Services.Classic {
     public interface RouteService {
         ApiRequest<RouteDto, Route> SpringFind(int id);
         ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringList();
+        ApiRequest<SpringRes<EmbeddedRoute>, List<Route>> FindByBranch(int branchId);
         ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringPage(int page, int size);
         ApiRequest<SpringPageRes<EmbeddedSchedules>, Page<Schedule>> SpringGetSchedules(int id);
         ApiRequest<RouteDto, Route> SpringCreate(RouteCreationRequest request);

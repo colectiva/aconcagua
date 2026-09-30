@@ -75,4 +75,13 @@ namespace Aconcagua.Models.Classic {
         public List<StopoverDto> Stopovers { get; set; }
     }
 
+    public enum Direction {
+        FROM,
+        TO
+    }
+    public enum StopoverCopyAction {
+        ADD,
+        SUBSTRACT
+    }
+
 }

@@ -32,6 +32,11 @@ namespace Aconcagua.ViewModels.Routes {
             set { _description = value; OnPropertyChanged(); }
         }
 
+        private bool _isOriginal = false;
+        public bool IsOriginal {
+            get => _isOriginal;
+            set { _isOriginal = value; OnPropertyChanged(); }
+        }
         private Availability _availability = new Availability();
         public Availability Availability {
             get => _availability;
@@ -107,6 +112,7 @@ namespace Aconcagua.ViewModels.Routes {
             //Availability = route.Availability;
             //SelectedCompany = route.Company;
             SelectedBranch = route.Branch;
+            IsOriginal = route.Original;
             CommandManager.InvalidateRequerySuggested();
         }
 
@@ -122,6 +128,7 @@ namespace Aconcagua.ViewModels.Routes {
                 itineraryId: route.Itinerary.Id,
                 branchId: SelectedBranch?.Id??0
             );
+            request.Original = this.IsOriginal;
             await tq.RunTaskAsync("Actualizando el recorrido", async (p, t) => {
                 await routeService
                     .SpringUpdate(route.Id, request)

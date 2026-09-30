@@ -117,6 +117,10 @@ namespace Aconcagua.Models.Classic {
         public DateTime CreatedAt { get; set; }
         [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
+        [JsonPropertyName("conditions")]
+        public List<RouteConditionDto> Conditions { get; set; }
+        [JsonPropertyName("original")]
+        public Boolean Original { get; set; }
 
         public RouteDto() { }
 
@@ -137,6 +141,9 @@ namespace Aconcagua.Models.Classic {
         public Itinerary Itinerary { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public List<RouteCondition> Conditions { get; set; }
+        [JsonPropertyName("original")]
+        public Boolean Original { get; set; }
 
         public Route() { }
 
@@ -145,10 +152,19 @@ namespace Aconcagua.Models.Classic {
             Description = data.Description;
             //this.Availability = new Availability(data.Availability);
             // Company = data.Company;
-            Branch = new Branch(data.Branch);
-            Itinerary = new Itinerary(data.Itinerary);
+            if(data.Branch != null) Branch = new Branch(data.Branch);
+            if(data.Itinerary != null) Itinerary = new Itinerary(data.Itinerary);
             CreatedAt = data.CreatedAt;
             UpdatedAt = data.UpdatedAt;
+            if(data.Conditions != null) {
+                this.Conditions = new List<RouteCondition>();
+                foreach(var item in data.Conditions) {
+                    this.Conditions.Add(new RouteCondition(item));
+                }
+            }
+            if(data.Original != null) {
+                this.Original = data.Original;
+            }
             Name = data.Name;
         }
 
@@ -170,6 +186,8 @@ namespace Aconcagua.Models.Classic {
         public int BranchId { get; set; }
         [JsonPropertyName("start_time")]
         public TimeOnly StartTime { get; set; }
+        [JsonPropertyName("original")]
+        public bool Original { get; set; }
 
         public RouteCreationRequest() { }
 
@@ -199,6 +217,8 @@ namespace Aconcagua.Models.Classic {
         public int ItineraryId { get; set; }
         [JsonPropertyName("branchId")]
         public int BranchId { get; set; }
+        [JsonPropertyName("original")]
+        public bool Original { get; set; }
 
         public RouteUpdateRequest() { }
 

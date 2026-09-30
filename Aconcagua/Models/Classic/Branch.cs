@@ -24,6 +24,8 @@ namespace Aconcagua.Models.Classic {
         public int Id { get; set; }
         [JsonPropertyName("name")]
         public string Name { get; set; }
+        [JsonPropertyName("routes")]
+        public List<RouteDto> Routes { get; set; }
         public BranchDto() { }
     }
     public class Branch {
@@ -36,6 +38,7 @@ namespace Aconcagua.Models.Classic {
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public DateTime? DeletedAt { get; set; }
+        public List<Route> Routes { get; set; }
         [System.Text.Json.Serialization.JsonIgnore]
         public string PrettyPrint {
             get {
@@ -55,6 +58,12 @@ namespace Aconcagua.Models.Classic {
             this.CreatedAt = dto.CreatedAt;
             this.UpdatedAt = dto.UpdatedAt;
             this.DeletedAt = dto.DeletedAt;
+            if(dto.Routes != null){
+                this.Routes = new List<Route>();
+                foreach (var item in dto.Routes) {
+                    this.Routes.Add(new Route(item));
+                }
+            }
         }
     }
 
@@ -77,6 +86,38 @@ namespace Aconcagua.Models.Classic {
 
         public BranchRequestFromDockDto() { }
 
+    }
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum RouteStatus {
+        OK,
+        LOW_TIDE,
+        HIGH_TIDE,
+        UNKNOWN
+    }
+
+    public class DepartureDto {
+        [JsonPropertyName("branch")]
+        public BranchDto Branch { get; set; }
+        [JsonPropertyName("expectedRoute")]
+        public RouteDto? ExpectedRoute { get; set; }
+        [JsonPropertyName("status")]
+        public RouteStatus Status { get; set;  }
+        
+    }
+
+    public class Departure {
+        public Branch Branch { get; set; }
+        public Route? ExpectedRoute { get; set; }
+        public RouteStatus Status { get; set; }
+
+        public Departure(DepartureDto dto) {
+            this.Branch = new Branch(dto.Branch);
+            if(dto.ExpectedRoute != null) {
+                this.ExpectedRoute = new Route(dto.ExpectedRoute);
+            }
+            this.Status = dto.Status;
+        }
     }
 
 }

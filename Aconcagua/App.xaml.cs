@@ -8,6 +8,7 @@ using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
+using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
@@ -123,6 +124,7 @@ namespace Aconcagua {
             services.AddTransient<MainWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<TestWindow>();
+            services.AddTransient<DepartureWindow>();
             // services.AddTransient<ItineraryListWindow>();
 
 

@@ -7,6 +7,8 @@ using System.Text;
 namespace Aconcagua.Services.Classic {
     public interface BranchService {
         ApiRequest<SpringPageRes<EmbeddedBranch>, Page<Branch>> Page(int page, int size);
+        ApiRequest<SpringRes<EmbeddedBranch>, List<Branch>> FindByDay(char day);
+        ApiRequest<List<DepartureDto>, List<Departure>> FindDepartures(char day, DateTime time);
         ApiRequest<BranchDto, Branch> Find(int id);
         ApiRequest<BranchDto, Branch> CreateFromDock(BranchRequestFromDockDto dto);
         ApiRequest<BranchDto, Branch> Update(int id, BranchRequestFromDockDto dto);

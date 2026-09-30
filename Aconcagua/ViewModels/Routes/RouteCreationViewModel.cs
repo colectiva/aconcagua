@@ -49,6 +49,12 @@ namespace Aconcagua.ViewModels.Routes {
             set { _availability = value; OnPropertyChanged(); }
         }
 
+        private bool _isOriginal = false;
+        public bool IsOriginal {
+            get => _isOriginal;
+            set { _isOriginal = value; OnPropertyChanged(); }
+        }
+
         private Company? _selectedCompany;
         public Company? SelectedCompany {
             get => _selectedCompany;
@@ -64,7 +70,7 @@ namespace Aconcagua.ViewModels.Routes {
             get => _selectedBranch;
             set {
                 _selectedBranch = value;
-                if(value != null) this.StartTime = value.DepartureTime.ToTimeSpan();
+                if(value != null) _startTime = value.DepartureTime.ToTimeSpan();
                 OnPropertyChanged();
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -94,7 +100,7 @@ namespace Aconcagua.ViewModels.Routes {
         }
 
         private bool CanExecuteCreate() {
-            return SelectedCompany != null && !IsSaving;
+            return _selectedBranch != null && !IsSaving;
         }
 
         private async Task ExecuteCreate() {
@@ -106,6 +112,7 @@ namespace Aconcagua.ViewModels.Routes {
                 _branchId: SelectedBranch!.Id,
                 _startTime: TimeOnly.FromTimeSpan(StartTime)
             );
+            request.Original = this.IsOriginal;
             await tq.RunTaskAsync("Creando recorrido", async (p, t) => {
                 await routeService
                     .SpringCreate(request)
