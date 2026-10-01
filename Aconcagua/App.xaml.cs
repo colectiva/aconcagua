@@ -8,6 +8,7 @@ using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
+using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
@@ -74,6 +75,7 @@ namespace Aconcagua {
             services.AddSingleton<RouteLocalRepository>();
             services.AddSingleton<MarkerDesignRepository>();
             services.AddSingleton<NetworkStationLocalManager, NetworkStationLocalManagerImpl>();
+            services.AddSingleton<BranchLocalManager, BranchLocalManagerImpl>();
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
@@ -82,6 +84,7 @@ namespace Aconcagua {
 
             // 3. Registrar el resto de los servicios. 
             services.AddHttpClient<BackupService, BackupServiceImpl>();
+            services.AddHttpClient<BranchService, BranchServiceImpl>();
             services.AddHttpClient<DockService, DockServiceImpl>();
             services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();
@@ -121,11 +124,19 @@ namespace Aconcagua {
             services.AddTransient<MainWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<TestWindow>();
+            services.AddTransient<DepartureWindow>();
             // services.AddTransient<ItineraryListWindow>();
+
 
             ServiceProvider = services.BuildServiceProvider();
 
 
+            // Lanzar servicios autónomos:
+            var _branchLocalManager = ServiceProvider.GetService<BranchLocalManager>();
+
+
+
+            // Ventana principal
             var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
             mainWindow.Show();
 

@@ -1,4 +1,5 @@
-﻿using Aconcagua.Models.Classic;
+﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using GMap.NET;
 using System;
@@ -40,9 +41,6 @@ namespace Aconcagua.Views.Test {
 
         // Ejemplo para leer la cadena final formateada (e.g. "LMXJVSF")
         public void GuardarRuta() {
-            string codigoRaw = DisponibilidadRuta.Raw;
-            //TestValue.Text = codigoRaw;
-            this.avie.Value = DisponibilidadRuta;
         }
 
         private CompanyService companyService;
@@ -52,10 +50,30 @@ namespace Aconcagua.Views.Test {
             this.companyService = _companyService;
             DataContext = this;
         }
+        public void OpenLoginModal() {
+            var credentialManager = new CredentialManager();
+            var savedAccounts = credentialManager.LoadAccounts();
 
+            Window windowToOpen;
+
+            if (savedAccounts.Count > 0) {
+                windowToOpen = new AccountSelectorWindow();
+            } else {
+                windowToOpen = new LoginWindow();
+            }
+
+            windowToOpen.Owner = this;
+
+            if (windowToOpen.ShowDialog() == true) {
+            }
+        }
 
         private void Button_Click(object sender, RoutedEventArgs e) {
             GuardarRuta();
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e) {
+            OpenLoginModal();
         }
     }
 }

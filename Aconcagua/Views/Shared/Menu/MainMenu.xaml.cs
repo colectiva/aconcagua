@@ -2,9 +2,12 @@
 using Aconcagua.Services.Map;
 using Aconcagua.ViewModels.Core;
 using Aconcagua.Views.App;
+using Aconcagua.Views.Branch.Panels;
 using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Itinerary.Windows;
 using Aconcagua.Views.Route;
+using Aconcagua.Views.Route.Panels;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
 using Microsoft.Extensions.DependencyInjection;
@@ -357,6 +360,33 @@ namespace Aconcagua.Views.Shared.Menu {
             if (Window.GetWindow(this) is MainWindow window) {
                 window.ShowPanelR0(new Aconcagua.Views.Tide.Panels.NetworkStationsPanel());
             }
+        }
+
+        private void TP_Ramales_Administrar_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                window.ShowPanelR0(new BranchPanel());
+            }
+        }
+
+        private void TP_Ruta_Condiciones_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window && routeLocalRepository.current != null) {
+                window.ShowPanelR1(new RouteConditionPanel(routeLocalRepository.current.Id));
+            }
+        }
+
+        private void TP_Itinerarios_CopiarHorarios_Click(object sender, RoutedEventArgs e) {
+            if(itineraryLocalRepository.current != null) {
+                var window = new CopyStopoversWindow(itineraryLocalRepository.current) {
+                    Owner = Window.GetWindow(this),
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                window.ShowDialog();
+            }
+        }
+
+        private void TP_Op_Departures_Click(object sender, RoutedEventArgs e) {
+            var dep_window = Aconcagua.App.ServiceProvider.GetRequiredService<DepartureWindow>();
+            dep_window.Show();
         }
     }
 }

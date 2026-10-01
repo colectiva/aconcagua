@@ -47,6 +47,9 @@
                             BorderThickness="0,0,0,1">
                             <Border.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="Nueva condición" Click="MenuItem_Click_1" />
+                                    <MenuItem Header="Administrar condiciones" Click="MenuItem_Click" />
+                                    <Separator />
                                     <MenuItem Header="Editar" Click="MenuItemEdit_Click"/>
                                     <MenuItem Header="Eliminar" Click="MenuItemDelete_Click"/>
                                     <Separator />

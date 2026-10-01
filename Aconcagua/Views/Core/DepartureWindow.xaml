@@ -1,0 +1,108 @@
+﻿<Window xmlns:Controls1="clr-namespace:Aconcagua.Views.Branch.Controls"  xmlns:Controls="clr-namespace:Aconcagua.Views.Route.Controls"  x:Class="Aconcagua.Views.Core.DepartureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Core"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        mc:Ignorable="d" Loaded="Window_Loaded"
+        Title="Salidas" Height="300" Width="500">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <xctk:DateTimePicker Grid.Column="0"
+                            x:Name="DatePicker"
+                            Value="{Binding SelectedDate,
+                                            RelativeSource={RelativeSource AncestorType=Window},
+                                            Mode=TwoWay}"
+                                 ValueChanged="DatePicker_ValueChanged"
+                            Format="Custom"
+                                 Height="25"
+                            FormatString="dddd, d 'de' MMMM 'de' yyyy"/>
+    
+        </Grid>
+        <DataGrid
+    Grid.Row="1"
+    x:Name="LstDepartures"
+    Margin="5"
+    AutoGenerateColumns="False"
+    IsReadOnly="False"
+    CanUserAddRows="False"
+    CanUserDeleteRows="False"
+    HeadersVisibility="Column"
+    GridLinesVisibility="Horizontal"
+    SelectionMode="Single"
+    SelectionUnit="FullRow">
+
+            <DataGrid.Columns>
+
+                <!-- Hora -->
+                <DataGridTextColumn
+            Header="Hora"
+            Binding="{Binding Branch.DepartureTime,
+                              StringFormat={}{0:HH\\:mm}}"
+            Width="70"
+            IsReadOnly="True"/>
+
+                <!-- Destino -->
+                <DataGridTextColumn
+            Header="Destino"
+            Binding="{Binding Branch.Name}"
+            Width="*"
+            IsReadOnly="True"/>
+
+                <DataGridTextColumn
+                    Header="Recorrido esperado"
+                    Binding="{Binding ExpectedRoute.Name}"
+                    Width="*"
+                    IsReadOnly="True"/>
+
+                <!-- Recorrido 
+                <DataGridTemplateColumn
+            Header="Recorrido"
+            Width="120">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            < - -Controls:RouteSelector
+                        Branch="{Binding Branch}"
+                                SelectedRoute=" {Binding ExpectedRoute}"
+                        Margin="2"/-
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn-->
+
+                <!-- Estado -->
+               
+
+                <DataGridTemplateColumn
+                        Header="Estado"
+                        Width="60">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+                            <Controls1:RouteStatusBadge Status="{Binding Status}" />
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+    </Grid>
+</Window>

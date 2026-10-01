@@ -4,14 +4,61 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Windows.Controls;
 
 namespace Aconcagua.Models.Api {
+
+    public interface IEmbedded<T> {
+        public List<T> Items { get; set; }
+    }
 
     public class Page<T> {
         public List<T> Content { get; set; } = new List<T>();
         public PageData Pageable { get; set; }
 
         public Page() { }
+
+        public static Page<T> Mapper<E>(SpringPageRes<IEmbedded<E>> data, Func<E, T> mapper) {
+            var page = new Page<T>();
+            page.Pageable = data.Page;
+            if (data.Embedded != null && data.Embedded.Items != null) {
+                foreach (var item in data.Embedded.Items) {
+                    page.Content.Add(mapper(item));
+                }
+            }
+            return page;
+        }
+
+        public static Page<T> Mapper<E, TEmbedded>(SpringPageRes<TEmbedded> data, Func<E, T> mapper)
+        where TEmbedded : IEmbedded<E> {
+            var page = new Page< T> { Pageable = data?.Page };
+            if (data?.Embedded?.Items != null) {
+                foreach (var item in data.Embedded.Items) {
+                    page.Content.Add(mapper(item));
+                }
+            }
+            return page;
+        }
+
+        // 2. Retornando la función para simplificar el .Map(...)
+        public static Func<SpringPageRes<TEmbedded>, Page<T>> FromEmbedded<E,TEmbedded>(Func<E, T> mapper)
+        where TEmbedded : IEmbedded<E>
+            {
+        return data => Mapper(data, mapper);
+        }
+
+        public static Func<SpringControlledPageRes<E>, Page<T>> MapControlled<E>(Func<E, T> mapper) {
+            return data => {
+                var page = new Page<T>();
+                page.Pageable = data?.Page;
+                if (data?.Content != null) {
+                    foreach (var item in data.Content) {
+                        page.Content.Add(mapper(item));
+                    }
+                }
+                return page;
+            };
+        }
 
     }
 

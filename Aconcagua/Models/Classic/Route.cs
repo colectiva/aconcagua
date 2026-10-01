@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Aconcagua.Models.Api;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -105,51 +106,101 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
+        [JsonIgnore]
         public string Availability { get; set; }
         [JsonPropertyName("itinerary")]
         public ItineraryDto Itinerary { get; set; }
-        [JsonPropertyName("company")]
+        [JsonPropertyName("branch")]
+        public BranchDto Branch { get; set; }
+        [JsonIgnore]
         public Company Company { get; set; }
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
         [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
+        [JsonPropertyName("conditions")]
+        public List<RouteConditionDto> Conditions { get; set; }
+        [JsonPropertyName("original")]
+        public Boolean Original { get; set; }
 
         public RouteDto() { }
 
     }
 
     public class Route {
-
+        [JsonIgnore]
+        public Uri Self => new Uri($"/api/routes/{Id}", UriKind.Relative);
+        public Uri GetAbsoluteUri(Uri baseUri) {
+            return new Uri(baseUri, Self);
+        }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+        public Branch Branch { get; set; }
+        [Obsolete]
+        [JsonIgnore]
         public Availability Availability { get; set; }
+        [Obsolete]
+        [JsonIgnore]
         public Company Company { get; set; }
         public Itinerary Itinerary { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public List<RouteCondition> Conditions { get; set; }
+        [JsonPropertyName("original")]
+        public Boolean Original { get; set; }
 
         public Route() { }
 
         public Route(RouteDto data) {
             Id = data.Id;
             Description = data.Description;
-            this.Availability = new Availability(data.Availability);
-            Company = data.Company;
-            Itinerary = new Itinerary(data.Itinerary);
+            //this.Availability = new Availability(data.Availability);
+            // Company = data.Company;
+            if(data.Branch != null) Branch = new Branch(data.Branch);
+            if(data.Itinerary != null) Itinerary = new Itinerary(data.Itinerary);
             CreatedAt = data.CreatedAt;
             UpdatedAt = data.UpdatedAt;
+            if(data.Conditions != null) {
+                this.Conditions = new List<RouteCondition>();
+                foreach(var item in data.Conditions) {
+                    this.Conditions.Add(new RouteCondition(item));
+                }
+            }
+            if(data.Original != null) {
+                this.Original = data.Original;
+            }
             Name = data.Name;
+        }
+
+        public static Route Mapper(RouteDto data) {
+            return new Route(data);
         }
 
     }
 
-    public class EmbeddedRoute {
-        public List<RouteDto> Routes { get; set; } 
+    public class EmbeddedRoute: IEmbedded<RouteDto> {
+        [JsonPropertyName("routes")]
+        public List<RouteDto> Items { get; set; } 
     }
 
+    public class RouteCreationRequestRaw {
+        public int itineraryId { get; set; }
+        public string name { get; set; }
+        public string description { get; set; }
+        public int branchId { get; set; }
+        public TimeOnly startTime { get; set; }
+        public bool original { get; set; }
+
+        /* new {
+            itineraryId = request.ItineraryId,
+                    description = request.Description,
+                    name = request.Name,
+                    startTime = request.StartTime,
+                    branchId = request.BranchId,
+                    original = request.Original
+        } //*/
+    }
 
     public class RouteCreationRequest {
         [JsonPropertyName("itinerary")]
@@ -158,29 +209,41 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
-        public string Availability { get; set; }
-        [JsonPropertyName("company")]
-        public int CompanyId { get; set; }
+        [JsonPropertyName("branchId")]
+        public int BranchId { get; set; }
         [JsonPropertyName("start_time")]
         public TimeOnly StartTime { get; set; }
+        [JsonPropertyName("original")]
+        public bool Original { get; set; }
 
         public RouteCreationRequest() { }
 
         public RouteCreationRequest(
             int _itineraryURI,
             string _description,
-            Availability _availability,
-            int _companyURI,
             TimeOnly _startTime,
-            string _name
+            string _name,
+            int _branchId
         ): this() {
             ItineraryId = _itineraryURI;
             Description = _description;
-            Availability = _availability.ToString();
-            CompanyId = _companyURI;
             StartTime = _startTime;
             Name = _name;
+            BranchId = _branchId;
+        }
+
+        [JsonIgnore]
+        public RouteCreationRequestRaw Payload {
+            get {
+                return new RouteCreationRequestRaw() {
+                    itineraryId = this.ItineraryId,
+                    description = this.Description,
+                    name = this.Name,
+                    startTime = this.StartTime,
+                    branchId = this.BranchId,
+                    original = this.Original
+                };
+            }
         }
 
 
@@ -191,27 +254,25 @@ namespace Aconcagua.Models.Classic {
         public string Name { get; set; }
         [JsonPropertyName("description")]
         public string Description { get; set; }
-        [JsonPropertyName("availability")]
-        public string Availability { get; set; }
-        [JsonPropertyName("company")]
-        public int CompanyId { get; set; }
         [JsonPropertyName("itinerary")]
         public int ItineraryId { get; set; }
+        [JsonPropertyName("branchId")]
+        public int BranchId { get; set; }
+        [JsonPropertyName("original")]
+        public bool Original { get; set; }
 
         public RouteUpdateRequest() { }
 
         public RouteUpdateRequest(
             string _name,
             string _description,
-            Availability _availability,
-            int _companyURI,
-            int itineraryId
+            int itineraryId,
+            int branchId
         ) : this() {
             Name = _name;
             Description = _description;
-            Availability = _availability.ToString();
-            CompanyId = _companyURI;
             ItineraryId = itineraryId;
+            BranchId = branchId;
         }
 
 

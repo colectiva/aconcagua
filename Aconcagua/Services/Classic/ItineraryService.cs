@@ -15,5 +15,6 @@ namespace Aconcagua.Services.Classic {
         ApiRequest<SpringRes<EmbeddedStopovers>, List<Stopover>> SpringGetStopovers(int itineraryId);
         ApiRequest<StopoverDto, Stopover> SpringAddStopover(int itineraryId, int dockId, int distance);
         ApiRequest<string, string> SpringDeleteStopover(int stopoverId);
+        ApiRequest<BulkTaskResponse, BulkTaskResponse> CopyStopovers(StopoverCopyRequest request);
     }
 }

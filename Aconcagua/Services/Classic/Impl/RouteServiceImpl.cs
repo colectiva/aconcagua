@@ -36,69 +36,55 @@ namespace Aconcagua.Services.Classic.Impl {
         public string BuildCompanyURI(int id) {
             return $"{_authService.BaseUrl}/api/companies/{id}";
         }
+        public string BuildBranchURI(int id) {
+            return $"{_authService.BaseUrl}/api/branches/{id}";
+        }
+        public string BuildStationURI(int id) {
+            return $"{_authService.BaseUrl}/api/networkStations/{id}";
+        }
         public ApiRequest<RouteDto, Route> SpringFind(int id) {
             return api
                 .Get<RouteDto>($"/api/routes/{id}")
                 .Query(new { projection = "populated" })
                 .Json().Debug()
-                .Map(res => new Route(res));
+                .Map(Route.Mapper);
         }
         public ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringList() {
             return api
                 .Get<SpringPageRes<EmbeddedRoute>>("/api/routes")
                 .Query(new { projection = "populated" })
-                .Json()
-                .Debug()
-                .Map(res => {
-                    var page = new Page<Route>();
-                    foreach (var item in res.Embedded.Routes) {
-                        page.Content.Add(new Route(item));
-                    }
-                    return page;
-                });
+                .Map(Page<Route>.FromEmbedded<RouteDto, EmbeddedRoute>(Route.Mapper))
+                .Json().Debug();
+        }
+
+        public ApiRequest<SpringRes<EmbeddedRoute>, List<Route>> FindByBranch(int branchId) {
+            return api
+                .Get<SpringRes<EmbeddedRoute>>($"/api/branches/{branchId}/routes")
+                .Query(new { projection = "populated" })
+                .Map(res => res.Embedded.Items.ConvertAll(Route.Mapper))
+                .Json().Debug();
         }
         public ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringPage(int page, int size) {
             return api
                 .Get<SpringPageRes<EmbeddedRoute>>("/api/routes")
                 .Query(new { projection = "populated", page, size })
-                .Json()
-                .Debug()
-                .Map(res => {
-                    var page = new Page<Route>();
-                    foreach (var item in res.Embedded.Routes) {
-                        page.Content.Add(new Route(item));
-                    }
-                    page.Pageable = res.Page;
-                    return page;
-                });
+                .Json().Debug()
+                .Map(Page<Route>.FromEmbedded<RouteDto, EmbeddedRoute>(Route.Mapper));
         }
         public ApiRequest<SpringPageRes<EmbeddedSchedules>, Page<Schedule>> SpringGetSchedules(int id) {
             return api
                 .Get<SpringPageRes<EmbeddedSchedules>>($"/api/routes/{id}/schedules")
                 .Json().Debug()
                 .Query(new { projection = "populated" })
-                .Map(res => {
-                    var page = new Page<Schedule>();
-                    foreach (var item in res.Embedded.Schedules) {
-                        page.Content.Add(new Schedule(item));
-                    }
-                    return page;
-                });
+                .Map(Page<Schedule>.FromEmbedded<ScheduleDto, EmbeddedSchedules>(Schedule.Mapper));
         }
         public ApiRequest<RouteDto, Route> SpringCreate(RouteCreationRequest request) {
             return api
                 .Post<RouteDto>("/api/routes/generate")
-                .SetPayload(new {
-                    itineraryId = request.ItineraryId,
-                    companyId = request.CompanyId,
-                    description = request.Description,
-                    availability = request.Availability,
-                    name = request.Name,
-                    startTime = request.StartTime
-                })
+                .SetPayload(request.Payload)
                 .Query(new { projection = "populated" })
                 .Debug()
-                .Map(res => new Route(res));
+                .Map(Route.Mapper);
         }
         public ApiRequest<RouteDto, Route> SpringUpdate(int id, RouteUpdateRequest request) {
             return api
@@ -106,21 +92,21 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Json()
                 .SetPayload(new {
                     itinerary = BuildItineraryURI(request.ItineraryId),
-                    company = BuildCompanyURI(request.CompanyId),
                     description = request.Description,
-                    availability = request.Availability,
-                    name = request.Name
+                    name = request.Name,
+                    branch = BuildBranchURI(request.BranchId),
+                    original = request.Original
                 })
                 .Debug()
                 .Query(new { projection = "populated" })
-                .Map(raw => new Route(raw));
+                .Map(Route.Mapper);
         }
         public ApiRequest<RouteDto, Route> SpringDelete(int id) {
             return api
                 .Delete<RouteDto>($"/api/routes/{id}")
                 .Query(new { projection = "populated" })
                 .Json().Debug()
-                .Map(res => new Route(res));
+                .Map(Route.Mapper);
         }
         public ApiRequest<ScheduleDto, Schedule> SpringCreateSchedule(int routeId, int dockId, TimeOnly time) {
             return api
@@ -131,13 +117,43 @@ namespace Aconcagua.Services.Classic.Impl {
                     time = time.ToShortTimeString()
                 })
                 .Json().Debug()
-                .Map(x => new Schedule(x));
+                .Map(Schedule.Mapper);
         }
         public ApiRequest<ScheduleDto, Schedule> SpringDeleteSchedule(int scheduleId) {
             return api
                 .Delete<ScheduleDto>($"/api/schedules/{scheduleId}")
                 .Json().Debug()
-                .Map(x => new Schedule(x));
+                .Map(Schedule.Mapper);
         }
+
+
+        public ApiRequest<RouteConditionDto, RouteCondition> AddCondition(RouteConditionCreationRequest request) {
+            return api
+                .Post<RouteConditionDto>("/api/routeConditions")
+                .Query(new { projection = "full" })
+                .Json().SetPayload(new {
+                    station = BuildStationURI(request.StationId),
+                    minLevel = request.MinLevel,
+                    maxLevel = request.MaxLevel,
+                    route = BuildRouteURI(request.RouteId)
+                })
+                .Map(RouteCondition.Mapper)
+                .Debug();
+        }
+        public ApiRequest<SpringRes<EmbeddedRouteCondition>, List<RouteCondition>> GetConditions(int routeId) {
+            return api
+                .Get<SpringRes<EmbeddedRouteCondition>>($"/api/routes/{routeId}/conditions")
+                .Query(new { projection = "full" })
+                .Json().Debug()
+                .Map(x => x.Embedded.RouteConditions.ConvertAll(RouteCondition.Mapper));
+        }
+        public ApiRequest<RouteConditionDto, RouteCondition> DeleteCondition(int conditionId) {
+            return api
+                .Delete<RouteConditionDto>($"/api/routeConditions/{conditionId}")
+                .Query(new { projection = "full" })
+                .Json().Debug()
+                .Map(RouteCondition.Mapper);
+        }
+
     }
 }

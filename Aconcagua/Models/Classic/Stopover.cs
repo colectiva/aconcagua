@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Aconcagua.Models.Api;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -69,10 +70,26 @@ namespace Aconcagua.Models.Classic {
             Itinerary = new Itinerary(dto.Itinerary);
             Dock = Dock.Create(dto.Dock);
         }
+
+        public static Stopover Mapper(StopoverDto dto) {
+            return new Stopover(dto);
+        }
+
     }
 
-    public class EmbeddedStopovers {
-        public List<StopoverDto> Stopovers { get; set; }
+    public class EmbeddedStopovers: IEmbedded<StopoverDto> {
+        [JsonPropertyName("stopovers")] 
+        public List<StopoverDto> Items { get; set; }
+    }
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum Direction {
+        FROM,
+        TO
+    }
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum StopoverCopyAction {
+        ADD,
+        SUBSTRACT
     }
 
 }

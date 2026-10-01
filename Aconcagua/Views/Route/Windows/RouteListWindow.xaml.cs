@@ -4,7 +4,9 @@ using Aconcagua.Models.Api;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Route.Panels;
 using Aconcagua.Views.Shared.Map;
+using Aconcagua.Views.Tide.Windows;
 using GMap.NET.WindowsPresentation;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -169,6 +171,24 @@ namespace Aconcagua.Views.Route {
 
         private void PropertiesItem_Click(object sender, RoutedEventArgs e) {
             openProps();
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e) {
+            if(Window.GetWindow(this) is MainWindow window && LstRoutes.SelectedItem is Models.Classic.Route route) {
+                window.ShowPanelR1(new RouteConditionPanel(route.Id));
+            }
+        }
+
+        private void MenuItem_Click_1(object sender, RoutedEventArgs e) {
+            if(LstRoutes.SelectedItem is Models.Classic.Route route) {
+                var window = new AddConditionWindow(route) {
+                    Owner = Window.GetWindow(this),
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                if(window.ShowDialog() == true) {
+                    MenuItem_Click(sender, e);
+                }
+            }
         }
     }
 }

@@ -1,11 +1,13 @@
-﻿using System.Text.Json.Serialization;
+﻿using Aconcagua.Models.Api;
+using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Classic {
     public class ItineraryDto {
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
-        [JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
         public int DockId { get; set; }
         [JsonPropertyName("dock")]
         public DockDto Dock { get; set; }
@@ -27,6 +29,10 @@ namespace Aconcagua.Models.Classic {
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string PrettyPrint {
+            get { return $"[{Id}] {Name}"; }
+        }
         public Itinerary() {
         }
         public Itinerary(ItineraryDto dto) {
@@ -38,11 +44,35 @@ namespace Aconcagua.Models.Classic {
             this.UpdatedAt = dto.UpdatedAt;
         }
 
+        public static Itinerary Mapper(ItineraryDto dto) {
+            return new Itinerary(dto);
+        }
 
     }
 
-    public class EmbeddedItineraries {
-        public List<ItineraryDto> Itineraries { get; set; }
+    public class EmbeddedItineraries: IEmbedded<ItineraryDto> {
+        [JsonPropertyName("itineraries")]
+        public List<ItineraryDto> Items { get; set; }
+    }
+
+
+    public class StopoverCopyRequest {
+        [JsonPropertyName("sourceItineraryId")]
+        public int Source { get; set; }
+        [JsonPropertyName("targetItineraryId")]
+        public int Target { get; set; }
+        [JsonPropertyName("referenceDistance")]
+        public int ReferenceDistance { get; set; }
+        [JsonPropertyName("distanceOffset")]
+        public int Offset { get; set; }
+        [JsonPropertyName("direction")]
+        public Direction Direction { get; set; }
+        public StopoverCopyRequest() { }
+    }
+
+    public class BulkTaskResponse {
+        [JsonPropertyName("rowsAffected")]
+        public int RowsAffected { get; set; }
     }
 
 }

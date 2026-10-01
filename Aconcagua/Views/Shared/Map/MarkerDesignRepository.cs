@@ -24,7 +24,8 @@ namespace Aconcagua.Views.Shared.Map {
         #endregion
 
         #region Eventos propios
-        public event Action<DockMarker> OnItineraryCreationRequested; 
+        public event Action<DockMarker> OnItineraryCreationRequested;
+        public event Action<DockMarker> OnBranchCreationRequested;
         public event Action<Models.Classic.Dock> OnCalculateTripOriginSelected;
         public event Action<Models.Classic.Dock> OnDockLeftClicked;
         #endregion
@@ -163,6 +164,9 @@ namespace Aconcagua.Views.Shared.Map {
             };
             markerControl.OnItineraryCreationRequested += (_s, selectedDock) => {
                 OnItineraryCreationRequested?.Invoke(markerControl);
+            };
+            markerControl.OnBranchCreationRequested += (_s, selectedDock) => {
+                OnBranchCreationRequested?.Invoke(markerControl);
             };
             markerControl.OnCalculateTripRequested += (_s, selectedDock) => {
                 OnCalculateTripOriginSelected?.Invoke(selectedDock);

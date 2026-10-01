@@ -32,6 +32,11 @@ namespace Aconcagua.ViewModels.Routes {
             set { _description = value; OnPropertyChanged(); }
         }
 
+        private bool _isOriginal = false;
+        public bool IsOriginal {
+            get => _isOriginal;
+            set { _isOriginal = value; OnPropertyChanged(); }
+        }
         private Availability _availability = new Availability();
         public Availability Availability {
             get => _availability;
@@ -43,6 +48,16 @@ namespace Aconcagua.ViewModels.Routes {
             get => _selectedCompany;
             set {
                 _selectedCompany = value;
+                OnPropertyChanged();
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private Branch? _selectedBranch;
+        public Branch? SelectedBranch {
+            get => _selectedBranch;
+            set {
+                _selectedBranch = value;
                 OnPropertyChanged();
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -94,25 +109,27 @@ namespace Aconcagua.ViewModels.Routes {
             if (this.route == null) { return; }
             Name = route.Name;
             Description = route.Description;
-            Availability = route.Availability;
-            SelectedCompany = route.Company;
+            //Availability = route.Availability;
+            //SelectedCompany = route.Company;
+            SelectedBranch = route.Branch;
+            IsOriginal = route.Original;
             CommandManager.InvalidateRequerySuggested();
         }
 
         private bool CanExecuteCreate() {
-            return SelectedCompany != null && !IsSaving;
+            return SelectedBranch != null && !IsSaving;
         }
 
         private async Task ExecuteCreate() {
             this.IsSaving = true;
             var request = new RouteUpdateRequest(
                 _name: Name,
-                _description: Description,
-                _availability: Availability,
-                _companyURI: SelectedCompany!.Id,
-                itineraryId: route.Itinerary.Id
+                _description: Description, // Add branch
+                itineraryId: route.Itinerary.Id,
+                branchId: SelectedBranch?.Id??0
             );
-            await tq.RunTaskAsync("Descargando información sobre el recorrido", async (p, t) => {
+            request.Original = this.IsOriginal;
+            await tq.RunTaskAsync("Actualizando el recorrido", async (p, t) => {
                 await routeService
                     .SpringUpdate(route.Id, request)
                     .WithCancellation(t).ReportProgress(p)

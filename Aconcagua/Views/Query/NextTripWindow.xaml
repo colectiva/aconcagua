@@ -7,6 +7,11 @@
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
         Title="Próximos Viajes" Height="400" Width="450" Icon="/Assets/favicon.ico">
+    <Window.Resources>
+        <local:RouteStatusConverter x:Key="RouteStatusConverter"/>
+        <local:OperationStatusConverter x:Key="OperationStatusConverter"/>
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+    </Window.Resources>
     <Grid Margin="0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -26,7 +31,10 @@
             <xctk:TimePicker x:Name="TpTime" Width="100" Margin="0,0,15,0" Format="Custom" FormatString="HH:mm"/>
 
             <TextBlock Text="Día:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-            <ComboBox x:Name="CbWeekday" Width="120" Margin="0,0,15,0" DisplayMemberPath="Key" SelectedValuePath="Value" SelectedValue="L"/>
+            <DatePicker x:Name="DpDate"
+                Width="120"
+                Margin="0,0,15,0"/>
+
 
             <Button x:Name="BtnSearch" Content="Buscar" Width="75" Click="BtnSearch_Click"/>
         </StackPanel>
@@ -35,33 +43,107 @@
         <ListView x:Name="LstTrips" Grid.Row="2" BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" HorizontalContentAlignment="Stretch">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Border Background="Transparent" Padding="6" BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" BorderThickness="0,0,0,1">
-                        
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
 
-                            <!-- Salida -->
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Salida" FontWeight="Bold" FontSize="11" Foreground="#666666"/>
-                                <TextBlock Text="{Binding Start.Time, StringFormat={}{0:HH:mm}}" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Start.Dock.Name}" FontSize="10" Foreground="#555555" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
+                    <Border Background="Transparent"
+                    Padding="8"
+                    BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}"
+                    BorderThickness="0,0,0,1">
 
-                            <!-- Llegada -->
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Llegada" FontWeight="Bold" FontSize="11" Foreground="#666666"/>
-                                <TextBlock Text="{Binding End.Time, StringFormat={}{0:HH:mm}}" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding End.Dock.Name}" FontSize="10" Foreground="#555555" TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
+                        <StackPanel>
 
-                        </Grid>
+                            <TextBlock FontSize="15"
+                               FontWeight="SemiBold">
+                        <Run Text="{Binding Start.Time, StringFormat={}{0:HH:mm}}"/>
+                        <Run Text=" → "/>
+                        <Run Text="{Binding End.Time, StringFormat={}{0:HH:mm}}"/>
+                            </TextBlock>
+
+                            <DockPanel Margin="0,3,0,0">
+
+                                <StackPanel Orientation="Horizontal"
+                                    DockPanel.Dock="Left">
+
+                                    <TextBlock Text="{Binding Start.Dock.Name}"
+                                       FontSize="11"
+                                       Foreground="#555555"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                                    <TextBlock Text=" → "
+                                       FontSize="11"
+                                       Foreground="#777777"
+                                       Margin="4,0"/>
+
+                                    <TextBlock Text="{Binding End.Dock.Name}"
+                                       FontSize="11"
+                                       Foreground="#555555"
+                                       TextTrimming="CharacterEllipsis"/>
+
+                                </StackPanel>
+
+                                <Border Margin="8,0,0,0"
+                                Padding="5,1"
+                                CornerRadius="3"
+                                Background="#E8E8E8"
+                                HorizontalAlignment="Left">
+
+                                    <TextBlock FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding Status,
+                                              Converter={StaticResource RouteStatusConverter}}"/>
+                                </Border>
+
+                            </DockPanel>
+
+                            <Border Margin="0,5,0,0"
+                            Padding="5,2"
+                            Background="#F3F3F3"
+                            CornerRadius="3"
+                                   Visibility="{Binding OriginalSchedule,
+                                       Converter={StaticResource NullToVisibilityConverter}}">
+
+                                <TextBlock FontSize="10"
+                                   Foreground="#666666">
+
+                            <Run Text="{Binding OriginalSchedule.Start.Time,
+                                      StringFormat={}{0:HH:mm}}"/>
+                            <Run Text=" → "/>
+                            <Run Text="{Binding OriginalSchedule.End.Time,
+                                      StringFormat={}{0:HH:mm}}"/>
+                            <Run Text=" en condiciones normales"/>
+
+                                </TextBlock>
+
+                            </Border>
+
+                            <Border Margin="0,4,0,0"
+                            Padding="5,3"
+                            Background="#FFF3CD"
+                            CornerRadius="3"
+                            Visibility="{Binding Operation,
+                                Converter={StaticResource NullToVisibilityConverter}}">
+
+                                <TextBlock FontSize="10"
+                                   TextWrapping="Wrap">
+
+                            <Run Text="{Binding Operation.ForcedStatus,
+                                      Converter={StaticResource OperationStatusConverter}}"
+                                 FontWeight="Bold"/>
+
+                            <Run Text=". "/>
+
+                            <Run Text="{Binding Operation.ManualMessage}"/>
+
+                                </TextBlock>
+
+                            </Border>
+
+                        </StackPanel>
+
                     </Border>
+
                 </DataTemplate>
             </ListView.ItemTemplate>
+
         </ListView>
 
         <!-- Barra de estado -->

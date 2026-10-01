@@ -27,66 +27,44 @@ namespace Aconcagua.Services.Classic.Impl {
         public ApiRequest<SpringPageRes<EmbeddedItineraries>, Page<Itinerary>> SpringList() {
             return api
                 .Get<SpringPageRes<EmbeddedItineraries>>("/api/itineraries")
-                .Json()
-                .Map(raw => {
-                    var page = new Page<Itinerary>();
-                    foreach (var el in raw.Embedded.Itineraries) {
-                        if (el != null)
-                            page.Content.Add(new Itinerary(el));
-                    }
-                    page.Pageable = raw.Page;
-                    return page;
-                });
+                .Map(Page<Itinerary>.FromEmbedded<ItineraryDto, EmbeddedItineraries>(Itinerary.Mapper))
+                .Json();
         }
         public ApiRequest<SpringPageRes<EmbeddedItineraries>, Page<Itinerary>> SpringPage(int page, int size) {
             return api
                 .Get<SpringPageRes<EmbeddedItineraries>>("/api/itineraries")
-                .Json()
                 .Query(new { page, size })
-                .Map(raw => {
-                    var page = new Page<Itinerary>();
-                    foreach (var el in raw.Embedded.Itineraries) {
-                        if (el != null)
-                            page.Content.Add(new Itinerary(el));
-                    }
-                    page.Pageable = raw.Page;
-                    return page;
-                });
+                .Map(Page<Itinerary>.FromEmbedded<ItineraryDto, EmbeddedItineraries>(Itinerary.Mapper))
+                .Json();
         }
         public ApiRequest<ItineraryDto, Itinerary> SpringFind(int id) {
             return api
                 .Get<ItineraryDto>($"/api/itineraries/{id}")
                 .Query(new { projection = "populated" })
-                .Json()
-                .Map(raw => {
-                    return new Itinerary(raw);
-                });
+                .Map(Itinerary.Mapper)
+                .Json();
         }
         public ApiRequest<ItineraryDto, Itinerary> SpringCreate(int dockId, string name, string description) {
             return api
                 .Post<ItineraryDto>("/api/itineraries")
                 .SetPayload(new { dock = BuildDockURI(dockId), name, description })
-                .Map(x => {
-                    return new Itinerary(x);
-                })
                 .Query(new { projection = "populated" })
-                .Debug()
-                .Json();
+                .Map(Itinerary.Mapper)
+                .Json().Debug();
         }
         public ApiRequest<ItineraryDto, Itinerary> SpringUpdate(int id, int dockId, string name, string description) {
             return api
                 .Put<ItineraryDto>($"/api/itineraries/{id}")
                 .Query(new { projection = "populated" })
-                .Debug()
                 .SetPayload(new { dock = BuildDockURI(dockId), name, description })
-                .Map(raw => new Itinerary(raw))
-                .Json();
+                .Map(Itinerary.Mapper)
+                .Json().Debug();
         }
         public ApiRequest<ItineraryDto, Itinerary> SpringDelete(int id) {
             return api
                 .Delete<ItineraryDto>($"/api/itineraries/{id}")
                 .Debug()
-                .Map(raw => new Itinerary(raw));
+                .Map(Itinerary.Mapper);
         }
         public ApiRequest<SpringRes<EmbeddedStopovers>, List<Stopover>> SpringGetStopovers(int itineraryId) {
             return api
@@ -94,24 +72,19 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Json()
                 .Query(new { projection = "populated" })
                 .Debug()
-                .Map(raw => {
-                    var list = new List<Stopover>();
-                    if (raw != null) { foreach (var item in raw.Embedded.Stopovers) { list.Add(new Stopover(item)); } }
-                    return list;
-                });
+                .Map(raw => raw.Embedded.Items.ConvertAll(Stopover.Mapper));
         }
         public ApiRequest<StopoverDto, Stopover> SpringAddStopover(int itineraryId, int dockId, int distance) {
             return api
                 .Post<StopoverDto>("/api/stopovers")
                 .Query(new { projection = "populated" })
-                .Debug()
                 .SetPayload(new {
                     itinerary = BuildItineraryURI(itineraryId),
                     dock = BuildDockURI(dockId),
                     distance
                 })
-                .Json()
-                .Map(x => new Stopover(x));
+                .Map(Stopover.Mapper)
+                .Json().Debug();
         }
         public ApiRequest<string, string> SpringDeleteStopover(int stopoverId) {
             return api
@@ -119,5 +92,14 @@ namespace Aconcagua.Services.Classic.Impl {
                 .Debug()
                 .ExpectNoContent();
         }
+
+
+        public ApiRequest<BulkTaskResponse, BulkTaskResponse> CopyStopovers(StopoverCopyRequest request) {
+            return api
+                .Post<BulkTaskResponse>("/stopovers/copy")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
     }
 }

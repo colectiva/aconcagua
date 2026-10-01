@@ -1,0 +1,99 @@
+﻿<Window x:Class="Aconcagua.Views.Tide.Windows.AddConditionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Aconcagua.Views.Tide.Windows"
+        xmlns:controls="clr-namespace:Aconcagua.Views.Tide.Controls"
+         Title="Agregar condición" mc:Ignorable="d"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        Width="350"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="15">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Estación -->
+        
+        <controls:NetworkStationSelector
+            x:Name="StationSelector"
+            Grid.Row="0"
+            Margin="0,0,0,15" />
+
+
+        <!-- Rango -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="Nivel:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+            <xctk:DecimalUpDown
+                    Grid.Column="1"
+                     x:Name="TxtMinLevel"
+                     DefaultValue="0"
+                     MinWidth="80"
+                     Increment="0.01"
+                     HorizontalContentAlignment="Right"
+                     Padding="5"
+                />
+
+            <TextBlock Grid.Column="2"
+                       Text=" - "
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="8,0"/>
+            <xctk:DecimalUpDown
+                Grid.Column="3"
+                 x:Name="TxtMaxLevel"
+                 DefaultValue="0"
+                 MinWidth="80"
+                 Increment="0.01"
+                 HorizontalContentAlignment="Right"
+                 Padding="5"
+            />
+
+            <TextBlock Grid.Column="4"
+                       Text="mts."
+                       VerticalAlignment="Center"
+                       Margin="8,0,0,0"/>
+        </Grid>
+
+
+        <!-- Botones -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+
+            <Button Content="Cancelar"
+                    Height="25"
+                    Padding="5,0"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    x:Name="CancelButton"
+                    Click="CancelButton_Click" />
+
+            <Button Content="Agregar"
+                    x:Name="AddButton"
+                    Padding="5,0"
+                    Height="25"
+                    IsDefault="True"
+                    Click="AddButton_Click" />
+        </StackPanel>
+
+    </Grid>
+</Window>

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Aconcagua.Models.Api;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -36,11 +37,15 @@ namespace Aconcagua.Models.Classic {
                 }
             }
         }
+        public static Schedule Mapper(ScheduleDto data) {
+            return new Schedule(data);
+        }
 
     }
 
-    public class EmbeddedSchedules {
-        public List<ScheduleDto> Schedules { get; set; }
+    public class EmbeddedSchedules: IEmbedded<ScheduleDto> {
+        [JsonPropertyName("schedules")]
+        public List<ScheduleDto> Items { get; set; }
     }
 
 }
