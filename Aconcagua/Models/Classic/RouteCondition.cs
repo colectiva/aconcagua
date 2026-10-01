@@ -52,6 +52,9 @@ namespace Aconcagua.Models.Classic {
             this.Station = dto.Station;
             this.UpdatedAt = dto.UpdatedAt;
         }
+        public static RouteCondition Mapper(RouteConditionDto dto) {
+            return new RouteCondition(dto);
+        }
     }
 
     public class EmbeddedRouteCondition {

@@ -28,7 +28,8 @@ namespace Aconcagua.Services.Api.Impl {
                     origin = request.OriginId,
                     destination = request.DestinationId,
                     time = request.Time.ToShortTimeString(),
-                    weekday = request.Weekday
+                    weekday = request.Weekday,
+                    date = request.Date.ToString("yyyy-MM-dd")
                 })
                 .Json()
                 .Debug()

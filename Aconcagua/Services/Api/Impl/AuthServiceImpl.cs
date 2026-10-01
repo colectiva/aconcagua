@@ -22,7 +22,7 @@ namespace Aconcagua.Services.Api.Impl {
         public string Token { get; private set; }
 
         public string BaseUrl { get; private set; } = "http://localhost:8081";
-
+        public Uri BaseUri => new Uri(BaseUrl);
 
         public void SetBaseUrl(string url) {
             BaseUrl = url.TrimEnd('/');

@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Aconcagua.Models.Api;
+using Newtonsoft.Json;
 using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Classic {
@@ -43,11 +44,15 @@ namespace Aconcagua.Models.Classic {
             this.UpdatedAt = dto.UpdatedAt;
         }
 
+        public static Itinerary Mapper(ItineraryDto dto) {
+            return new Itinerary(dto);
+        }
 
     }
 
-    public class EmbeddedItineraries {
-        public List<ItineraryDto> Itineraries { get; set; }
+    public class EmbeddedItineraries: IEmbedded<ItineraryDto> {
+        [JsonPropertyName("itineraries")]
+        public List<ItineraryDto> Items { get; set; }
     }
 
 

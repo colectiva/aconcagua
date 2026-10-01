@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Aconcagua.Models.Api;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -127,7 +128,11 @@ namespace Aconcagua.Models.Classic {
     }
 
     public class Route {
-
+        [JsonIgnore]
+        public Uri Self => new Uri($"/api/routes/{Id}", UriKind.Relative);
+        public Uri GetAbsoluteUri(Uri baseUri) {
+            return new Uri(baseUri, Self);
+        }
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
@@ -168,12 +173,34 @@ namespace Aconcagua.Models.Classic {
             Name = data.Name;
         }
 
+        public static Route Mapper(RouteDto data) {
+            return new Route(data);
+        }
+
     }
 
-    public class EmbeddedRoute {
-        public List<RouteDto> Routes { get; set; } 
+    public class EmbeddedRoute: IEmbedded<RouteDto> {
+        [JsonPropertyName("routes")]
+        public List<RouteDto> Items { get; set; } 
     }
 
+    public class RouteCreationRequestRaw {
+        public int itineraryId { get; set; }
+        public string name { get; set; }
+        public string description { get; set; }
+        public int branchId { get; set; }
+        public TimeOnly startTime { get; set; }
+        public bool original { get; set; }
+
+        /* new {
+            itineraryId = request.ItineraryId,
+                    description = request.Description,
+                    name = request.Name,
+                    startTime = request.StartTime,
+                    branchId = request.BranchId,
+                    original = request.Original
+        } //*/
+    }
 
     public class RouteCreationRequest {
         [JsonPropertyName("itinerary")]
@@ -203,6 +230,20 @@ namespace Aconcagua.Models.Classic {
             StartTime = _startTime;
             Name = _name;
             BranchId = _branchId;
+        }
+
+        [JsonIgnore]
+        public RouteCreationRequestRaw Payload {
+            get {
+                return new RouteCreationRequestRaw() {
+                    itineraryId = this.ItineraryId,
+                    description = this.Description,
+                    name = this.Name,
+                    startTime = this.StartTime,
+                    branchId = this.BranchId,
+                    original = this.Original
+                };
+            }
         }
 
 

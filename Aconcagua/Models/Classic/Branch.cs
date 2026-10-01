@@ -1,4 +1,5 @@
 ﻿
+using Aconcagua.Models.Api;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -65,11 +66,16 @@ namespace Aconcagua.Models.Classic {
                 }
             }
         }
+
+        public static Branch Mapper(BranchDto dto) {
+            return new Branch(dto);
+        }
     }
 
-    public class EmbeddedBranch {
+
+    public class EmbeddedBranch: IEmbedded<BranchDto> {
         [JsonPropertyName("branches")]
-        public List<BranchDto> Branches { get; set; }
+        public List<BranchDto> Items { get; set; }
     }
 
     public class BranchRequestFromDockDto {
@@ -113,10 +119,14 @@ namespace Aconcagua.Models.Classic {
 
         public Departure(DepartureDto dto) {
             this.Branch = new Branch(dto.Branch);
-            if(dto.ExpectedRoute != null) {
+            if (dto.ExpectedRoute != null) {
                 this.ExpectedRoute = new Route(dto.ExpectedRoute);
             }
             this.Status = dto.Status;
+        }
+
+        public static Departure Mapper(DepartureDto dto) {
+            return new Departure(dto);
         }
     }
 

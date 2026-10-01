@@ -26,13 +26,8 @@ namespace Aconcagua.Services.Classic.Impl {
             return api
                 .Get<SpringRes<EmbeddedBranch>>($"/api/branches/search/byDay")
                 .Query(new { day, projection = "full" })
-                .Map(x => {
-                    var list = new List<Branch>();
-                    foreach (var item in x.Embedded.Branches) {
-                        list.Add(new Branch(item));
-                    }
-                    return list;
-                }).Json().Debug();
+                .Map(x => x.Embedded.Items.ConvertAll(Branch.Mapper))
+                .Json().Debug();
         }
 
         public ApiRequest<List<DepartureDto>, List<Departure>> FindDepartures(char day, DateTime time) {
@@ -40,56 +35,44 @@ namespace Aconcagua.Services.Classic.Impl {
             return api
                 .Get<List<DepartureDto>>($"/branches/departures")
                 .Query(new { day, targetDate })
-                .Map(x => {
-                    var list = new List<Departure>();
-                    foreach (var item in x) {
-                        list.Add(new Departure(item));
-                    }
-                    return list;
-                }).Json().Debug();
+                .Map(x => x.ConvertAll(Departure.Mapper))
+                .Json().Debug();
         }
-
 
         public ApiRequest<SpringPageRes<EmbeddedBranch>, Page<Branch>> Page(int page, int size) {
             return api
                 .Get<SpringPageRes<EmbeddedBranch>>("/api/branches")
                 .Query(new { page, size, projection = "populated" })
-                .Map(res => {
-                    var page = new Page<Branch>();
-                    foreach (var item in res.Embedded.Branches) {
-                        if (item != null) page.Content.Add(new Branch(item));
-                    }
-                    page.Pageable = res.Page;
-                    return page;
-                })
+                .Map(Page<Branch>.FromEmbedded<BranchDto, EmbeddedBranch>(Branch.Mapper))
                 .Json().Debug();
         }
         public ApiRequest<BranchDto, Branch> Find(int id) {
             return api
                 .Get<BranchDto>($"/api/branches/{id}")
                 .Query(new { projection = "populated" })
-                .Map(x => new Branch(x))
+                .Map(Branch.Mapper)
                 .Json().Debug();
         }
         public ApiRequest<BranchDto, Branch> CreateFromDock(BranchRequestFromDockDto dto) {
             return api
                 .Post<BranchDto>("/branches")
                 .SetPayload(dto)
-                .Map(x => new Branch(x))
+                .Map(Branch.Mapper)
                 .Json().Debug();
         }
         public ApiRequest<BranchDto, Branch> Update(int id, BranchRequestFromDockDto dto) {
             return api
-                .Put<BranchDto>($"/branches/{id}")
+                .Put<BranchDto>($"/branches/i/{id}")
                 .SetPayload(dto)
-                .Map(x => new Branch(x))
+                .Map(Branch.Mapper)
                 .Json().Debug();
         }
         public ApiRequest<BranchDto, Branch> Delete(int id) {
             return api
                 .Delete<BranchDto>($"/api/branches/{id}")
                 .Query(new { projection = "populated" })
-                .Map(x => new Branch(x)).Debug();
+                .Map(Branch.Mapper)
+                .Debug();
         }
     }
 }
