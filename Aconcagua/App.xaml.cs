@@ -125,6 +125,7 @@ namespace Aconcagua {
 
 
             // 2. Registrar Ventanas/Views
+            services.AddTransient<SplashWindow>();
             services.AddTransient<MainWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<TestWindow>();
@@ -146,7 +147,7 @@ namespace Aconcagua {
 
 
             // Ventana principal
-            var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
+            var mainWindow = ServiceProvider.GetRequiredService<SplashWindow>();
             mainWindow.Show();
 
             var fileManager = ServiceProvider.GetRequiredService<TransportNetworkFileManager>();
