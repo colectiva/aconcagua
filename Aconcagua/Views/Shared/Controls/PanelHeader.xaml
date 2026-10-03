@@ -11,7 +11,7 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <TextBlock Grid.Column="0" Text="{Binding Title, ElementName=RootHeaderControl}" 
-                   Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
+                   Foreground="{StaticResource AccentBrush}"
                    VerticalAlignment="Center" 
                    TextTrimming="CharacterEllipsis"/>
         <Button 
@@ -21,6 +21,7 @@
             Margin="10,0,0,0" 
             FontFamily="Segoe MDL2 Assets"
             Background="Transparent"
+            Foreground="{StaticResource AccentBrush}"
             BorderThickness="0"
             Click="Button_Click"
             >&#xE8BB;</Button>

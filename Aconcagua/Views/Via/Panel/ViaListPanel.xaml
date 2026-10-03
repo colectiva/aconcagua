@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Via.Panel"
             xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
             xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
-            mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            mc:Ignorable="d" Background="{StaticResource PanelBackground}"
              d:DesignHeight="320" d:DesignWidth="250">
     <Grid>
         <Grid.RowDefinitions>

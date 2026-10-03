@@ -8,7 +8,7 @@
              xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
              xmlns:converters="clr-namespace:Aconcagua.Views.Shared.Converters"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-             mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+             mc:Ignorable="d"  Background="{StaticResource PanelBackground}"
                 d:Height="250" d:Width="320">
     <UserControl.Resources>
         <converters:DockTypeConverter x:Key="DockTypeConverter" />

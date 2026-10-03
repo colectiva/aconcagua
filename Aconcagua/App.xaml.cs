@@ -9,6 +9,7 @@ using Aconcagua.Services.Map.Impl;
 using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
 using Aconcagua.Views.Core;
+using Aconcagua.Views.Core.Theme;
 using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Shared;
 using Aconcagua.Views.Shared.Map;
@@ -21,6 +22,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Media;
 
 namespace Aconcagua {
     /// <summary>
@@ -136,6 +138,11 @@ namespace Aconcagua {
             // Lanzar servicios autónomos:
             var _branchLocalManager = ServiceProvider.GetService<BranchLocalManager>();
 
+            UpdateAccentResources();
+
+            AccentColorService.AccentColorChanged += (_, _) => {
+                Dispatcher.Invoke(UpdateAccentResources);
+            };
 
 
             // Ventana principal
@@ -152,6 +159,22 @@ namespace Aconcagua {
                 }
             }
 
+        }
+        private void UpdateAccentResources() {
+            Resources["AccentBrush"] =
+                new SolidColorBrush(AccentColorService.AccentColor);
+
+            Resources["AccentLightBrush"] =
+                new SolidColorBrush(AccentColorService.AccentLightColor);
+
+            Resources["AccentVeryLightBrush"] =
+                new SolidColorBrush(AccentColorService.AccentVeryLightColor);
+
+            Resources["PanelBackground"] =
+                new SolidColorBrush(AccentColorService.PanelBackground);
+
+            Resources["OnAccentBrush"] =
+                new SolidColorBrush(AccentColorService.OnAccentColor);
         }
     }
 

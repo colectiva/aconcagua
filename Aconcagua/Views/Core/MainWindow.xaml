@@ -8,11 +8,12 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         mc:Ignorable="d" Icon="/Assets/favicon.ico"
         xmlns:gmap="clr-namespace:GMap.NET.WindowsPresentation;assembly=GMap.NET.WindowsPresentation" xmlns:menu="clr-namespace:Aconcagua.Views.Shared.Menu"
-        Title="Aconcagua" Height="600" Width="1000" Background="AliceBlue" Loaded="Window_Loaded">
+        Title="Aconcagua" Height="600" Width="1000" Background="{StaticResource AccentVeryLightBrush}" Loaded="Window_Loaded">
     <!-- AllowsTransparency="True"  WindowStyle="None"
         ResizeMode="CanResizeWithGrip" !-->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        
     </Window.Resources>
     <WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="32" 
@@ -40,7 +41,8 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <menu:MainMenu x:Name="mainMenu" Grid.Row="0" Grid.ColumnSpan="2" />
+            <menu:MainMenu x:Name="mainMenu" 
+                         Grid.Row="0" Grid.ColumnSpan="2" />
             <!--Menu Grid.Row="0" Grid.ColumnSpan="2" DockPanel.Dock="Top" Background="{DynamicResource {x:Static SystemColors.MenuBarBrushKey}}">
             <MenuItem Header="_Mapa">
                 <MenuItem Header="_Limpiar" Click="Menu_ClearDocks" />
@@ -71,7 +73,7 @@
             
         </Menu>
         -->
-            <TabControl x:Name="MainTabControl" Grid.Row="1" Grid.Column="0" Margin="5">
+            <TabControl x:Name="MainTabControl" Grid.Row="1" Grid.Column="0" Margin="5"  ItemContainerStyle="{StaticResource ContentTabItemStyle}" Style="{StaticResource ContentTabControlStyle}">
                 <TabItem Header="Mapa">
                     <gmap:GMapControl Focusable="True" Grid.Row="1" Grid.Column="0" x:Name="MapControl" Loaded="MapControl_Loaded">
                         <gmap:GMapControl.ContextMenu>
@@ -105,20 +107,20 @@
 
                 <Border Grid.Row="0" x:Name="SidePanelContainer" 
             Width="320" Visibility="Collapsed" 
-            BorderBrush="Gray" BorderThickness="1,0,0,0" 
-            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            BorderBrush="Gray" BorderThickness="0,0,0,0" 
+            Background="{StaticResource PanelBackground}"
             shared:PanelHeader.Close="SidePanelContainer_Close">
                     <ContentControl x:Name="SidePanelContent" />
                 </Border>
 
                 <GridSplitter Grid.Row="1" x:Name="VerticalGridSplitter"
                   Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center"
-                  Background="LightGray" Visibility="Collapsed" />
+                  Background="{StaticResource AccentLightBrush}" Visibility="Collapsed" />
 
                 <Border Grid.Row="2" x:Name="R1PanelContainer" 
             Width="320" Visibility="Collapsed" 
-            BorderBrush="Gray" BorderThickness="1,0,0,0" 
-            Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+            BorderBrush="Gray" BorderThickness="0,0,0,0" 
+            Background="{StaticResource PanelBackground}"
             shared:PanelHeader.Close="SidePanelContainer_Close">
                     <ContentControl x:Name="R1PanelContent" />
                 </Border>
