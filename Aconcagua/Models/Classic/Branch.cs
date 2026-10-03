@@ -59,7 +59,7 @@ namespace Aconcagua.Models.Classic {
             this.CreatedAt = dto.CreatedAt;
             this.UpdatedAt = dto.UpdatedAt;
             this.DeletedAt = dto.DeletedAt;
-            if(dto.Routes != null){
+            if (dto.Routes != null) {
                 this.Routes = new List<Route>();
                 foreach (var item in dto.Routes) {
                     this.Routes.Add(new Route(item));
@@ -73,7 +73,7 @@ namespace Aconcagua.Models.Classic {
     }
 
 
-    public class EmbeddedBranch: IEmbedded<BranchDto> {
+    public class EmbeddedBranch : IEmbedded<BranchDto> {
         [JsonPropertyName("branches")]
         public List<BranchDto> Items { get; set; }
     }
@@ -108,26 +108,33 @@ namespace Aconcagua.Models.Classic {
         [JsonPropertyName("expectedRoute")]
         public RouteDto? ExpectedRoute { get; set; }
         [JsonPropertyName("status")]
-        public RouteStatus Status { get; set;  }
-        
-    }
-
-    public class Departure {
-        public Branch Branch { get; set; }
-        public Route? ExpectedRoute { get; set; }
         public RouteStatus Status { get; set; }
+        [JsonPropertyName("operation")]
+        public DailyOperationDto? Operation {
+            get; set;
 
-        public Departure(DepartureDto dto) {
-            this.Branch = new Branch(dto.Branch);
-            if (dto.ExpectedRoute != null) {
-                this.ExpectedRoute = new Route(dto.ExpectedRoute);
+        } }
+
+        public class Departure {
+            public Branch Branch { get; set; }
+            public Route? ExpectedRoute { get; set; }
+            public RouteStatus Status { get; set; }
+            public DailyOperation? Operation { get; set; }
+
+            public Departure(DepartureDto dto) {
+                this.Branch = new Branch(dto.Branch);
+                if (dto.ExpectedRoute != null) {
+                    this.ExpectedRoute = new Route(dto.ExpectedRoute);
+                }
+                this.Status = dto.Status;
+                if (dto.Operation != null) {
+                    this.Operation = new DailyOperation(dto.Operation);
+                }
             }
-            this.Status = dto.Status;
+
+            public static Departure Mapper(DepartureDto dto) {
+                return new Departure(dto);
+            }
         }
 
-        public static Departure Mapper(DepartureDto dto) {
-            return new Departure(dto);
-        }
     }
-
-}

@@ -6,9 +6,13 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Dock.Panels"
              xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
              xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+             xmlns:converters="clr-namespace:Aconcagua.Views.Shared.Converters"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
                 d:Height="250" d:Width="320">
+    <UserControl.Resources>
+        <converters:DockTypeConverter x:Key="DockTypeConverter" />
+    </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -66,21 +70,27 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" 
+                                <TextBlock 
+                                    Grid.Row="0" Grid.Column="0" 
+                                    Text="{Binding Type, Converter={StaticResource DockTypeConverter}}"
+                                    Opacity="0.8" FontSize="10"
+                                    />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Name}" 
                                        FontSize="12" 
                                        Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
                                        TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Via.PrettyName}" 
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Via.PrettyName}" 
                                        FontSize="12" 
                                        Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"
                                            Opacity="0.7"
                                        TextTrimming="CharacterEllipsis"/>
 
-                                <TextBlock Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Text="{Binding Distance}" 
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Distance}" 
                                        FontSize="10" 
                                        Foreground="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" 
-                                       TextTrimming="CharacterEllipsis"/>
+                                       TextTrimming="CharacterEllipsis" />
                             </Grid>
                         </Border>
                     </DataTemplate>

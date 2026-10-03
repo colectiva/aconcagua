@@ -40,14 +40,14 @@
 
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource RibbonTabHoverBackground}" />
+                                    <Setter TargetName="TabBorder" Property="Background" Value="#33000000" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
                                     <Setter TargetName="TabBorder" Property="Background" Value="#FFFFFF" />
                                     <Setter TargetName="TabBorder" Property="BorderBrush" Value="#FFFFFF" />
                                     <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,1,0,0" />
 
-                                    <Setter Property="Foreground" Value="{StaticResource RibbonTabSelectedBorder}" />
+                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="False">
                                     <Setter Property="Foreground" Value="White" />
@@ -70,7 +70,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
 
-                                <Grid Grid.Row="0" Background="#2196f3">
+                                <Grid Grid.Row="0" Background="{StaticResource AccentBrush}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -88,21 +88,16 @@
                                     <StackPanel Grid.Column="1"
                                                 VerticalAlignment="Center" Height="32">
                                     </StackPanel>
-                                    <Button x:Name="CollapseToggleButton" 
-                                      Grid.Column="2" 
+                                    <StackPanel Grid.Column="3" 
+                                    Orientation="Horizontal" Margin="0,-1,0,0"
+                                    VerticalAlignment="Top" Height="40"
+                                    WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Button x:Name="CollapseToggleButton" 
                                       Content="&#xE752;" 
                                       FontFamily="Segoe MDL2 Assets"
-                                      FontSize="12"
-                                      Width="32" Height="32"
-                                      Background="Transparent" 
-                                      BorderThickness="0"
-                                            Click="CollapseToggleButton_Click"
-                                      Foreground="White"
+                                      FontSize="12" Click="CollapseToggleButton_Click"
+                                      Foreground="White" Style="{StaticResource WindowControlButtonStyle}"
                                       WindowChrome.IsHitTestVisibleInChrome="True" />
-                                    <StackPanel Grid.Column="3" 
-                                    Orientation="Horizontal" 
-                                    VerticalAlignment="Top" Height="36"
-                                    WindowChrome.IsHitTestVisibleInChrome="True">
                                         <Button Foreground="White" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource WindowControlButtonStyle}" Click="BtnMinimize_Click" FontSize="11" />
                                         <Button Foreground="White" Content="&#xE922;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource WindowControlButtonStyle}" Click="BtnMaximize_Click" FontSize="10" />
                                         <Button Foreground="White" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource CloseWindowControlButtonStyle}" Click="BtnClose_Click" FontSize="11" />
@@ -306,6 +301,10 @@
                             <Button x:Name="U_Tareas" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE8A9;" Content="Procesos" Click="U_Tareas_Click" />
                         </StackPanel>
+                    </HeaderedContentControl>
+                    <HeaderedContentControl Header="Prueba" Style="{StaticResource RibbonGroupStyle}">
+                        <Button x:Name="U_Test1" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8A9;" Content="Nueva pestaña" Click="U_Test1_Click" />
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>

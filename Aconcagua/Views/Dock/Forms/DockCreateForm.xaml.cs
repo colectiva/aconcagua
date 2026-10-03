@@ -32,14 +32,10 @@ namespace Aconcagua.Views.Controls {
             _dockService = Aconcagua.App.ServiceProvider.GetService<DockService>()!;
             _viaLocalController = Aconcagua.App.ServiceProvider.GetService<ViaLocalController>()!;
 
-            _viaLocalController.StateChanged += _viaLocalController_StateChanged;
-            TxtVia.Text = $"Via: {_viaLocalController.Current?.Name ?? "N/A"}";
+            viaSelector.SelectedVia = _viaLocalController.Current;
             Loaded += DockEditForm_Loaded;
         }
 
-        private void _viaLocalController_StateChanged(object? sender, Models.Map.Via? e) {
-            TxtVia.Text = $"Via: {e?.Name?? "N/A"}";
-        }
 
         private async void DockEditForm_Loaded(object sender, RoutedEventArgs e) {
             TxtName.Focus();
@@ -49,7 +45,7 @@ namespace Aconcagua.Views.Controls {
         }
 
         public string BuildViaURI() {
-            return $"{_authService.BaseUrl}/api/vias/{_viaLocalController.Current.Id}";
+            return $"{_authService.BaseUrl}/api/vias/{viaSelector.SelectedVia?.Id}";
         }
 
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
@@ -59,11 +55,11 @@ namespace Aconcagua.Views.Controls {
             }
 
             if (!positionControl.Coordinate.HasValue) {
-                ShowError("Debe seleccionar una ubicación válida en el mapa.");
+                ShowError("Seleccione la ubicación del muelle en el mapa.");
                 return;
             }
 
-            if (_viaLocalController.Current == null) {
+            if (viaSelector.SelectedVia == null) {
                 ShowError("Debe seleccionar una vía. ");
                 return;
             }
@@ -79,7 +75,8 @@ namespace Aconcagua.Views.Controls {
                     Name = TxtName.Text.Trim(),
                     Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
                     Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
-                    Via = BuildViaURI()
+                    Via = BuildViaURI(),
+                    Type = (DockType)CmbType.SelectedValue
                 };
 
                 await _dockService
@@ -87,9 +84,6 @@ namespace Aconcagua.Views.Controls {
                     .Debug()
                     .WithCancellation(t).ReportProgress(p)
                     .Ok(x => {
-                        if (x == null) {
-                            Debug.WriteLine("MUELLE NUEVO ES NULL!");
-                        }
                         _markerDesignRepository.AddOrUpdate(x);
                         OnSaveSuccess?.Invoke(this, x);
                     })

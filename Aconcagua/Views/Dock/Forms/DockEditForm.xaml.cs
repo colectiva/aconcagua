@@ -20,23 +20,8 @@ namespace Aconcagua.Views.Controls {
         public event EventHandler<Models.Classic.Dock> OnSaveSuccess;
         public event EventHandler OnCancel;
 
-        private bool _cbe = false;
-        public bool CheckboxEnabled { 
-            get { return _cbe; } 
-            set {
-                _cbe = value;
-                cbVia.IsEnabled = value;
-                cbVia.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-                var via = _viaLocalController.Current;
-                if (value && via != null) {
-                    cbVia.Content = $"Actualizar con vía {via.Name}";
-                }
-            }
-        }
+       
 
-        public bool ChangeVia { get {
-                return cbVia.IsChecked??false;
-        } }
 
         public DockEditForm() {
             InitializeComponent();
@@ -50,15 +35,11 @@ namespace Aconcagua.Views.Controls {
             TxtName.Text = dock.Name;
             
             positionControl.Coordinate = dock.Position;
-
-            this.CheckboxEnabled = _viaLocalController.Current != null && _viaLocalController.Current?.Id != _dock.Via.Id;
-            _viaLocalController.StateChanged += _viaLocalController_StateChanged;
+            viaSelector.SelectedVia = dock.Via;
+            CmbType.SelectedValue = dock.Type;
             Loaded += DockEditForm_Loaded;
         }
 
-        private void _viaLocalController_StateChanged(object? sender, Models.Map.Via? e) {
-            this.CheckboxEnabled = _viaLocalController.Current != null && _viaLocalController.Current?.Id != dock.Via.Id;
-        }
 
         private async void DockEditForm_Loaded(object sender, RoutedEventArgs e) {
         }
@@ -74,18 +55,18 @@ namespace Aconcagua.Views.Controls {
                 return;
             }
 
+            if(!(CmbType.SelectedValue is DockType selectedType)) {
+                ShowError("Debe seleccionar un tipo válido.");
+                return;
+            }
+
             if (!positionControl.Coordinate.HasValue) {
                 ShowError("Debe seleccionar una ubicación válida en el mapa.");
                 return;
             }
-            var viaId = (dock.Via.Id);
-            if(this.ChangeVia){
-                if (_viaLocalController.Current == null) {
-                    ShowError("Debe seleccionar una vía. ");
-                    return;
-                } else {
-                    viaId = (_viaLocalController.Current.Id);
-                }
+            if(viaSelector.SelectedVia == null) {
+                ShowError("Debe seleccionar una vía válida.");
+                return;
             }
 
 
@@ -97,7 +78,8 @@ namespace Aconcagua.Views.Controls {
                     Name = TxtName.Text.Trim(),
                     Latitude = pos.Lat.ToString(CultureInfo.InvariantCulture),
                     Longitude = pos.Lng.ToString(CultureInfo.InvariantCulture),
-                    ViaId = viaId
+                    Type = CmbType.SelectedValue is DockType selectedType ? selectedType : dock.Type,
+                    ViaId = viaSelector.SelectedVia!.Id
                 };
                 await _dockService
                     .Update(dock.Id, payload)

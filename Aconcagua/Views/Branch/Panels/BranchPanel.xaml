@@ -55,6 +55,8 @@
 
                             <Border.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="Abrir en una pestaña nueva" x:Name="MIOpenNewTab" Click="MIOpenNewTab_Click" />
+                                    <Separator />
                                     <MenuItem Header="Editar" x:Name="MIEdit" Click="MIEdit_Click" />
                                     <MenuItem Header="Eliminar" x:Name="MIDelete" Click="MIDelete_Click" />
                                     <!--Separator />

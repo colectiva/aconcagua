@@ -4,6 +4,16 @@ using GMap.NET;
 using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Classic {
+
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public enum DockType {
+        PUBLIC,
+        PRIVATE,
+        COMMUNITY,
+        BUSINESS,
+        REFERENCE
+    }
+
     public class DockDto {
         public int Id { get; set; }
         public string Name { get; set; }
@@ -23,6 +33,8 @@ namespace Aconcagua.Models.Classic {
         public DateTime CreatedAt { get; set; }
         [JsonPropertyName("updatedAt")]
         public DateTime UpdatedAt { get; set; }
+        [JsonPropertyName("type")]
+        public DockType Type { get; set; }
 
     }
 
@@ -41,6 +53,7 @@ namespace Aconcagua.Models.Classic {
 
         [JsonPropertyName("updated_at")]
         public DateTime UpdatedAt { get; set; }
+        public DockType Type { get; set; }
 
 
 
@@ -59,7 +72,8 @@ namespace Aconcagua.Models.Classic {
                 Longitude = raw.Longitude, // Culture.from(raw.Longitude),
                 Via = new Via(raw.Via),
                 Distance = new Distance(raw.Distance),
-                UpdatedAt = raw.UpdatedAt
+                UpdatedAt = raw.UpdatedAt,
+                Type = raw.Type
             };
         }
     }
@@ -73,6 +87,8 @@ namespace Aconcagua.Models.Classic {
         public string Longitude { get; set; }
         [JsonPropertyName("via")]
         public string Via { get; set; }
+        [JsonPropertyName("type")]
+        public DockType Type { get; set; }
 
         public DockCreationRequest() { }
     }
@@ -86,6 +102,8 @@ namespace Aconcagua.Models.Classic {
         public string Longitude { get; set; }
         [JsonPropertyName("viaId")]
         public int ViaId { get; set; }
+        [JsonPropertyName("type")]
+        public DockType Type { get; set; }
 
         public DockUpdateRequest() { }
     }

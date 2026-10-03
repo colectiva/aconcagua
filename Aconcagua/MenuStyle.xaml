@@ -7,8 +7,9 @@
     <SolidColorBrush x:Key="RibbonTabSelectedBackground" Color="#f0f0f0" />
     <SolidColorBrush x:Key="RibbonTabSelectedBorder" Color="#2B579A" />
     <SolidColorBrush x:Key="RibbonHeaderForeground" Color="#333333" />
+    <SolidColorBrush x:Key="AccentBrush"
+                 Color="{x:Static SystemParameters.WindowGlassColor}" />
 
-    
 
 
     <Style x:Key="OfficeTabControlStyle" TargetType="TabControl">
@@ -75,7 +76,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource RibbonTabSelectedBorder}" 
+                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource AccentBrush}" 
                                TextAlignment="Center" FontFamily="Segoe MDL2 Assets" FontSize="27" />
                             <TextBlock Text="{TemplateBinding Content}" FontSize="12" Grid.Row="1" 
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,7,0,0" Foreground="#333333"/>
@@ -111,7 +112,7 @@
                             BorderBrush="Transparent" BorderThickness="0.5"
                             >
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource RibbonTabSelectedBorder}" 
+                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource AccentBrush}" 
                                FontFamily="Segoe MDL2 Assets" FontWeight="Light" FontSize="16" Padding="0,1,3,0" />
                             <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe UI" FontWeight="Normal" FontSize="12" Margin="3,0,0,0" Foreground="#333333"/>
                         </StackPanel>
@@ -138,7 +139,7 @@
 
     <Style x:Key="WindowControlButtonStyle" TargetType="Button">
         <Setter Property="Width" Value="46" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="Height" Value="40" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="#333333" />
@@ -151,10 +152,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#E5E5E5" />
+                            <Setter TargetName="border" Property="Background" Value="#33000000" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#CCCCCC" />
+                            <Setter TargetName="border" Property="Background" Value="#77000000" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

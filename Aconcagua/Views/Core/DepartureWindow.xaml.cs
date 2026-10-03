@@ -17,7 +17,7 @@ namespace Aconcagua.Views.Core {
     /// <summary>
     /// Interaction logic for DepartureWindow.xaml
     /// </summary>
-    public partial class DepartureWindow : Window {
+    public partial class DepartureWindow : UserControl {
         private readonly BranchService _branchService;
 
 
@@ -93,7 +93,7 @@ namespace Aconcagua.Views.Core {
                 windowToOpen = new LoginWindow();
             }
 
-            windowToOpen.Owner = this;
+            windowToOpen.Owner = Window.GetWindow(this);
 
             if (windowToOpen.ShowDialog() == true) {
             }

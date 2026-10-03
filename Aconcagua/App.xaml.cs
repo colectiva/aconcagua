@@ -10,6 +10,7 @@ using Aconcagua.ViewModels.Core;
 using Aconcagua.Views;
 using Aconcagua.Views.Core;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Shared;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
 using Aconcagua.Views.Test;
@@ -79,6 +80,7 @@ namespace Aconcagua {
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
+            services.AddSingleton<MainTabService>();
             services.AddSingleton<TransportNetworkFileManager>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
 
