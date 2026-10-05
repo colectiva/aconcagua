@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Tide.Panels"
                  xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-         mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+         mc:Ignorable="d"  Background="{StaticResource PanelBackground}"
              xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
              xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
             d:Height="250" d:Width="320">

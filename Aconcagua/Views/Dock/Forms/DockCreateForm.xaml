@@ -4,10 +4,13 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Controls"
+             xmlns:via="clr-namespace:Aconcagua.Views.Via.Controls"
+             xmlns:classic="clr-namespace:Aconcagua.Models.Classic"
              mc:Ignorable="d"
              d:DesignHeight="480" d:DesignWidth="320">
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -20,18 +23,37 @@
         <TextBlock Text="Nombre:" Grid.Row="1" Margin="0,0,0,4"/>
         <TextBox Padding="6,0" x:Name="TxtName" Grid.Row="2" VerticalContentAlignment="Center" Margin="0,0,0,12" Height="26"/>
 
-        <local:PositionControl Grid.Row="3" Margin="0,0,0,12" x:Name="positionControl" />
+        <Grid Grid.Row="3" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Tipo:" VerticalAlignment="Center" Grid.Column="0" Padding="0,0,40,0" />
+            <ComboBox
+                x:Name="CmbType"
+                Grid.Column="1"
+                SelectedValuePath="Tag"
+                d:SelectedValue="{x:Static classic:DockType.REFERENCE}"
+                SelectedIndex="0">
+                <ComboBoxItem Content="Zona de referencia" Tag="{x:Static classic:DockType.REFERENCE}" />
+                <ComboBoxItem Content="Muelle público" Tag="{x:Static classic:DockType.PUBLIC}" />
+                <ComboBoxItem Content="Muelle privado" Tag="{x:Static classic:DockType.PRIVATE}" />
+                <ComboBoxItem Content="Muelle vecinal" Tag="{x:Static classic:DockType.COMMUNITY}" />
+                <ComboBoxItem Content="Muelle comercial" Tag="{x:Static classic:DockType.BUSINESS}" />
+            </ComboBox>
+        </Grid>
+        
+        <local:PositionControl Grid.Row="4" Margin="0,0,0,12" x:Name="positionControl" />
 
-        <TextBlock x:Name="TxtError" Grid.Row="4" Foreground="Red" FontSize="11"  d:Visibility="Visible"
+        <via:ViaSelector x:Name="viaSelector" Grid.Row="5" Margin="0,0,0,8" />
+        
+        <TextBlock x:Name="TxtError" Grid.Row="6" Foreground="Red" FontSize="11"  d:Visibility="Visible"
                    TextWrapping="Wrap" Margin="0,0,0,8" d:Text="Ingrese un nombre" Visibility="Collapsed"/>
 
 
-        <TextBlock x:Name="TxtVia" Grid.Row="5" FontSize="11" d:Visibility="Visible"
-                   TextWrapping="Wrap" d:Text="Via: Sarmiento" Margin="0,0,0,8" Visibility="Visible"/>
+        <Separator Grid.Row="7" Margin="0,0,0,12"/>
 
-        <Separator Grid.Row="6" Margin="0,0,0,12"/>
-
-        <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="BtnCancel" Content="Cancelar" Width="75" Height="28" Margin="0,0,8,0" Click="BtnCancel_Click"/>
             <Button x:Name="BtnSave" Content="Guardar" Width="75" Height="28" IsDefault="True" Click="BtnSave_Click"/>
         </StackPanel>

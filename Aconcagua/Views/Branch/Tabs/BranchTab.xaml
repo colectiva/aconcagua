@@ -1,0 +1,61 @@
+﻿<UserControl x:Class="Aconcagua.Views.Branch.Tabs.BranchTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Branch.Tabs"
+             Loaded="UserControl_Loaded"
+             mc:Ignorable="d" d:Width="1000" d:Height="400">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ListBox 
+            Grid.Column="0" 
+            HorizontalContentAlignment="Stretch"
+            ItemsSource="{Binding Routes}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Opacity="0.8">
+                            <Run Text="#" />
+                            <Run Text="{Binding Id}" />
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Description}" />
+                        <!-- Condiciones -->
+                        <ItemsControl Grid.Row="2"
+                              Grid.ColumnSpan="2"
+                              ItemsSource="{Binding Conditions}">
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock FontSize="10" Margin="0,2,0,0">
+                                <Run Text="{Binding Station.Name}" />
+                                <Run Text=" entre " />
+                                <Run Text="{Binding MinLevel}" />
+                                <Run Text="mt y " />
+                                <Run Text="{Binding MaxLevel}" />
+                                <Run Text="mt" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+            
+    </Grid>
+</UserControl>

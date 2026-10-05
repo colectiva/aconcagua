@@ -8,17 +8,16 @@
     <Grid Margin="0">
 
         <ComboBox x:Name="CmbRoutes"
-                  Background="Transparent"
-                
-                  BorderThickness="0"
-                      ItemsSource="{Binding Routes,
-                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
-                      SelectedItem="{Binding SelectedRoute,
-                                  RelativeSource={RelativeSource AncestorType=UserControl},
-                                  Mode=TwoWay}"
-                      DisplayMemberPath="Name"
-                      MinWidth="200"
-                      Padding="4"/>
+          Background="Transparent"
+          BorderThickness="0"
+          ItemsSource="{Binding Routes,
+                      RelativeSource={RelativeSource AncestorType=UserControl}}"
+          SelectedItem="{Binding SelectedRoute,
+                      RelativeSource={RelativeSource AncestorType=UserControl},
+                      Mode=TwoWay}"
+          DisplayMemberPath="Name"
+          MinWidth="200"
+          Padding="4"/>
 
     </Grid>
 </UserControl>

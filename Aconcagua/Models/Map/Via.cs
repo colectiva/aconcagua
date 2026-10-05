@@ -85,6 +85,12 @@ namespace Aconcagua.Models.Map {
             }
         }
 
+        public string PrettyCategory {
+            get {
+                return $"{Category.GetDescription()}";
+            }
+        }
+
     }
 
     public class ViaCreationRequest {

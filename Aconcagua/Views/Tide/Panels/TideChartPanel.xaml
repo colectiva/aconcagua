@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Tide.Panels"
-             mc:Ignorable="d"  Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+             mc:Ignorable="d"  Background="{StaticResource PanelBackground}"
                 xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
                 xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"

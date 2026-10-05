@@ -7,10 +7,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>favicon.ico</ApplicationIcon>
-	<VersionPrefix>4.0.0</VersionPrefix>
+	<VersionPrefix>5.0.0</VersionPrefix>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Assets\Aconcagua.png" />
     <None Remove="Assets\favicon.ico" />
     <None Remove="Assets\tnet.ico" />
   </ItemGroup>
@@ -21,6 +22,10 @@
 
   <ItemGroup>
     <Resource Include="Assets\favicon.ico" />
+    <EmbeddedResource Include="Assets\Aconcagua.png" />
+    <Resource Include="Assets\tnet2.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
     <EmbeddedResource Include="Assets\tnet.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>

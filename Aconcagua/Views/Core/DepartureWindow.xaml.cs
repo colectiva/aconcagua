@@ -1,5 +1,8 @@
 ﻿using Aconcagua.Core.App;
+using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
+using Aconcagua.ViewModels.Departures;
+using Aconcagua.Views.Branch.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -17,95 +20,34 @@ namespace Aconcagua.Views.Core {
     /// <summary>
     /// Interaction logic for DepartureWindow.xaml
     /// </summary>
-    public partial class DepartureWindow : Window {
-        private readonly BranchService _branchService;
+    public partial class DepartureWindow : UserControl {
+        private readonly BranchService _branchService = Aconcagua.App.ServiceProvider.GetRequiredService<BranchService>()!;
+        private readonly DeparturesViewModel _viewModel = Aconcagua.App.ServiceProvider.GetRequiredService<DeparturesViewModel>()!;
 
 
         public DepartureWindow() {
-
             InitializeComponent();
-
-            _branchService =
-                Aconcagua.App.ServiceProvider.GetRequiredService<BranchService>()!;
+            DataContext = _viewModel;
+            LstDepartures.SelectionChanged += LstDepartures_SelectionChanged;
 
         }
 
-
-        private async void DatePicker_ValueChanged(
-            object sender,
-            RoutedPropertyChangedEventArgs<object> e) {
-
-            if (DatePicker.Value == null)
+        private void LstDepartures_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (LstDepartures.SelectedItem is not Departure departure)
                 return;
 
-            DateTime date = DatePicker.Value.Value;
+            _viewModel.SelectedDeparture = departure;
 
-            string day = GetDayCode(date);
-
-            LstDepartures.ItemsSource = null;
-
-            await _branchService
-                .FindDepartures(day.First(), date)
-                .Ok(list => {
-                    LstDepartures.ItemsSource = list;
-                })
-                .RunAsync();
-        }
-
-
-        private string GetDayCode(DateTime date) {
-
-            return date.DayOfWeek switch {
-
-                DayOfWeek.Monday =>
-                    "L",
-
-                DayOfWeek.Tuesday =>
-                    "M",
-
-                DayOfWeek.Wednesday =>
-                    "X",
-
-                DayOfWeek.Thursday =>
-                    "J",
-
-                DayOfWeek.Friday =>
-                    "V",
-
-                DayOfWeek.Saturday =>
-                    "S",
-
-                DayOfWeek.Sunday =>
-                    "D",
-
-                _ => throw new ArgumentOutOfRangeException()
-            };
-        }
-        public void OpenLoginModal() {
-            var credentialManager = new CredentialManager();
-            var savedAccounts = credentialManager.LoadAccounts();
-
-            Window windowToOpen;
-
-            if (savedAccounts.Count > 0) {
-                windowToOpen = new AccountSelectorWindow();
-            } else {
-                windowToOpen = new LoginWindow();
+            if(Window.GetWindow(this) is MainWindow window) {
+                var r = new BranchOperationEditor();
+                
+                window.ShowPanelR0(r);
             }
 
-            windowToOpen.Owner = this;
-
-            if (windowToOpen.ShowDialog() == true) {
-            }
         }
+
         private void Window_Loaded(object sender, RoutedEventArgs e) {
-            //OpenLoginModal();
-
-            DateTime today = DateTime.Today;
-
-            DatePicker.Minimum = today;
-            DatePicker.Maximum = today.AddDays(7);
-            DatePicker.Value = today;
+            _viewModel.LoadDeparturesCommand.Execute(null);
         }
     }
 }

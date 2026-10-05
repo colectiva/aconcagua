@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Route.Panels"
              xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
              mc:Ignorable="d"
-             Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+              Background="{StaticResource PanelBackground}"
              d:Height="250"
              d:Width="500">
 

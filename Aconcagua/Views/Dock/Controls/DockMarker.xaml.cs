@@ -1,6 +1,7 @@
 ﻿using Aconcagua.Models.Classic;
 using Aconcagua.Services.Classic;
 using Aconcagua.Views.Dock;
+using Aconcagua.Views.Shared.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -39,6 +40,7 @@ namespace Aconcagua.Views.Controls {
             InitializeComponent();
             DockData = dock;
             TxtName.Text = dock.Name;
+            Dot.Stroke = DockTypeColorConverter.ConvertType(dock.Type);
             MenuId.Header = $"Id: {dock.Id}";
             MenuTitle.Header = dock.Name;
             if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this)) {

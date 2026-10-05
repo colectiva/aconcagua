@@ -6,6 +6,7 @@ using System.Text;
 
 namespace Aconcagua.Services.Classic {
     public interface RouteService {
+        string ToURI(int id);
         ApiRequest<RouteDto, Route> SpringFind(int id);
         ApiRequest<SpringPageRes<EmbeddedRoute>, Page<Route>> SpringList();
         ApiRequest<SpringRes<EmbeddedRoute>, List<Route>> FindByBranch(int branchId);

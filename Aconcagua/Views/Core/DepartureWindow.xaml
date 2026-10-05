@@ -1,12 +1,84 @@
-﻿<Window xmlns:Controls1="clr-namespace:Aconcagua.Views.Branch.Controls"  xmlns:Controls="clr-namespace:Aconcagua.Views.Route.Controls"  x:Class="Aconcagua.Views.Core.DepartureWindow"
+﻿<UserControl xmlns:Controls1="clr-namespace:Aconcagua.Views.Branch.Controls"  xmlns:Controls="clr-namespace:Aconcagua.Views.Route.Controls"  x:Class="Aconcagua.Views.Core.DepartureWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Aconcagua.Views.Core"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:query="clr-namespace:Aconcagua.Views.Query"
         mc:Ignorable="d" Loaded="Window_Loaded"
-        Title="Salidas" Height="300" Width="500">
+            Background="White"
+        >
+
+    <UserControl.Resources>
+        <query:RouteStatusConverter x:Key="RouteStatusConverter"/>
+        <query:OperationStatusConverter x:Key="OperationStatusConverter"/>
+        <query:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="RowHeight" Value="48"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+        </Style>
+
+        <!-- Header -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F3F4F6"/>
+            <Setter Property="Foreground" Value="#4B5563"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <!-- Filas -->
+        <Style TargetType="DataGridRow">
+
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+
+            <Style.Triggers>
+
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background"
+                        Value="#F3F6FA"/>
+                </Trigger>
+
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background"
+                        Value="#E5EEF9"/>
+                    <Setter Property="Foreground"
+                        Value="#111827"/>
+                </Trigger>
+
+            </Style.Triggers>
+
+        </Style>
+
+        <!-- Celdas -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Triggers>
+
+
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background"
+                        Value="#E5EEF9"/>
+                    <Setter Property="Foreground"
+                        Value="#111827"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -20,10 +92,7 @@
 
             <xctk:DateTimePicker Grid.Column="0"
                             x:Name="DatePicker"
-                            Value="{Binding SelectedDate,
-                                            RelativeSource={RelativeSource AncestorType=Window},
-                                            Mode=TwoWay}"
-                                 ValueChanged="DatePicker_ValueChanged"
+                                 Value="{Binding SelectedDate, Mode=TwoWay}"
                             Format="Custom"
                                  Height="25"
                             FormatString="dddd, d 'de' MMMM 'de' yyyy"/>
@@ -38,19 +107,28 @@
     CanUserAddRows="False"
     CanUserDeleteRows="False"
     HeadersVisibility="Column"
-    GridLinesVisibility="Horizontal"
     SelectionMode="Single"
+            ItemsSource="{Binding Departures}"
     SelectionUnit="FullRow">
 
             <DataGrid.Columns>
 
                 <!-- Hora -->
-                <DataGridTextColumn
+                <DataGridTemplateColumn
             Header="Hora"
-            Binding="{Binding Branch.DepartureTime,
-                              StringFormat={}{0:HH\\:mm}}"
             Width="70"
-            IsReadOnly="True"/>
+            IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock 
+                                Text="{Binding Branch.DepartureTime, StringFormat={}{0:HH\\:mm}}"
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                
+                                />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
 
                 <!-- Destino -->
                 <DataGridTextColumn
@@ -84,16 +162,19 @@
                 </DataGridTemplateColumn-->
 
                 <!-- Estado -->
-               
 
+
+
+                <!-- Navegación -->
                 <DataGridTemplateColumn
-                        Header="Estado"
-                        Width="60">
+    Header="Navegación"
+    Width="120">
 
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
 
-                            <Controls1:RouteStatusBadge Status="{Binding Status}" />
+                            <Controls1:RouteStatusBadge
+                Status="{Binding Status}"/>
 
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -101,8 +182,32 @@
                 </DataGridTemplateColumn>
 
 
+                <!-- Operación -->
+                <DataGridTemplateColumn
+    Header="Operación"
+    Width="120">
+
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+
+
+                            <Controls1:OperationStatusBadge
+                Status="{Binding Operation.ForcedStatus}" Margin="5,0,5,0"/>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+
+                <!-- Observaciones -->
+                <DataGridTextColumn
+    Header="Observaciones"
+    Width="2*"
+    Binding="{Binding Operation.ManualMessage}"
+    IsReadOnly="True"/>
+
             </DataGrid.Columns>
 
         </DataGrid>
     </Grid>
-</Window>
+</UserControl>

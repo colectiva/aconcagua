@@ -34,7 +34,7 @@ namespace Aconcagua.Services.Classic.Impl {
             return _apiService
                 .Put<DockDto>($"/docks/{id}")
                 .Query(new { projection = "populated" })
-                .Json()
+                .Json().Debug()
                 .SetPayload(request)
                 .Map(Dock.Create);
         }

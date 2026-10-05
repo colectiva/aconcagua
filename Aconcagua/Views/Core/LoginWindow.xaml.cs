@@ -40,11 +40,7 @@ namespace Aconcagua.Views {
                     .WithCancellation(t).ReportProgress(p)
                     .Ok(data => {
                         if (ChkRemember.IsChecked == true) {
-                            _credentialManager.SaveAccount(new SavedAccount {
-                                Email = email,
-                                Password = password,
-                                BaseUrl = baseUrl
-                            });
+                            _credentialManager.SaveAccount(email,password,baseUrl);
                         }
                         DialogResult = true;
                     })

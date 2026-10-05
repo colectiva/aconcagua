@@ -36,6 +36,7 @@ namespace Aconcagua.Views.Shared.Menu {
         private readonly MapService mapService;
         private readonly MarkerDesignRepository markerDesignRepository;
         private readonly PointLocalManagerImpl pointLocalManager;
+        private readonly MainTabService mainTabService = Aconcagua.App.ServiceProvider.GetService<MainTabService>()!;
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly NetworkStationLocalManager networkStationLocalManager = Aconcagua.App.ServiceProvider.GetService<NetworkStationLocalManager>()!;
         private readonly TransportNetworkFileManager transportNetworkFileManager = Aconcagua.App.ServiceProvider.GetService<TransportNetworkFileManager>()!;
@@ -386,7 +387,12 @@ namespace Aconcagua.Views.Shared.Menu {
 
         private void TP_Op_Departures_Click(object sender, RoutedEventArgs e) {
             var dep_window = Aconcagua.App.ServiceProvider.GetRequiredService<DepartureWindow>();
-            dep_window.Show();
+            mainTabService.OpenTab("Estado del transporte", dep_window);
+        }
+
+        private void U_Test1_Click(object sender, RoutedEventArgs e) {
+            var panel = new TextBlock() { Text = "Contenido deueva pestaña" };
+            mainTabService.OpenTab("NPrueba", panel);
         }
     }
 }

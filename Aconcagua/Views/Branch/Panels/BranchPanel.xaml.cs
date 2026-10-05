@@ -2,8 +2,10 @@
 using Aconcagua.Models.Api;
 using Aconcagua.Services.Api;
 using Aconcagua.Services.Classic;
+using Aconcagua.Views.Branch.Tabs;
 using Aconcagua.Views.Branch.Windows;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Shared;
 using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -29,6 +31,7 @@ namespace Aconcagua.Views.Branch.Panels {
         private readonly BranchService _branchService = Aconcagua.App.ServiceProvider.GetService<BranchService>()!;
         //private readonly StatusLogger w;
         private readonly TaskQueueService _tqs = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
+        private readonly MainTabService mainTabService = Aconcagua.App.ServiceProvider.GetService<MainTabService>()!;
 
         private readonly Paginator<Models.Classic.Branch> paginator;
         public BranchPanel() {
@@ -58,7 +61,7 @@ namespace Aconcagua.Views.Branch.Panels {
         }
 
         private void LstItineraries_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-
+            
         }
 
         private void MenuItem_Click(object sender, RoutedEventArgs e) {
@@ -116,6 +119,13 @@ namespace Aconcagua.Views.Branch.Panels {
                     return;
                 }
                 // w.Log($"Itinerario '{nuevoItinerario.Name}' modificado con éxito.");
+            }
+        }
+
+        private void MIOpenNewTab_Click(object sender, RoutedEventArgs e) {
+            if (sender is MenuItem menuItem && menuItem.DataContext is Models.Classic.Branch selected) {
+                var tab = new BranchTab(selected.Id);
+                mainTabService.OpenTab($"Ramal {selected.Name}", tab);
             }
         }
     }

@@ -32,6 +32,22 @@ namespace Aconcagua.Models.Classic {
         public DailyOperationDto() { }
     }
 
+
+    public class DailyOperationCreationDto {
+        [JsonPropertyName("branch")]
+        public string? Branch { get; set; }
+        [JsonPropertyName("forcedRoute")]
+        public string? ForcedRoute { get; set; }
+        [JsonPropertyName("forcedStatus")]
+        public OperationStatus? ForcedStatus { get; set; }
+        [JsonPropertyName("operationDate")]
+        public DateOnly OperationDate { get; set; }
+        [JsonPropertyName("manualMessage")]
+        public string ManualMessage { get; set; } = "";
+
+        public DailyOperationCreationDto() { }
+    }
+
     public class DailyOperation {
         public int Id { get; set; }
         public Route? ForcedRoute { get; set; }

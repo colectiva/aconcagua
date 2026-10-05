@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Branch.Panels"
         xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
         xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
-                mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                mc:Ignorable="d" Background="{StaticResource PanelBackground}"
     d:Height="250" d:Width="320">
     <Grid>
         <Grid.ColumnDefinitions>
@@ -55,6 +55,8 @@
 
                             <Border.ContextMenu>
                                 <ContextMenu>
+                                    <MenuItem Header="Abrir en una pestaña nueva" x:Name="MIOpenNewTab" Click="MIOpenNewTab_Click" />
+                                    <Separator />
                                     <MenuItem Header="Editar" x:Name="MIEdit" Click="MIEdit_Click" />
                                     <MenuItem Header="Eliminar" x:Name="MIDelete" Click="MIDelete_Click" />
                                     <!--Separator />

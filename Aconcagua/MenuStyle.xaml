@@ -7,8 +7,8 @@
     <SolidColorBrush x:Key="RibbonTabSelectedBackground" Color="#f0f0f0" />
     <SolidColorBrush x:Key="RibbonTabSelectedBorder" Color="#2B579A" />
     <SolidColorBrush x:Key="RibbonHeaderForeground" Color="#333333" />
-
     
+
 
 
     <Style x:Key="OfficeTabControlStyle" TargetType="TabControl">
@@ -75,7 +75,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource RibbonTabSelectedBorder}" 
+                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource AccentBrush}" 
                                TextAlignment="Center" FontFamily="Segoe MDL2 Assets" FontSize="27" />
                             <TextBlock Text="{TemplateBinding Content}" FontSize="12" Grid.Row="1" 
                                TextAlignment="Center" TextWrapping="Wrap" MaxWidth="70" Margin="0,7,0,0" Foreground="#333333"/>
@@ -111,7 +111,7 @@
                             BorderBrush="Transparent" BorderThickness="0.5"
                             >
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource RibbonTabSelectedBorder}" 
+                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource AccentBrush}" 
                                FontFamily="Segoe MDL2 Assets" FontWeight="Light" FontSize="16" Padding="0,1,3,0" />
                             <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe UI" FontWeight="Normal" FontSize="12" Margin="3,0,0,0" Foreground="#333333"/>
                         </StackPanel>
@@ -138,7 +138,7 @@
 
     <Style x:Key="WindowControlButtonStyle" TargetType="Button">
         <Setter Property="Width" Value="46" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="Height" Value="41" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="#333333" />
@@ -151,10 +151,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#E5E5E5" />
+                            <Setter TargetName="border" Property="Background" Value="#33000000" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#CCCCCC" />
+                            <Setter TargetName="border" Property="Background" Value="#77000000" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -200,7 +200,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" Background="{TemplateBinding Background}">
+                    <Border x:Name="border" Background="{TemplateBinding Background}" Height="41">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -218,7 +218,116 @@
         </Setter>
     </Style>
 
-    
+
+
+
+
+
+
+
+
+
+<!-- Contenido del tabControl PRINCIPAL-->
+    <Style x:Key="ContentTabControlStyle" TargetType="TabControl">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Headers -->
+                        <TabPanel
+                        Grid.Row="0"
+                        IsItemsHost="True"
+                        Background="Transparent"
+                        Margin="0"
+                        KeyboardNavigation.TabIndex="1" />
+
+                        <!-- Content -->
+                        <Border
+                        Grid.Row="1"
+                        BorderBrush="{DynamicResource AccentBrush}"
+                        BorderThickness="2"
+                        Background="{TemplateBinding Background}">
+
+                            <ContentPresenter
+                            x:Name="PART_SelectedContentHost"
+                            ContentSource="SelectedContent"
+                            Margin="0" />
+                        </Border>
+
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ContentTabItemStyle" TargetType="TabItem">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border
+                    x:Name="TabBorder"
+                    Background="{TemplateBinding Background}"
+                    Padding="{TemplateBinding Padding}"
+                        Margin="0,0,0,-1"
+                    BorderThickness="0">
+
+                        <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        ContentSource="Header" />
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="TabBorder"
+                                Property="Background"
+                                Value="{DynamicResource AccentBrush}" />
+
+                            <Setter Property="Foreground"
+                                Value="{DynamicResource OnAccentBrush}" />
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="TabBorder"
+                                Property="Background"
+                                Value="{DynamicResource AccentLightBrush}" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelected" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+
+                            <Setter TargetName="TabBorder"
+                                Property="Background"
+                                Value="{DynamicResource AccentBrush}" />
+                        </MultiTrigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 
 </ResourceDictionary>

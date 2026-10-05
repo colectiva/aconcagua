@@ -7,9 +7,12 @@ using Aconcagua.Services.Classic.Impl;
 using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.ViewModels.Core;
+using Aconcagua.ViewModels.Departures;
 using Aconcagua.Views;
 using Aconcagua.Views.Core;
+using Aconcagua.Views.Core.Theme;
 using Aconcagua.Views.Itinerary;
+using Aconcagua.Views.Shared;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
 using Aconcagua.Views.Test;
@@ -20,6 +23,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Media;
 
 namespace Aconcagua {
     /// <summary>
@@ -79,6 +83,8 @@ namespace Aconcagua {
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
+            services.AddSingleton<DeparturesViewModel>();
+            services.AddSingleton<MainTabService>();
             services.AddSingleton<TransportNetworkFileManager>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
 
@@ -86,6 +92,7 @@ namespace Aconcagua {
             services.AddHttpClient<BackupService, BackupServiceImpl>();
             services.AddHttpClient<BranchService, BranchServiceImpl>();
             services.AddHttpClient<DockService, DockServiceImpl>();
+            services.AddHttpClient<DailyOperationService, DailyOperationServiceImpl>();
             services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();
             services.AddHttpClient<RouteService, RouteServiceImpl>();
@@ -121,6 +128,7 @@ namespace Aconcagua {
 
 
             // 2. Registrar Ventanas/Views
+            services.AddTransient<SplashWindow>();
             services.AddTransient<MainWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<TestWindow>();
@@ -134,10 +142,15 @@ namespace Aconcagua {
             // Lanzar servicios autónomos:
             var _branchLocalManager = ServiceProvider.GetService<BranchLocalManager>();
 
+            UpdateAccentResources();
+
+            AccentColorService.AccentColorChanged += (_, _) => {
+                Dispatcher.Invoke(UpdateAccentResources);
+            };
 
 
             // Ventana principal
-            var mainWindow = ServiceProvider.GetRequiredService<MainWindow>();
+            var mainWindow = ServiceProvider.GetRequiredService<SplashWindow>();
             mainWindow.Show();
 
             var fileManager = ServiceProvider.GetRequiredService<TransportNetworkFileManager>();
@@ -150,6 +163,22 @@ namespace Aconcagua {
                 }
             }
 
+        }
+        private void UpdateAccentResources() {
+            Resources["AccentBrush"] =
+                new SolidColorBrush(AccentColorService.AccentColor);
+
+            Resources["AccentLightBrush"] =
+                new SolidColorBrush(AccentColorService.AccentLightColor);
+
+            Resources["AccentVeryLightBrush"] =
+                new SolidColorBrush(AccentColorService.AccentVeryLightColor);
+
+            Resources["PanelBackground"] =
+                new SolidColorBrush(AccentColorService.PanelBackground);
+
+            Resources["OnAccentBrush"] =
+                new SolidColorBrush(AccentColorService.OnAccentColor);
         }
     }
 
