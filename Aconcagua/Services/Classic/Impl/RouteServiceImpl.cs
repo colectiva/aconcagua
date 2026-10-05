@@ -24,6 +24,10 @@ namespace Aconcagua.Services.Classic.Impl {
                     new AuthenticationHeaderValue("Bearer", _authService.Token);
             }
         }
+
+        public string ToURI(int id) {
+            return BuildRouteURI(id);
+        }
         public string BuildDockURI(int dockId) {
             return $"{_authService.BaseUrl}/api/docks/{dockId}";
         }

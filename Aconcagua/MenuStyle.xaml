@@ -7,6 +7,7 @@
     <SolidColorBrush x:Key="RibbonTabSelectedBackground" Color="#f0f0f0" />
     <SolidColorBrush x:Key="RibbonTabSelectedBorder" Color="#2B579A" />
     <SolidColorBrush x:Key="RibbonHeaderForeground" Color="#333333" />
+    
 
 
 

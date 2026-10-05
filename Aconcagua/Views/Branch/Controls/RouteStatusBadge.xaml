@@ -7,43 +7,51 @@
              mc:Ignorable="d" 
              x:Name="root">
 
-    <Border Padding="4,2" Margin="2"
-            CornerRadius="0">
+    <StackPanel Orientation="Horizontal" Margin="0,2,10,2">
 
-        <!-- Fondo -->
-        <Border.Style>
-            <Style TargetType="Border">
+        <Border 
+            Padding="2"
+            Width="10"
+            Height="10"
+            Margin="5,0"
+            CornerRadius="10">
 
-                <!-- UNKNOWN por defecto -->
-                <Setter Property="Background" Value="#cfd8dc"/>
+            <!-- Fondo -->
+            <Border.Style>
+                <Style TargetType="Border">
 
-                <Style.Triggers>
+                    <!-- UNKNOWN por defecto -->
+                    <Setter Property="Background" Value="#cfd8dc"/>
 
-                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                    <Style.Triggers>
+
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
                                  Value="{x:Static local:RouteStatus.OK}">
-                        <Setter Property="Background" Value="#2196f3"/>
-                    </DataTrigger>
+                            <Setter Property="Background" Value="#2196f3"/>
+                        </DataTrigger>
 
-                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
                                  Value="{x:Static local:RouteStatus.LOW_TIDE}">
-                        <Setter Property="Background" Value="#ffeb3b"/>
-                    </DataTrigger>
+                            <Setter Property="Background" Value="#ffeb3b"/>
+                        </DataTrigger>
 
-                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
                                  Value="{x:Static local:RouteStatus.HIGH_TIDE}">
-                        <Setter Property="Background" Value="#e91e63"/>
-                    </DataTrigger>
+                            <Setter Property="Background" Value="#e91e63"/>
+                        </DataTrigger>
 
-                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
                                  Value="{x:Static local:RouteStatus.UNKNOWN}">
-                        <Setter Property="Background" Value="#cfd8dc"/>
-                    </DataTrigger>
+                            <Setter Property="Background" Value="#cfd8dc"/>
+                        </DataTrigger>
 
-                </Style.Triggers>
-            </Style>
-        </Border.Style>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
 
-        <!-- Texto -->
+            <!-- Texto -->
+
+        </Border>
         <TextBlock HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    FontWeight="SemiBold">
@@ -53,32 +61,27 @@
 
                     <!-- UNKNOWN por defecto -->
                     <Setter Property="Text" Value="Sin datos"/>
-                    <Setter Property="Foreground" Value="#263238"/>
 
                     <Style.Triggers>
 
                         <DataTrigger Binding="{Binding Status, ElementName=root}"
                                      Value="{x:Static local:RouteStatus.OK}">
                             <Setter Property="Text" Value="OK"/>
-                            <Setter Property="Foreground" Value="White"/>
                         </DataTrigger>
 
                         <DataTrigger Binding="{Binding Status, ElementName=root}"
                                      Value="{x:Static local:RouteStatus.LOW_TIDE}">
                             <Setter Property="Text" Value="Marea baja"/>
-                            <Setter Property="Foreground" Value="#212121"/>
                         </DataTrigger>
 
                         <DataTrigger Binding="{Binding Status, ElementName=root}"
                                      Value="{x:Static local:RouteStatus.HIGH_TIDE}">
                             <Setter Property="Text" Value="Marea alta"/>
-                            <Setter Property="Foreground" Value="White"/>
                         </DataTrigger>
 
                         <DataTrigger Binding="{Binding Status, ElementName=root}"
                                      Value="{x:Static local:RouteStatus.UNKNOWN}">
                             <Setter Property="Text" Value="Sin datos"/>
-                            <Setter Property="Foreground" Value="#263238"/>
                         </DataTrigger>
 
                     </Style.Triggers>
@@ -86,6 +89,5 @@
             </TextBlock.Style>
 
         </TextBlock>
-
-    </Border>
+    </StackPanel>
 </UserControl>

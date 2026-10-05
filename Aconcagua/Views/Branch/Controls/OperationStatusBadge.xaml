@@ -1,0 +1,92 @@
+﻿<UserControl x:Class="Aconcagua.Views.Branch.Controls.OperationStatusBadge"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Aconcagua.Views.Branch.Controls"
+             xmlns:cc="clr-namespace:Aconcagua.Models.Classic"
+                     mc:Ignorable="d" 
+         x:Name="root">
+
+    <Border Padding="4,2" Margin="2"
+        CornerRadius="0">
+
+        <!-- Fondo -->
+        <Border.Style>
+            <Style TargetType="Border">
+
+                <!-- UNKNOWN por defecto -->
+                <Setter Property="Background" Value="#cfd8dc"/>
+
+                <Style.Triggers>
+
+
+                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                             Value="{x:Null}">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </DataTrigger>
+
+                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                             Value="{x:Static cc:OperationStatus.CONFIRMED}">
+                        <Setter Property="Background" Value="#2196f3"/>
+                    </DataTrigger>
+
+                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                             Value="{x:Static cc:OperationStatus.DELAYED}">
+                        <Setter Property="Background" Value="#ffeb3b"/>
+                    </DataTrigger>
+
+                    <DataTrigger Binding="{Binding Status, ElementName=root}"
+                             Value="{x:Static cc:OperationStatus.CANCELLED}">
+                        <Setter Property="Background" Value="#f44336"/>
+                    </DataTrigger>
+
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+
+        <!-- Texto -->
+        <TextBlock HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               FontWeight="SemiBold">
+
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+
+                    <!-- UNKNOWN por defecto -->
+                    <Setter Property="Text" Value="Sin datos"/>
+                    <Setter Property="Foreground" Value="#263238"/>
+
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
+                                 Value="{x:Null}">
+                            <Setter Property="Text" Value="Programado"/>
+                            <Setter Property="Foreground" Value="#212121"/>
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
+                                 Value="{x:Static cc:OperationStatus.CONFIRMED}">
+                            <Setter Property="Text" Value="CONFIRMADO"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
+                                 Value="{x:Static cc:OperationStatus.DELAYED}">
+                            <Setter Property="Text" Value="DEMORADO"/>
+                            <Setter Property="Foreground" Value="#212121"/>
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Status, ElementName=root}"
+                                 Value="{x:Static cc:OperationStatus.CANCELLED}">
+                            <Setter Property="Text" Value="CANCELADO"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </DataTrigger>
+
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+
+        </TextBlock>
+
+    </Border>
+</UserControl>

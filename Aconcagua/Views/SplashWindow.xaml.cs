@@ -4,6 +4,7 @@ using Aconcagua.Services.Api;
 using Aconcagua.Services.Api.Impl;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -28,6 +29,8 @@ namespace Aconcagua.Views {
             object sender,
             RoutedEventArgs e) {
             await StartApplicationAsync();
+            var version = Assembly.GetExecutingAssembly().GetName().Version;
+            VersionText.Text = $"Versión {version.Major}.{version.Minor}.{version.Build} Ensaimada";
         }
 
         private async Task StartApplicationAsync() {

@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Aconcagua.Views.Via.Panel"
             xmlns:controls="clr-namespace:Aconcagua.Views.Controls"
+             xmlns:ribbon="clr-namespace:System.Windows.Controls.Ribbon;assembly=System.Windows.Controls.Ribbon"
             xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
             mc:Ignorable="d" Background="{StaticResource PanelBackground}"
              d:DesignHeight="320" d:DesignWidth="250">
@@ -64,7 +65,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <StackPanel Grid.Row="1" Margin="5" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Height="26" Padding="10,0" x:Name="NewButton" Click="NewButton_Click">Nuevo</Button>
+            <ribbon:RibbonButton Height="26" Padding="10,0" x:Name="NewButton" Click="NewButton_Click">Nuevo</ribbon:RibbonButton>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
         xmlns:local="clr-namespace:Aconcagua.Views.Itinerary" xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
-        mc:Ignorable="d" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        mc:Ignorable="d" Background="{DynamicResource AccentVeryLightBrush}"
         d:DataContext="{d:DesignInstance mock:MockStopovers, IsDesignTimeCreatable=True}" d:Height="400">
     <Grid>
         <Grid.RowDefinitions>

@@ -46,15 +46,25 @@
         Margin="30">
 
             <TextBlock
-            Margin="0,8,0,15"
+            Margin="0,8,0,0"
             Text="Aconcagua"
             Foreground="White"
             FontSize="32" />
+            <TextBlock
+                Margin="0,8,0,15"
+                x:Name="VersionText"
+                Foreground="White"
+                Opacity="0.6"
+                Text="Versión 5.0.0 Ensaimada" />
 
 
             <ProgressBar
             Height="4"
-            IsIndeterminate="True"/>
+            IsIndeterminate="True"
+                Background="Transparent"
+                BorderThickness="0"
+                Foreground="{StaticResource AccentBrush}"
+                />
 
             <TextBlock
             x:Name="TxtStatus"

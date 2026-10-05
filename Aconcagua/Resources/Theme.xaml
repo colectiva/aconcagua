@@ -6,5 +6,5 @@
     <SolidColorBrush x:Key="AccentVeryLightBrush" />
 
     <SolidColorBrush x:Key="OnAccentBrush" />
-    
+
 </ResourceDictionary>

@@ -130,11 +130,12 @@ namespace Aconcagua.Core.App {
                 return this;
             try {
                 var data = await this._loader.Invoke(page - 1, Size);
-                Add(data.Content);
-
-                this.Page = data.Pageable.Number + 1;
-                this.TotalPages = data.Pageable.TotalPages;
-                this.TotalElements = data.Pageable.TotalElements;
+                if(data.Pageable != null) {
+                    Add(data.Content);
+                    this.Page = data.Pageable.Number + 1;
+                    this.TotalPages = data.Pageable.TotalPages;
+                    this.TotalElements = data.Pageable.TotalElements;
+                }
             } catch(NullReferenceException e) {
 
             }

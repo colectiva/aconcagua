@@ -7,6 +7,7 @@ using Aconcagua.Services.Classic.Impl;
 using Aconcagua.Services.Map;
 using Aconcagua.Services.Map.Impl;
 using Aconcagua.ViewModels.Core;
+using Aconcagua.ViewModels.Departures;
 using Aconcagua.Views;
 using Aconcagua.Views.Core;
 using Aconcagua.Views.Core.Theme;
@@ -82,6 +83,7 @@ namespace Aconcagua {
             services.AddSingleton<ViaLocalController>();
             services.AddSingleton<PointLocalManagerImpl>();
             services.AddSingleton<BackupViewModel>();
+            services.AddSingleton<DeparturesViewModel>();
             services.AddSingleton<MainTabService>();
             services.AddSingleton<TransportNetworkFileManager>();
             services.AddSingleton<MapFunService, MapFunServiceImpl>();
@@ -90,6 +92,7 @@ namespace Aconcagua {
             services.AddHttpClient<BackupService, BackupServiceImpl>();
             services.AddHttpClient<BranchService, BranchServiceImpl>();
             services.AddHttpClient<DockService, DockServiceImpl>();
+            services.AddHttpClient<DailyOperationService, DailyOperationServiceImpl>();
             services.AddHttpClient<ItineraryService, ItineraryServiceImpl>();
             services.AddHttpClient<CompanyService, CompanyServiceImpl>();
             services.AddHttpClient<RouteService, RouteServiceImpl>();

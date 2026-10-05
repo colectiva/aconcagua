@@ -28,7 +28,7 @@ namespace Aconcagua.Views.Query {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
             return value switch {
                 OperationStatus.CONFIRMED => "Confirmado",
-                OperationStatus.DELAYED => "Retrasado",
+                OperationStatus.DELAYED => "Con demoras",
                 OperationStatus.CANCELLED => "Cancelado",
                 _ => ""
             };

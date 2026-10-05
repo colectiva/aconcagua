@@ -22,6 +22,11 @@ namespace Aconcagua.Services.Classic.Impl {
                 new AuthenticationHeaderValue("Bearer", _authService.Token);
             this.api = new ApiServiceImpl(_httpClient, _authService);
         }
+
+        public string URIFrom(int id) {
+            return $"{_authService.BaseUri}/api/branches/{id}";
+        }
+
         public ApiRequest<SpringRes<EmbeddedBranch>, List<Branch>> FindByDay(char day) {
             return api
                 .Get<SpringRes<EmbeddedBranch>>($"/api/branches/search/byDay")

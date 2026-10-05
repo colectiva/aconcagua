@@ -19,6 +19,7 @@ namespace Aconcagua.Views.Route.Controls {
     /// Interaction logic for RouteSelector.xaml
     /// </summary>
     public partial class RouteSelector : UserControl {
+
         public static readonly DependencyProperty BranchProperty =
             DependencyProperty.Register(
                 nameof(Branch),
@@ -40,7 +41,8 @@ namespace Aconcagua.Views.Route.Controls {
                 typeof(RouteSelector),
                 new FrameworkPropertyMetadata(
                     null,
-                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
+                    SelectedRouteChanged));
 
 
         public Models.Classic.Route? SelectedRoute {
@@ -75,35 +77,60 @@ namespace Aconcagua.Views.Route.Controls {
         }
 
 
+        private static void SelectedRouteChanged(
+            DependencyObject d,
+            DependencyPropertyChangedEventArgs e) {
+
+            var control = (RouteSelector)d;
+
+            control.SynchronizeSelectedRoute();
+        }
+
+
         private async Task LoadRoutesAsync() {
 
             Routes.Clear();
-            SelectedRoute = null;
 
-            if (Branch != null) {
-                if (Branch.Routes != null) {
+            if (Branch == null)
+                return;
 
-                    foreach (var route in Branch.Routes)
-                        Routes.Add(route);
+            if (Branch.Routes != null) {
 
-                    return;
-                }
+                foreach (var route in Branch.Routes)
+                    Routes.Add(route);
 
+            } else {
+
+                await _routeService
+                    .FindByBranch(Branch.Id)
+                    .Ok(res => {
+
+                        foreach (var route in res)
+                            Routes.Add(route);
+
+                    })
+                    .RunAsync();
             }
 
-
-            await _routeService
-                .FindByBranch(Branch.Id)
-                .Ok(res => {
-
-                    foreach (var route in res)
-                        Routes.Add(route);
-
-                })
-                .RunAsync();
+            SynchronizeSelectedRoute();
+        }
 
 
+        private void SynchronizeSelectedRoute() {
 
+            if (SelectedRoute == null)
+                return;
+
+            var route = Routes.FirstOrDefault(
+                r => r.Id == SelectedRoute.Id
+            );
+
+            if (route != null && !ReferenceEquals(route, SelectedRoute)) {
+
+                // Reemplazamos la instancia recibida por la instancia
+                // que realmente pertenece al ItemsSource del ComboBox.
+                SelectedRoute = route;
+            }
         }
     }
 }
