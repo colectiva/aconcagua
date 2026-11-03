@@ -21,8 +21,9 @@
         <TextBlock Grid.Row="1" x:Name="txtNodes" Text="? Nodos" Margin="20,5,10,5" TextWrapping="Wrap" />
         <TextBlock Grid.Row="2" x:Name="txtNavigableEdges" Text="? Aristas navegables" Margin="20,5,10,5" TextWrapping="Wrap" />
         <TextBlock Grid.Row="3" x:Name="txtWalkableEdges" Text="? Aristas terrestres" Margin="20,5,10,5" TextWrapping="Wrap" />
-        <TextBlock Grid.Row="4" Text="Del archivo: " Margin="10,15,10,5" TextWrapping="Wrap" />
-        <TextBlock Grid.Row="5" x:Name="txtFilename" HorizontalAlignment="Left" Text="?"  TextWrapping="WrapWithOverflow" Margin="20,5" />
+        <TextBlock Grid.Row="4" x:Name="txtServiceableEdges" Text="? Aristas de recorrido" Margin="20,5,10,5" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="5" Text="Del archivo: " Margin="10,15,10,5" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="6" x:Name="txtFilename" HorizontalAlignment="Left" Text="?"  TextWrapping="WrapWithOverflow" Margin="20,5" />
         <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,10,10,10">
             <Button x:Name="btnCommitChanges" Click="btnCommitChanges_Click" IsEnabled="False" Content="Consolidar cambios" Padding="10,0" Height="26" Margin="0,0,10,0" />
             <Button x:Name="btnCancel" Click="btnCancel_Click" Content="Cancelar"  Padding="10,0" Height="26" />

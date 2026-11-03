@@ -42,5 +42,13 @@ namespace Aconcagua.Services.Api.Impl {
                 });
         }
 
+        public ApiRequest<DockRouteResponse, DockRouteResponse> FindDockRoute(int routeId, DockRouteRequest request) {
+            return api
+                .Post<DockRouteResponse>($"/routes/{routeId}/geometry")
+                .Json()
+                .SetPayload(request)
+                .Debug();
+        }
+
     }
 }

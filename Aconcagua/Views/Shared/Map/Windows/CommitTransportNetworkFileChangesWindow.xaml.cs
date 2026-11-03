@@ -1,4 +1,5 @@
 ﻿using Aconcagua.Views.Shared.Map.Impl;
+using Aconcagua.Views.Shared.Map;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -31,15 +32,16 @@ namespace Aconcagua.Views.Shared.Map.Windows
             var nodesCount = pointLocalManager.Points.Values.Count(mp => mp.Data.Id < 0);
             var navigableCount = 0;
             var walkableCount = 0;
+            var serviceableCount = 0;
             foreach(var mp in pointLocalManager.Points.Values) {
-                if (mp.Data.Id < 0) {
-                    navigableCount += mp.Navigables.Count(n => n.Data.Id < 0);
-                    walkableCount += mp.Walkables.Count(w => w.Data.Id < 0);
-                }
+                navigableCount += mp.Navigables.Count(n => n.Data.Id < 0);
+                walkableCount += mp.Walkables.Count(w => w.Data.Id < 0);
+                serviceableCount += mp.Serviceables.Count(s => s.Data.Id < 0);
             }
             this.txtNodes.Text = $"{nodesCount} Nodos";
             this.txtNavigableEdges.Text = $"{navigableCount} Aristas navegables";
             this.txtWalkableEdges.Text = $"{walkableCount} Aristas terrestres";
+            this.txtServiceableEdges.Text = $"{serviceableCount} Aristas de recorrido";
             this.txtFilename.Text = transportNetworkFileManager.OpenedFilePath;
             this.btnCommitChanges.IsEnabled = true;
         }

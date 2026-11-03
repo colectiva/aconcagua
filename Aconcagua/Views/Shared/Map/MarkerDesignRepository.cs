@@ -17,6 +17,12 @@ namespace Aconcagua.Views.Shared.Map {
         /// </summary>
         private readonly Dictionary<int, GMapMarker> _activeMarkers = new();
 
+        public bool DocksOnTop { get; private set; } = true;
+
+        public void ToggleLayerPriority() {
+            DocksOnTop = !DocksOnTop;
+        }
+
         #region Servicios
         private readonly MapService _mapService;
         private readonly DockService _dockService;
@@ -129,7 +135,7 @@ namespace Aconcagua.Views.Shared.Map {
             var marker = new GMapMarker(dock.Position) {
                 Shape = markerControl,
                 Offset = new System.Windows.Point(-6, -6),
-                ZIndex = 25
+                ZIndex = DocksOnTop ? 25 : 5
             };
             markerControl.OnEditRequested += async (_s, selectedDock) => {
                 var editWindow = new DockEditWindow(selectedDock) {

@@ -57,6 +57,7 @@ namespace Aconcagua.Views.Shared.Map {
                 mapService.Map.Position = new PointLatLng(tnet?.MapConfig?.Latitude ?? mapService.Map.Position.Lat, tnet?.MapConfig?.Longitude ?? mapService.Map.Position.Lng);
                 p.Report(20);
                 if (tnet == null || tnet.Format != "tnet") throw new Exception("Formato de archivo inválido");
+                localManager.SetLastSequence(tnet.LastSequence);
                 await tq.RunTaskAsync("Importando nodos", async (p1, t1) => {
                     double total = tnet.Nodes.Count;
                     double c = 0;
@@ -84,7 +85,8 @@ namespace Aconcagua.Views.Shared.Map {
                             Latitude = origin.Data.Latitude,
                             Longitude = origin.Data.Longitude,
                             NavigableRoutes = origin.Data.NavigableRoutes.ToList(),
-                            WalkableRoutes = origin.Data.WalkableRoutes.ToList()
+                             WalkableRoutes = origin.Data.WalkableRoutes.ToList(),
+                             ServiceableRoutes = origin.Data.ServiceableRoutes.ToList()
                         };
 
                         var commonTarget = new CommonPoint { Id = target.Data.Id, Latitude = target.Data.Latitude, Longitude = target.Data.Longitude };
@@ -109,6 +111,27 @@ namespace Aconcagua.Views.Shared.Map {
                                     Distance = edge.Distance
                                 });
                             }
+                        } else if (edge.Type == "serviceable") {
+                            if (!updatedOrigin.ServiceableRoutes.Any(s => s.Id == edge.Id)) {
+                                var sequence = edge.Sequence > 0
+                                    ? edge.Sequence
+                                    : localManager.NextServiceableSequence();
+                                localManager.SetLastSequence(sequence);
+                                var via = edge.Via;
+                                if (string.IsNullOrWhiteSpace(via)) {
+                                    via = updatedOrigin.NavigableRoutes
+                                        .FirstOrDefault(n => n.TargetNode.Id == target.Data.Id && !string.IsNullOrWhiteSpace(n.Via))
+                                        ?.Via ?? string.Empty;
+                                }
+                                updatedOrigin.ServiceableRoutes.Add(new Serviceable {
+                                    Id = edge.Id,
+                                    Sequence = sequence,
+                                    TargetNode = commonTarget,
+                                    Via = via,
+                                    Route = edge.Route,
+                                    Distance = edge.Distance
+                                });
+                            }
                         }
                         localManager.AddOrUpdate(updatedOrigin);
                         c++;
@@ -130,11 +153,13 @@ namespace Aconcagua.Views.Shared.Map {
             };
 
             var signature = "";
+            var previousLastSequence = 0;
             if (filePath == OpenedFilePath) {
                 string jj = File.ReadAllText(filePath);
                 var tt = JsonSerializer.Deserialize<TnetFile>(jj);
                 if (tt != null) {
                     signature = tt.Signature;
+                    previousLastSequence = tt.LastSequence;
                 } else {
                     signature = generateSignature();
                 }
@@ -142,7 +167,12 @@ namespace Aconcagua.Views.Shared.Map {
                 signature = generateSignature();
             }
 
-            var tnet = new TnetFile { Name = projectName, MapConfig = config, Signature = signature };
+            var tnet = new TnetFile {
+                Name = projectName,
+                MapConfig = config,
+                Signature = signature,
+                LastSequence = Math.Max(localManager.LastSequence, previousLastSequence)
+            };
             foreach (var mp in localManager.Points.Values) {
                 if (mp.Data.Id < 0) {
                     tnet.Nodes.Add(new TnetNode {
@@ -171,6 +201,29 @@ namespace Aconcagua.Views.Shared.Map {
                         Type = "walkable",
                         Via = walk.Via,
                         Distance = walk.Distance
+                    });
+                }
+                foreach (var manageableServiceable in mp.Serviceables.Where(s => s.Data.Id < 0)) {
+                    var serviceable = manageableServiceable.Data;
+                    if (serviceable.Sequence <= 0) {
+                        serviceable.Sequence = localManager.NextServiceableSequence();
+                    }
+                    tnet.LastSequence = Math.Max(tnet.LastSequence, serviceable.Sequence);
+                    var via = serviceable.Via;
+                    if (string.IsNullOrWhiteSpace(via)) {
+                        via = mp.Data.NavigableRoutes
+                            .FirstOrDefault(n => n.TargetNode.Id == serviceable.TargetNode.Id && !string.IsNullOrWhiteSpace(n.Via))
+                            ?.Via ?? string.Empty;
+                    }
+                    tnet.Edges.Add(new TnetEdge {
+                        Id = serviceable.Id,
+                        Sequence = serviceable.Sequence,
+                        OriginId = mp.Data.Id,
+                        TargetId = serviceable.TargetNode.Id,
+                        Type = "serviceable",
+                        Via = via,
+                        Route = serviceable.Route,
+                        Distance = serviceable.Distance
                     });
                 }
             }

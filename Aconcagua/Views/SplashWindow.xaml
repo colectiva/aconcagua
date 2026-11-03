@@ -63,7 +63,7 @@
             IsIndeterminate="True"
                 Background="Transparent"
                 BorderThickness="0"
-                Foreground="{StaticResource AccentBrush}"
+                Foreground="{DynamicResource AccentBrush}"
                 />
 
             <TextBlock

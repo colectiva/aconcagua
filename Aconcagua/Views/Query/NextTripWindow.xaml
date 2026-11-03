@@ -40,7 +40,7 @@
         </StackPanel>
 
         <!-- Lista de Resultados -->
-        <ListView x:Name="LstTrips" Grid.Row="2" BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" HorizontalContentAlignment="Stretch">
+        <ListView x:Name="LstTrips" Grid.Row="2" SelectionChanged="LstTrips_SelectionChanged" BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}" HorizontalContentAlignment="Stretch">
             <ListView.ItemTemplate>
                 <DataTemplate>
 

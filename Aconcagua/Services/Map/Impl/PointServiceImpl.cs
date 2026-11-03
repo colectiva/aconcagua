@@ -115,5 +115,36 @@ namespace Aconcagua.Services.Map.Impl {
                 .ExpectNoContent();
         }
 
+        public ApiRequest<List<Point>, List<Point>> LoadRouteServiceables(string routeId) {
+            return _apiService
+                .Get<List<Point>>($"/maps/points/routes/{routeId}/serviceable")
+                .Json().Debug();
+        }
+
+        public ApiRequest<Point, Point> ConnectRoute(long originId, ServiceableRouteRequest request) {
+            return _apiService
+                .Post<Point>($"/maps/points/i/{originId}/serviceable-routes")
+                .SetPayload(request)
+                .Json().Debug();
+        }
+
+        public ApiRequest<object, object> DeleteServiceable(long id) {
+            return _apiService
+                .Delete<object>($"/maps/edges/s/{id}")
+                .Json().Debug();
+        }
+
+        public ApiRequest<object, object> DeleteNavigable(long id) {
+            return _apiService
+                .Delete<object>($"/maps/edges/n/{id}")
+                .Json().Debug();
+        }
+
+        public ApiRequest<object, object> DeleteWalkable(long id) {
+            return _apiService
+                .Delete<object>($"/maps/edges/w/{id}")
+                .Json().Debug();
+        }
+
     }
 }

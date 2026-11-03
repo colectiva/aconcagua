@@ -17,7 +17,7 @@
                 <Setter Property="Padding" Value="16,10" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="Height" Value="40" />
-                <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0,0,0,0" />
                 <Setter Property="BorderBrush" Value="White" />
@@ -48,7 +48,7 @@
                                     <Setter TargetName="TabBorder" Property="BorderBrush" Value="#FFFFFF" />
                                     <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,0,0,2" />
 
-                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="False">
                                     <Setter Property="Foreground" Value="White" />
@@ -134,6 +134,8 @@
                                     Tag="&#xE8A3;" Content="Acercar" Click="M_ZoomIn_Click" />
                             <Button x:Name="M_ZoomOut" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE71F;" Content="Alejar" Click="M_ZoomOut_Click" />
+                                <Button x:Name="M_ToggleLayerPriority" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                        Tag="&#xE91B;" Content="Red debajo de muelles" Click="M_ToggleLayerPriority_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Nodos" Style="{StaticResource RibbonGroupStyle}">
@@ -298,9 +300,13 @@
                                     Tag="&#xE8A9;" Content="Procesos" Click="U_Tareas_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
-                    <HeaderedContentControl Header="Prueba" Style="{StaticResource RibbonGroupStyle}">
-                        <Button x:Name="U_Test1" Style="{StaticResource RibbonButtonSmallStyle}" 
+                    <HeaderedContentControl Header="Pruebas" Style="{StaticResource RibbonGroupStyle}">
+                        <StackPanel Orientation="Vertical">
+                            <Button x:Name="U_Test1" Style="{StaticResource RibbonButtonSmallStyle}" 
                                     Tag="&#xE8A9;" Content="Nueva pestaña" Click="U_Test1_Click" />
+                            <Button x:Name="U_TestBottomPanel" Style="{StaticResource RibbonButtonSmallStyle}" 
+                                    Tag="&#xE8A9;" Content="Panel B" Click="U_TestBottomPanel_Click" />
+                        </StackPanel>
                     </HeaderedContentControl>
                 </StackPanel>
             </TabItem>

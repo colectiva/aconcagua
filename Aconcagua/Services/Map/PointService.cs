@@ -16,6 +16,12 @@ namespace Aconcagua.Services.Map {
         ApiRequest<List<Point>, List<Point>> FindInArea(double n, double s, double w, double e);
         ApiRequest<List<Point>, List<Point>> BulkLoad(TnetFile tnetFile);
 
+        ApiRequest<List<Point>, List<Point>> LoadRouteServiceables(string routeId);
+        ApiRequest<Point, Point> ConnectRoute(long originId, ServiceableRouteRequest request);
+        ApiRequest<object, object> DeleteServiceable(long id);
+        ApiRequest<object, object> DeleteNavigable(long id);
+        ApiRequest<object, object> DeleteWalkable(long id);
+
         ApiRequest<object, object> UpdateNavigableDistance(long id, double distance);
         ApiRequest<object, object> UpdateWalkableDistance(long id, double distance);
     }

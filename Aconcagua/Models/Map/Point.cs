@@ -1,4 +1,5 @@
 ﻿using GMap.NET;
+using Newtonsoft.Json;
 using System.Text.Json.Serialization;
 
 namespace Aconcagua.Models.Map {
@@ -7,6 +8,23 @@ namespace Aconcagua.Models.Map {
         [JsonPropertyName("distance")]
         public double Distance { get; set; }
     }
+
+
+    public class Serviceable {
+        [JsonPropertyName("id")]
+        public long Id { get; set; }
+        [JsonPropertyName("sequence")]
+        public int Sequence { get; set; }
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+        public CommonPoint TargetNode { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
+        [JsonPropertyName("route")]
+        public string Route { get; set; }
+        public Serviceable() { }
+    }
+
     public class Navigable {
         [JsonPropertyName("depth")]
         public double Depth { get; set; }
@@ -43,7 +61,7 @@ namespace Aconcagua.Models.Map {
         public double Latitude { get; set; }
         [JsonPropertyName("longitude")]
         public double Longitude { get; set; }
-        [JsonIgnore]
+        [System.Text.Json.Serialization.JsonIgnore]
         public PointLatLng Position { get {  return new PointLatLng(Latitude, Longitude); } }
         public CommonPoint() { }
     }
@@ -53,6 +71,8 @@ namespace Aconcagua.Models.Map {
         public List<Navigable> NavigableRoutes { get; set; } = new List<Navigable>();
         [JsonPropertyName("walkableRoutes")]
         public List<Walkable> WalkableRoutes { get; set; } = new List<Walkable>();
+        [JsonPropertyName("serviceableRoutes")]
+        public List<Serviceable> ServiceableRoutes { get; set; } = new List<Serviceable>();
         public Point() : base() { }
     }
 
@@ -141,6 +161,21 @@ namespace Aconcagua.Models.Map {
         [JsonPropertyName("target")]
         public Point Target { get; set; }
         public NavigablePointResponse() { }
+    }
+
+
+    public class ServiceableRouteRequest {
+        [JsonPropertyName("targetId")]
+        public long TargetId { get; set; }
+        [JsonPropertyName("sequence")]
+        public int Sequence { get; set; }
+        [JsonPropertyName("distance")]
+        public double Distance { get; set; }
+        [JsonPropertyName("via")]
+        public string Via { get; set; }
+        [JsonPropertyName("route")]
+        public string Route { get; set; }
+        public ServiceableRouteRequest() { }
     }
 
 

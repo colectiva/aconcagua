@@ -1,7 +1,5 @@
 ﻿using Microsoft.Win32;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Media;
 
@@ -45,14 +43,15 @@ namespace Aconcagua.Views.Core.Theme {
             LoadAccentColor();
 
             SystemEvents.UserPreferenceChanged += (_, e) => {
-                if (e.Category == UserPreferenceCategory.Color) {
+                if (e.Category == UserPreferenceCategory.Color ||
+                    e.Category == UserPreferenceCategory.General) {
                     LoadAccentColor();
                 }
             };
         }
 
         private static void LoadAccentColor() {
-            Color newColor = SystemParameters.WindowGlassColor;
+            Color newColor = ReadWindowsAccentColor() ?? SystemParameters.WindowGlassColor;
 
             if (newColor == AccentColor)
                 return;
@@ -60,6 +59,32 @@ namespace Aconcagua.Views.Core.Theme {
             AccentColor = newColor;
 
             AccentColorChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        private static Color? ReadWindowsAccentColor() {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\DWM");
+
+            object? value = key?.GetValue("AccentColor");
+
+            if (value is null)
+                return null;
+
+            try {
+                uint argb = Convert.ToUInt32(value);
+
+                return Color.FromArgb(
+                    (byte)(argb >> 24),
+                    (byte)(argb >> 16),
+                    (byte)(argb >> 8),
+                    (byte)argb);
+            } catch (FormatException) {
+                return null;
+            } catch (OverflowException) {
+                return null;
+            } catch (InvalidCastException) {
+                return null;
+            }
         }
 
         private static Color Blend(Color color, Color target, double amount) {
