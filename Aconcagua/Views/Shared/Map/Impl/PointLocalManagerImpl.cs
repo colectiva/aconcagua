@@ -48,6 +48,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         public Dictionary<long, ManageablePoint> Points { get; set; } = new Dictionary<long, ManageablePoint>();
 
         public int LastSequence { get; private set; }
+        public bool SuspendRouteSynchronization { get; set; }
 
         public void SetLastSequence(int sequence) {
             LastSequence = Math.Max(LastSequence, sequence);
@@ -141,8 +142,8 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             this._mapService.MapZoomChanged += _mapService_MapZoomChanged;
             this._routeLocalRepository.OnRouteStateChanged += async (_, route) => {
                 if (route == null) {
-                    ClearServiceableRoutes();
-                } else {
+                    if (!SuspendRouteSynchronization) ClearServiceableRoutes();
+                } else if (!SuspendRouteSynchronization) {
                     await loadRouteNodes();
                 }
             };
@@ -873,6 +874,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
 
         public void Clear() {
             this.Points.Clear();
+            LastSequence = 0;
             this.Selected = null;
             this.SelectedServiceable = null;
             this.CreationMode = false;

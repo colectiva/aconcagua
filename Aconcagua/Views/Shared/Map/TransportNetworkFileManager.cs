@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Aconcagua.Views.Shared.Map {
     class TransportNetworkFileManager {
@@ -17,6 +18,7 @@ namespace Aconcagua.Views.Shared.Map {
         private readonly PointLocalManagerImpl localManager = Aconcagua.App.ServiceProvider.GetService<PointLocalManagerImpl>()!;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
         private readonly PointService pointService = Aconcagua.App.ServiceProvider.GetService<PointService>()!;
+        private readonly RouteLocalRepository routeLocalRepository = Aconcagua.App.ServiceProvider.GetService<RouteLocalRepository>()!;
 
         private string _path = string.Empty;
         public string OpenedFilePath {
@@ -49,23 +51,83 @@ namespace Aconcagua.Views.Shared.Map {
         public async Task Import(string filePath) {
             if (!File.Exists(filePath)) return;
 
+            var tnet = JsonSerializer.Deserialize<TnetFile>(File.ReadAllText(filePath));
+            if (tnet == null || tnet.Format != "tnet") throw new Exception("Formato de archivo inválido");
+            await SelectRouteIfNeeded(tnet.RouteId);
+
             await tq.RunTaskAsync("Importando red de transporte", async (p, t) => {
-                string json = File.ReadAllText(filePath);
                 p.Report(10);
-                var tnet = JsonSerializer.Deserialize<TnetFile>(json);
-                mapService.Map.Zoom = tnet?.MapConfig?.Zoom ?? mapService.Map.Zoom;
-                mapService.Map.Position = new PointLatLng(tnet?.MapConfig?.Latitude ?? mapService.Map.Position.Lat, tnet?.MapConfig?.Longitude ?? mapService.Map.Position.Lng);
+                mapService.Map.Zoom = tnet.MapConfig?.Zoom ?? mapService.Map.Zoom;
+                mapService.Map.Position = new PointLatLng(tnet.MapConfig?.Latitude ?? mapService.Map.Position.Lat, tnet.MapConfig?.Longitude ?? mapService.Map.Position.Lng);
                 p.Report(20);
-                if (tnet == null || tnet.Format != "tnet") throw new Exception("Formato de archivo inválido");
                 localManager.SetLastSequence(tnet.LastSequence);
+                await ImportContents(tnet, false, false, p);
+            });
+            OpenedFilePath = filePath;
+        }
+
+        private async Task SelectRouteIfNeeded(string routeId) {
+            if (!int.TryParse(routeId, out var parsedRouteId)
+                || routeLocalRepository.current?.Id == parsedRouteId) {
+                return;
+            }
+
+            localManager.SuspendRouteSynchronization = true;
+            try {
+                await routeLocalRepository.LoadRoute(parsedRouteId);
+            } finally {
+                localManager.SuspendRouteSynchronization = false;
+            }
+        }
+
+        public async Task Append(string filePath, bool invertSequences = false) {
+            if (!File.Exists(filePath)) return;
+
+            await tq.RunTaskAsync("Adjuntando red de transporte", async (p, t) => {
+                string json = File.ReadAllText(filePath);
+                var tnet = JsonSerializer.Deserialize<TnetFile>(json);
+                if (tnet == null || tnet.Format != "tnet") throw new Exception("Formato de archivo inválido");
+                await ImportContents(tnet, true, invertSequences, p);
+            });
+        }
+
+        private async Task ImportContents(TnetFile tnet, bool append, bool invertSequences, IProgress<int> progress) {
+                var routeId = append && routeLocalRepository.current != null
+                    ? routeLocalRepository.current.Id.ToString()
+                    : tnet.RouteId;
+                var importedServiceableSequences = append
+                    ? tnet.Edges
+                        .Where(e => e.Type == "serviceable")
+                        .OrderBy(e => e.Sequence, invertSequences ? Comparer<int>.Create((x, y) => y.CompareTo(x)) : Comparer<int>.Default)
+                        .Select((edge, index) => new { edge.Id, Sequence = localManager.LastSequence + index + 1 })
+                        .ToDictionary(x => x.Id, x => x.Sequence)
+                    : new Dictionary<long, int>();
+                var importedNodeIds = new Dictionary<long, long>();
+                var importedEdgeIds = localManager.Points.Values
+                    .SelectMany(x => x.Data.NavigableRoutes.Select(n => n.Id)
+                        .Concat(x.Data.WalkableRoutes.Select(w => w.Id))
+                        .Concat(x.Data.ServiceableRoutes.Select(s => s.Id)))
+                    .ToHashSet();
+                var nextNodeId = localManager.Points.Keys.Where(x => x < 0).DefaultIfEmpty(0).Min() - 1;
+                var nextEdgeId = localManager.Points.Values
+                    .SelectMany(x => x.Data.NavigableRoutes.Select(n => n.Id)
+                        .Concat(x.Data.WalkableRoutes.Select(w => w.Id))
+                        .Concat(x.Data.ServiceableRoutes.Select(s => s.Id)))
+                    .Where(x => x < 0).DefaultIfEmpty(0).Min() - 1;
+
                 await tq.RunTaskAsync("Importando nodos", async (p1, t1) => {
                     double total = tnet.Nodes.Count;
                     double c = 0;
                     foreach (var node in tnet.Nodes) {
-                        var newPoint = new Point { Id = node.Id, Latitude = node.Latitude, Longitude = node.Longitude };
+                        var nodeId = node.Id;
+                        if (append || localManager.FindPointInMemory(nodeId) != null) {
+                            nodeId = nextNodeId--;
+                        }
+                        importedNodeIds[node.Id] = nodeId;
+                        var newPoint = new Point { Id = nodeId, Latitude = node.Latitude, Longitude = node.Longitude };
                         localManager.AddOrUpdate(newPoint);
                         c++;
-                        p.Report((int)Math.Round(20 + ((c/total)*40)));
+                        progress.Report((int)Math.Round(20 + ((c / total) * 40)));
                         p1.Report((int)Math.Round(100 * (c / total)));
                         await Task.Delay(1);
                     }
@@ -75,8 +137,13 @@ namespace Aconcagua.Views.Shared.Map {
                     double total = tnet.Edges.Count;
                     double c = 0;
                     foreach (var edge in tnet.Edges) {
-                        var origin = localManager.FindPointInMemory(edge.OriginId);
-                        var target = localManager.FindPointInMemory(edge.TargetId);
+                        var invertServiceable = invertSequences && edge.Type == "serviceable";
+                        var sourceId = invertServiceable ? edge.TargetId : edge.OriginId;
+                        var destinationId = invertServiceable ? edge.OriginId : edge.TargetId;
+                        var originId = importedNodeIds.GetValueOrDefault(sourceId, sourceId);
+                        var targetId = importedNodeIds.GetValueOrDefault(destinationId, destinationId);
+                        var origin = localManager.FindPointInMemory(originId);
+                        var target = localManager.FindPointInMemory(targetId);
 
                         if (origin == null || target == null) continue;
 
@@ -91,10 +158,15 @@ namespace Aconcagua.Views.Shared.Map {
 
                         var commonTarget = new CommonPoint { Id = target.Data.Id, Latitude = target.Data.Latitude, Longitude = target.Data.Longitude };
 
+                        var edgeId = append || importedEdgeIds.Contains(edge.Id)
+                            ? nextEdgeId--
+                            : edge.Id;
+                        importedEdgeIds.Add(edgeId);
+
                         if (edge.Type == "navigable") {
-                            if (!updatedOrigin.NavigableRoutes.Any(n => n.Id == edge.Id)) {
+                            if (!updatedOrigin.NavigableRoutes.Any(n => n.Id == edgeId)) {
                                 updatedOrigin.NavigableRoutes.Add(new Navigable {
-                                    Id = edge.Id,
+                                    Id = edgeId,
                                     TargetNode = commonTarget,
                                     Via = edge.Via,
                                     Distance = edge.Distance,
@@ -103,19 +175,20 @@ namespace Aconcagua.Views.Shared.Map {
                                 });
                             }
                         } else if (edge.Type == "walkable") {
-                            if (!updatedOrigin.WalkableRoutes.Any(w => w.Id == edge.Id)) {
+                            if (!updatedOrigin.WalkableRoutes.Any(w => w.Id == edgeId)) {
                                 updatedOrigin.WalkableRoutes.Add(new Walkable {
-                                    Id = edge.Id,
+                                    Id = edgeId,
                                     Target = commonTarget,
                                     Via = edge.Via,
                                     Distance = edge.Distance
                                 });
                             }
                         } else if (edge.Type == "serviceable") {
-                            if (!updatedOrigin.ServiceableRoutes.Any(s => s.Id == edge.Id)) {
-                                var sequence = edge.Sequence > 0
-                                    ? edge.Sequence
-                                    : localManager.NextServiceableSequence();
+                            if (!updatedOrigin.ServiceableRoutes.Any(s => s.Id == edgeId)) {
+                                var sequence = append && importedServiceableSequences.TryGetValue(edge.Id, out var importedSequence)
+                                    ? importedSequence
+                                    : edge.Sequence;
+                                if (sequence <= 0) sequence = localManager.NextServiceableSequence();
                                 localManager.SetLastSequence(sequence);
                                 var via = edge.Via;
                                 if (string.IsNullOrWhiteSpace(via)) {
@@ -124,11 +197,11 @@ namespace Aconcagua.Views.Shared.Map {
                                         ?.Via ?? string.Empty;
                                 }
                                 updatedOrigin.ServiceableRoutes.Add(new Serviceable {
-                                    Id = edge.Id,
+                                    Id = edgeId,
                                     Sequence = sequence,
                                     TargetNode = commonTarget,
                                     Via = via,
-                                    Route = edge.Route,
+                                    Route = string.IsNullOrWhiteSpace(routeId) ? edge.Route ?? string.Empty : routeId,
                                     Distance = edge.Distance
                                 });
                             }
@@ -136,13 +209,11 @@ namespace Aconcagua.Views.Shared.Map {
                         localManager.AddOrUpdate(updatedOrigin);
                         c++;
                         p1.Report((int)Math.Round(100 * (c / total)));
-                        p.Report((int)Math.Round(60 + ((c / total) * 40)));
+                        progress.Report((int)Math.Round(60 + ((c / total) * 40)));
                         await Task.Delay(1);
                     }
                 });
 
-            });
-            OpenedFilePath = filePath;
         }
 
         public TnetFile Build(string filePath, string projectName) {
@@ -169,6 +240,7 @@ namespace Aconcagua.Views.Shared.Map {
 
             var tnet = new TnetFile {
                 Name = projectName,
+                RouteId = routeLocalRepository.current?.Id.ToString() ?? string.Empty,
                 MapConfig = config,
                 Signature = signature,
                 LastSequence = Math.Max(localManager.LastSequence, previousLastSequence)
@@ -232,7 +304,10 @@ namespace Aconcagua.Views.Shared.Map {
 
         public async Task Export(string filePath, string projectName) {
             var tnet = this.Build(filePath, projectName);
-            string json = JsonSerializer.Serialize(tnet, new JsonSerializerOptions { WriteIndented = true });
+            string json = JsonSerializer.Serialize(tnet, new JsonSerializerOptions {
+                WriteIndented = true,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+            });
             File.WriteAllText(filePath, json);
             OpenedFilePath = filePath;
         }

@@ -69,6 +69,21 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
+        private async void M_AppendFile_Click(object sender, RoutedEventArgs e) {
+            var openFileDialog = new Microsoft.Win32.OpenFileDialog {
+                Filter = "Transport Network File (*.tnet)|*.tnet",
+                Title = "Seleccionar TNET para adjuntar"
+            };
+            if (openFileDialog.ShowDialog() == true) {
+                var optionsWindow = new Aconcagua.Views.Shared.Map.Windows.AppendTransportNetworkOptionsWindow {
+                    Owner = Window.GetWindow(this)
+                };
+                if (optionsWindow.ShowDialog() == true) {
+                    await transportNetworkFileManager.Append(openFileDialog.FileName, optionsWindow.InvertSequences);
+                }
+            }
+        }
+
         private void M_ToggleLayerPriority_Click(object sender, RoutedEventArgs e) {
             markerDesignRepository.ToggleLayerPriority();
             M_ToggleLayerPriority.Content = markerDesignRepository.DocksOnTop

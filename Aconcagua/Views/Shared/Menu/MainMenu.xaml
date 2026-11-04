@@ -173,6 +173,8 @@
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="M_LoadFile" Style="{StaticResource RibbonButtonLargeStyle}" 
                                         Tag="&#xE8E5;" Content="Abrir" Click="M_LoadFile_Click" />
+                            <Button x:Name="M_AppendFile" Style="{StaticResource RibbonButtonLargeStyle}" 
+                                        Tag="&#xE8E5;" Content="Adjuntar TNET" Click="M_AppendFile_Click" />
                             <Button x:Name="M_SaveBig__ShowWhenNoFileOpened" Style="{StaticResource RibbonButtonLargeStyle}" 
                                         Tag="&#xE74E;" Content="Guardar" Click="M_Save_Click" />
                             <StackPanel x:Name="StackPanel__ShowWhenFileOpened" Visibility="Collapsed" d:Visibility="Visible" Orientation="Vertical">

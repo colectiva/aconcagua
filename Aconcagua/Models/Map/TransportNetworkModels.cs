@@ -15,6 +15,8 @@ namespace Aconcagua.Models.Map {
         public string Format { get; set; } = "tnet";
         [JsonPropertyName("name")]
         public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("routeId")]
+        public string RouteId { get; set; } = string.Empty;
         [JsonPropertyName("signature")]
         public string Signature { get; set; } = string.Empty;
         [JsonPropertyName("lastSequence")]
@@ -50,7 +52,7 @@ namespace Aconcagua.Models.Map {
         [JsonPropertyName("via")] 
         public string Via { get; set; } = string.Empty;
         [JsonPropertyName("route")]
-        public string Route { get; set; } = string.Empty;
+        public string? Route { get; set; }
         [JsonPropertyName("distance")] 
         public double Distance { get; set; }
         [JsonPropertyName("depth")] 
