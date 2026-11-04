@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Aconcagua.csproj" />
+  <Project Path="..\Aconcagua.Tests\Aconcagua.Tests.csproj" />
 </Solution>
+
+

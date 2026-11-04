@@ -1,0 +1,20 @@
+<UserControl x:Class="Aconcagua.Views.Test.Panels.BottomTestPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shared="clr-namespace:Aconcagua.Views.Shared.Controls"
+             Background="{StaticResource PanelBackground}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <shared:PanelHeader Grid.Row="0" Title="Panel de prueba B" Panel="B" />
+        <Border Grid.Row="1" Margin="10,0,10,10" Padding="12"
+                Background="{DynamicResource AccentVeryLightBrush}">
+            <TextBlock Text="Este componente se está mostrando en el panel inferior B."
+                       FontSize="14"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

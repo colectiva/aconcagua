@@ -1,0 +1,60 @@
+<Window x:Class="Aconcagua.Views.Shared.Map.Windows.AppendTransportNetworkOptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Icon="/Assets/favicon.ico"
+        Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+        Title="Adjuntar TNET"
+        Width="430"
+        Height="260"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="¿Cómo querés importar las secuencias?"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,16" />
+
+        <StackPanel Grid.Row="1">
+            <RadioButton x:Name="NormalRadioButton"
+                         Content="Normal"
+                         IsChecked="True"
+                         FontWeight="SemiBold"
+                         Margin="0,0,0,5" />
+            <TextBlock Text="Respeta el orden del archivo. Por ejemplo: N1 = 22, N2 = 23, ..., N10 = 31."
+                       TextWrapping="Wrap"
+                       Margin="24,0,0,14" />
+            <RadioButton x:Name="InvertedRadioButton"
+                         Content="Invertido"
+                         FontWeight="SemiBold"
+                         Margin="0,0,0,5" />
+            <TextBlock Text="Invierte el orden del archivo. Por ejemplo: N10 = 22, N9 = 23, ..., N1 = 31."
+                       TextWrapping="Wrap"
+                       Margin="24,0,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,18,0,0">
+            <Button Content="Aceptar"
+                    IsDefault="True"
+                    Click="Accept_Click"
+                    Padding="14,4"
+                    Margin="0,0,8,0" />
+            <Button Content="Cancelar"
+                    IsCancel="True"
+                    Click="Cancel_Click"
+                    Padding="14,4" />
+        </StackPanel>
+    </Grid>
+</Window>

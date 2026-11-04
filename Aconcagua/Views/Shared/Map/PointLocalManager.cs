@@ -10,8 +10,10 @@ namespace Aconcagua.Views.Shared.Map {
         int Capacity { get; set; }
         bool CreationMode { get; set; }
         Distance MapDistance { get; set; }
+        int LastSequence { get; }
         Dictionary<long, ManageablePoint> Points { get; set; }
         ManageablePoint? Selected { get; set; }
+        ManageableServiceable? SelectedServiceable { get; set; }
 
         event EventHandler<int>? OnCapacityChanged;
         event EventHandler<bool>? OnCreationModeStateChanged;
@@ -23,14 +25,17 @@ namespace Aconcagua.Views.Shared.Map {
         Task CreatePoint(PointLatLng position);
         Task CreatePoint__Online(PointLatLng position);
         Task DeletePoint(ManageablePoint mp);
+        Task DeleteEdge(long originId, long edgeId, string edgeType);
         Task DownloadPoints();
+        Task loadRouteNodes();
         GMapMarker DrawMarker(Point data);
         GMapRoute DrawRoute(Point origin, CommonPoint target, SolidColorBrush color);
         ManageablePoint? FindPointInMemory(long id);
         bool NeedsUpdate(Point data, Point stored);
         (
             List<(ManageablePoint Origin, ManageableNavigable Edge)> Navigables, 
-            List<(ManageablePoint Origin, ManageableWalkable Edge)> Walkables
+            List<(ManageablePoint Origin, ManageableWalkable Edge)> Walkables,
+            List<(ManageablePoint Origin, ManageableServiceable Edge)> Serviceables
             ) GetIncomingEdges(long targetId);
 
 

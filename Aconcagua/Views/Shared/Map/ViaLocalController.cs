@@ -9,6 +9,7 @@ namespace Aconcagua.Views.Shared.Map {
     public class ViaLocalController {
 
         private readonly ViaService _viaService;
+        private readonly Dictionary<int, Models.Map.Via> _cache = new();
 
         public Models.Map.Via? Current { get; private set; }
         public event EventHandler<Models.Map.Via?>? StateChanged;
@@ -30,14 +31,29 @@ namespace Aconcagua.Views.Shared.Map {
         }
 
         public async Task Load(int id) {
+            var via = await GetById(id);
+            if (via != null) {
+                await this.Load(via);
+            }
+        }
+
+        public async Task<Models.Map.Via?> GetById(int id) {
+            if (id <= 0) return null;
+            if (_cache.TryGetValue(id, out var cached)) return cached;
+
+            Models.Map.Via? result = null;
             await tq.RunTaskAsync("Descargando información de vía", async (p, t) => {
                 await _viaService
                     .FindById(id)
                     .WithCancellation(t)
                     .ReportProgress(p)
-                    .Ok(async (e) => await this.Load(e))
+                    .Ok(e => {
+                        result = e;
+                        _cache[id] = e;
+                    })
                     .RunAsync();
             });
+            return result;
         }
 
     }

@@ -35,6 +35,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="0" x:Name="BottomPanelRowDefinition" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
@@ -126,7 +127,16 @@
                 </Border>
             </Grid>
 
-            <StatusBar Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource AccentVeryLightBrush}" >
+            <Border Grid.Row="2" Grid.ColumnSpan="2" x:Name="BPanelContainer"
+                    Visibility="Collapsed"
+                    MaxHeight="150"
+                    BorderBrush="Gray" BorderThickness="0"
+                    Background="{StaticResource PanelBackground}"
+                    shared:PanelHeader.Close="SidePanelContainer_Close">
+                <ContentControl x:Name="BPanelContent" />
+            </Border>
+
+            <StatusBar Grid.Row="3" Grid.ColumnSpan="2" Background="{DynamicResource AccentVeryLightBrush}" >
                 <StatusBar.ItemsPanel>
                     <ItemsPanelTemplate>
                         <Grid>

@@ -15,8 +15,12 @@ namespace Aconcagua.Models.Map {
         public string Format { get; set; } = "tnet";
         [JsonPropertyName("name")]
         public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("routeId")]
+        public string RouteId { get; set; } = string.Empty;
         [JsonPropertyName("signature")]
         public string Signature { get; set; } = string.Empty;
+        [JsonPropertyName("lastSequence")]
+        public int LastSequence { get; set; }
         [JsonPropertyName("nodes")]
         public List<TnetNode> Nodes { get; set; } = new();
         [JsonPropertyName("edges")]
@@ -37,6 +41,8 @@ namespace Aconcagua.Models.Map {
     public class TnetEdge {
         [JsonPropertyName("id")] 
         public long Id { get; set; }
+        [JsonPropertyName("sequence")]
+        public int Sequence { get; set; }
         [JsonPropertyName("originId")] 
         public long OriginId { get; set; }
         [JsonPropertyName("targetId")] 
@@ -45,6 +51,8 @@ namespace Aconcagua.Models.Map {
         public string Type { get; set; } = string.Empty;
         [JsonPropertyName("via")] 
         public string Via { get; set; } = string.Empty;
+        [JsonPropertyName("route")]
+        public string? Route { get; set; }
         [JsonPropertyName("distance")] 
         public double Distance { get; set; }
         [JsonPropertyName("depth")] 

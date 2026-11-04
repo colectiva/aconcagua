@@ -1,8 +1,12 @@
 ﻿using Aconcagua.Core.App;
+using Aconcagua.Core.Network;
 using Aconcagua.Models.Api.Queries;
 using Aconcagua.Models.Classic;
 using Aconcagua.Services.Api;
+using Aconcagua.Services.Map;
+using GMap.NET;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -54,8 +58,12 @@ namespace Aconcagua.Views.Query {
         private readonly Models.Classic.Dock _origin;
         private readonly Models.Classic.Dock _destination;
         private readonly QueryService _queryService;
+        private readonly MapOverlayService _overlayService;
         private readonly StatusLogger _logger;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
+        private int _routeRequestVersion;
+
+        private const string NextTripRouteGroup = "next_trip_route";
 
         TextBlock LoggableWindow.LogText => this.LogText;
 
@@ -70,6 +78,8 @@ namespace Aconcagua.Views.Query {
 
             _queryService =
                 Aconcagua.App.ServiceProvider.GetService<QueryService>()!;
+            _overlayService =
+                Aconcagua.App.ServiceProvider.GetService<MapOverlayService>()!;
 
             _logger = new StatusLogger(this);
 
@@ -129,6 +139,67 @@ namespace Aconcagua.Views.Query {
 
         private void BtnSearch_Click(object sender, RoutedEventArgs e) {
             EjecutarBusqueda();
+        }
+
+        private async void LstTrips_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (LstTrips.SelectedItem is not NextTrip trip)
+                return;
+
+            int requestVersion = ++_routeRequestVersion;
+            _overlayService.ClearGroup(NextTripRouteGroup);
+
+            if (trip.Route == null || trip.Start?.Dock == null || trip.End?.Dock == null)
+                return;
+
+            var request = new DockRouteRequest {
+                OriginDockId = trip.Start.Dock.Id,
+                DestinationDockId = trip.End.Dock.Id
+            };
+
+            await tq.RunTaskAsync(
+                "Dibujando recorrido",
+                async (progress, token) => {
+                    await _queryService
+                        .FindDockRoute(trip.Route.Id, request)
+                        .WithCancellation(token)
+                        .ReportProgress(progress)
+                        .Ok(route => {
+                            if (requestVersion != _routeRequestVersion)
+                                return;
+
+                            var points = route.Coordinates
+                                .OrderBy(coordinate => coordinate.Sequence)
+                                .Select(coordinate => new PointLatLng(
+                                    coordinate.Latitude,
+                                    coordinate.Longitude))
+                                .ToList();
+
+                            if (points.Count >= 2)
+                                Dispatcher.Invoke(() => {
+                                    if (requestVersion == _routeRequestVersion)
+                                        _overlayService.DrawRoute(NextTripRouteGroup, points);
+                                });
+                        })
+                        .FatalError(error => {
+                            if (requestVersion != _routeRequestVersion)
+                                return;
+
+                            if (error.Status == HttpStatusCode.NotFound) {
+                                Dispatcher.Invoke(() => {
+                                    if (requestVersion == _routeRequestVersion)
+                                        _overlayService.DrawCurvedRouteFallback(
+                                            NextTripRouteGroup,
+                                            trip.Start.Dock.Position,
+                                            trip.End.Dock.Position);
+                                });
+                                return;
+                            }
+
+                            Dispatcher.Invoke(() =>
+                                ErrorHandler.Detailed(HttpErrorTemplate.Default())(error));
+                        })
+                        .RunAsync();
+                });
         }
     }
 }

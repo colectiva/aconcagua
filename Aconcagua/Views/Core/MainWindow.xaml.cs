@@ -94,6 +94,20 @@ namespace Aconcagua {
             UpdatePanelsLayout();
         }
 
+        public void ShowPanelB(object content) {
+            BPanelContent.Content = content;
+            BPanelContainer.Visibility = Visibility.Visible;
+            BottomPanelRowDefinition.Height = GridLength.Auto;
+        }
+
+        public void TogglePanelB(object content) {
+            if (BPanelContainer.Visibility == Visibility.Visible) {
+                CloseSidePanel("B");
+            } else {
+                ShowPanelB(content);
+            }
+        }
+
         // Menu
         private void CopyCoords_GMap_Click(object sender, RoutedEventArgs e) {
             _mapService.CopyCoords__GoogleMapStyle();
@@ -213,6 +227,10 @@ namespace Aconcagua {
             } else if (p == "R1") {
                 R1PanelContainer.Visibility = Visibility.Collapsed;
                 R1PanelContent.Content = null;
+            } else if (p == "B") {
+                BPanelContainer.Visibility = Visibility.Collapsed;
+                BPanelContent.Content = null;
+                BottomPanelRowDefinition.Height = new GridLength(0);
             }
 
             UpdatePanelsLayout();

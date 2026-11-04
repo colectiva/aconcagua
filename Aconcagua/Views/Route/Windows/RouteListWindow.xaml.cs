@@ -51,10 +51,20 @@ namespace Aconcagua.Views.Route {
                             .Debug()
                             .Ok(c => { p = c; })
                             .RunAsync();
+
+                         foreach (var route in p.Content ?? new List<Models.Classic.Route>()) {
+                             await _routeService
+                                 .GetConditions(route.Id)
+                                 .WithCancellation(t)
+                                 .Ok(conditions => route.Conditions = conditions)
+                                 .RunAsync();
+                         }
                     });
                     return p;
                 });
-            LstRoutes.ItemsSource = paginator.Items;
+            var routesView = new ListCollectionView(paginator.Items);
+            routesView.GroupDescriptions.Add(new PropertyGroupDescription("Branch.Name"));
+            LstRoutes.ItemsSource = routesView;
             MainPaginatorControl.Paginator = this.paginator;
             CargarRutas();
         }

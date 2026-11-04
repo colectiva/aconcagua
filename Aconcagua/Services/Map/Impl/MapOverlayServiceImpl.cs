@@ -25,6 +25,7 @@ namespace Aconcagua.Services.Map.Impl {
 
         public IEnumerable<string> ActiveGroups => _overlayGroups.Keys;
 
+        private const double NextTripRouteThickness = 9;
 
 
         /// <summary>
@@ -74,6 +75,67 @@ namespace Aconcagua.Services.Map.Impl {
             if (isNewGroup) {
                 OnGroupsChanged?.Invoke(this, EventArgs.Empty);
             }
+        }
+
+        public void DrawRoute(string groupId, IReadOnlyList<PointLatLng> points) {
+            if (points == null || points.Count < 2)
+                return;
+
+            ClearGroup(groupId);
+            EnsureGroupExists(groupId);
+
+            var route = new GMapRoute(points.ToList()) {
+                Shape = new Path {
+                    Stroke = SystemColors.HighlightBrush,
+                    StrokeThickness = NextTripRouteThickness,
+                    IsHitTestVisible = false
+                },
+                ZIndex = 35
+            };
+
+            AddMarkerToGroup(groupId, route);
+        }
+
+        public void DrawCurvedRouteFallback(string groupId, PointLatLng origin, PointLatLng destination) {
+            ClearGroup(groupId);
+            EnsureGroupExists(groupId);
+
+            double deltaLat = destination.Lat - origin.Lat;
+            double deltaLng = destination.Lng - origin.Lng;
+            double length = Math.Sqrt(deltaLat * deltaLat + deltaLng * deltaLng);
+
+            if (length == 0) {
+                DrawRoute(groupId, new[] { origin, destination });
+                return;
+            }
+
+            double normalLat = -deltaLng / length;
+            double normalLng = deltaLat / length;
+            double curve = length * 0.12;
+            var control = new PointLatLng(
+                (origin.Lat + destination.Lat) / 2 + normalLat * curve,
+                (origin.Lng + destination.Lng) / 2 + normalLng * curve);
+            var points = new List<PointLatLng>();
+
+            for (int i = 0; i <= 16; i++) {
+                double t = i / 16d;
+                double inverse = 1 - t;
+                points.Add(new PointLatLng(
+                    inverse * inverse * origin.Lat + 2 * inverse * t * control.Lat + t * t * destination.Lat,
+                    inverse * inverse * origin.Lng + 2 * inverse * t * control.Lng + t * t * destination.Lng));
+            }
+
+            var route = new GMapRoute(points) {
+                Shape = new Path {
+                    Stroke = SystemColors.HighlightBrush,
+                    StrokeThickness = NextTripRouteThickness,
+                    StrokeDashArray = new DoubleCollection { 8, 5 },
+                    IsHitTestVisible = false
+                },
+                ZIndex = 35
+            };
+
+            AddMarkerToGroup(groupId, route);
         }
 
         /// <summary>

@@ -10,6 +10,7 @@ using Aconcagua.Views.Route;
 using Aconcagua.Views.Route.Panels;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
+using Aconcagua.Views.Shared.Map.Panels;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -40,6 +41,7 @@ namespace Aconcagua.Views.Shared.Menu {
         private readonly RouteLocalRepository routeLocalRepository;
         private readonly NetworkStationLocalManager networkStationLocalManager = Aconcagua.App.ServiceProvider.GetService<NetworkStationLocalManager>()!;
         private readonly TransportNetworkFileManager transportNetworkFileManager = Aconcagua.App.ServiceProvider.GetService<TransportNetworkFileManager>()!;
+        private NodePropertiesPanel? nodePropertiesPanel;
 
         public MainMenu() {
             InitializeComponent();
@@ -67,6 +69,28 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
+        private async void M_AppendFile_Click(object sender, RoutedEventArgs e) {
+            var openFileDialog = new Microsoft.Win32.OpenFileDialog {
+                Filter = "Transport Network File (*.tnet)|*.tnet",
+                Title = "Seleccionar TNET para adjuntar"
+            };
+            if (openFileDialog.ShowDialog() == true) {
+                var optionsWindow = new Aconcagua.Views.Shared.Map.Windows.AppendTransportNetworkOptionsWindow {
+                    Owner = Window.GetWindow(this)
+                };
+                if (optionsWindow.ShowDialog() == true) {
+                    await transportNetworkFileManager.Append(openFileDialog.FileName, optionsWindow.InvertSequences);
+                }
+            }
+        }
+
+        private void M_ToggleLayerPriority_Click(object sender, RoutedEventArgs e) {
+            markerDesignRepository.ToggleLayerPriority();
+            M_ToggleLayerPriority.Content = markerDesignRepository.DocksOnTop
+                ? "Red debajo de muelles"
+                : "Red encima de muelles";
+        }
+
         private void TransportNetworkFileManager_FileOpened(object? sender, string e) {
             bool fileOpened = !string.IsNullOrEmpty(e);
             this.StackPanel__ShowWhenFileOpened.Visibility = fileOpened ? Visibility.Visible : Visibility.Collapsed;
@@ -77,6 +101,17 @@ namespace Aconcagua.Views.Shared.Menu {
         private void PointLocalManager_OnSelectionChanged(object? sender, ManageablePoint? e) {
             bool showButton = !(e == null);
             this.hcc_SelectedNode.Visibility = showButton ? Visibility.Visible : Visibility.Collapsed;
+
+            if (Window.GetWindow(this) is MainWindow window) {
+                if (e == null) {
+                    window.CloseSidePanel("B");
+                    return;
+                }
+
+                nodePropertiesPanel ??= new NodePropertiesPanel();
+                nodePropertiesPanel.Load(e);
+                window.ShowPanelB(nodePropertiesPanel);
+            }
         }
 
         private void PointLocalManager_OnCreationModeStateChanged(object? sender, bool on) {
@@ -393,6 +428,12 @@ namespace Aconcagua.Views.Shared.Menu {
         private void U_Test1_Click(object sender, RoutedEventArgs e) {
             var panel = new TextBlock() { Text = "Contenido deueva pestaña" };
             mainTabService.OpenTab("NPrueba", panel);
+        }
+
+        private void U_TestBottomPanel_Click(object sender, RoutedEventArgs e) {
+            if (Window.GetWindow(this) is MainWindow window) {
+                window.TogglePanelB(new Aconcagua.Views.Test.Panels.BottomTestPanel());
+            }
         }
     }
 }

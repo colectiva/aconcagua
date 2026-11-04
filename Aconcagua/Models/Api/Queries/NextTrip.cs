@@ -19,6 +19,39 @@ namespace Aconcagua.Models.Api.Queries {
         public DateOnly Date { get; set; }
     }
 
+    public class DockRouteRequest {
+        [JsonPropertyName("originDockId")]
+        public int OriginDockId { get; set; }
+
+        [JsonPropertyName("destinationDockId")]
+        public int DestinationDockId { get; set; }
+    }
+
+    public class DockRouteResponse {
+        [JsonPropertyName("routeId")]
+        public string RouteId { get; set; }
+
+        [JsonPropertyName("originDockId")]
+        public long OriginDockId { get; set; }
+
+        [JsonPropertyName("destinationDockId")]
+        public long DestinationDockId { get; set; }
+
+        [JsonPropertyName("coordinates")]
+        public List<DockRouteCoordinate> Coordinates { get; set; } = new();
+    }
+
+    public class DockRouteCoordinate {
+        [JsonPropertyName("sequence")]
+        public int Sequence { get; set; }
+
+        [JsonPropertyName("latitude")]
+        public double Latitude { get; set; }
+
+        [JsonPropertyName("longitude")]
+        public double Longitude { get; set; }
+    }
+
 
     public class TripPairDto {
         [JsonPropertyName("start")]

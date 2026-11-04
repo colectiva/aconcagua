@@ -41,6 +41,8 @@ namespace Aconcagua.Models.Classic {
         public NetworkStation Station { get; set; }
         [JsonPropertyName("updatedAt")]
         public DateTime? UpdatedAt { get; set; }
+        [JsonIgnore]
+        public string DisplayText => $"{MinLevel:0.##}-{MaxLevel:0.##} mts en {Station?.Name ?? "estación desconocida"}";
         public RouteCondition() { }
         public RouteCondition(RouteConditionDto dto) : this() {
             this.CreatedAt = dto.CreatedAt;

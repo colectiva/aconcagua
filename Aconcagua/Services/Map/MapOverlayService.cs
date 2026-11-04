@@ -1,4 +1,5 @@
 ﻿using GMap.NET;
+using System.Collections.Generic;
 
 namespace Aconcagua.Services.Map {
     public interface MapOverlayService {
@@ -6,6 +7,8 @@ namespace Aconcagua.Services.Map {
         event EventHandler? OnGroupsChanged;
         void ClearAll();
         void ClearGroup(string groupId);
+        void DrawRoute(string groupId, IReadOnlyList<PointLatLng> points);
+        void DrawCurvedRouteFallback(string groupId, PointLatLng origin, PointLatLng destination);
         void DrawRouteWithDistance(string groupId, PointLatLng origin, PointLatLng destination, string distanceText);
     }
 }
