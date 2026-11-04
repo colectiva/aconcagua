@@ -44,6 +44,8 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         private readonly ViaLocalController _viaLocalController;
         private readonly RouteLocalRepository _routeLocalRepository;
         private readonly MarkerDesignRepository _markerDesignRepository;
+        private readonly LocalMapRepository _localMapRepository;
+        private CancellationTokenSource? _viewportRefreshCancellation;
 
         public Dictionary<long, ManageablePoint> Points { get; set; } = new Dictionary<long, ManageablePoint>();
 
@@ -133,6 +135,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             this._viaLocalController = Aconcagua.App.ServiceProvider.GetService<ViaLocalController>()!;
             this._routeLocalRepository = Aconcagua.App.ServiceProvider.GetService<RouteLocalRepository>()!;
             this._markerDesignRepository = Aconcagua.App.ServiceProvider.GetService<MarkerDesignRepository>()!;
+            this._localMapRepository = Aconcagua.App.ServiceProvider.GetService<LocalMapRepository>()!;
 
 
             this._viaLocalController.StateChanged += _viaLocalController_StateChanged;
@@ -140,6 +143,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             this._mapService.MouseMove += _mapService_MouseMove;
             this._mapService.PreviewKeyDown += Map_PreviewKeyDown;
             this._mapService.MapZoomChanged += _mapService_MapZoomChanged;
+            this._mapService.PositionChanged += _ => ScheduleViewportRefresh();
             this._routeLocalRepository.OnRouteStateChanged += async (_, route) => {
                 if (route == null) {
                     if (!SuspendRouteSynchronization) ClearServiceableRoutes();
@@ -162,6 +166,19 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                     nodeControl.IsCompact = isCompactMode;
                 }
             }
+            ScheduleViewportRefresh();
+        }
+
+        private void ScheduleViewportRefresh() {
+            _viewportRefreshCancellation?.Cancel();
+            _viewportRefreshCancellation = new CancellationTokenSource();
+            var token = _viewportRefreshCancellation.Token;
+            _ = Task.Run(async () => {
+                await Task.Delay(150, token);
+                if (!token.IsCancellationRequested) {
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(RefreshViewport);
+                }
+            }, token).ContinueWith(_ => { }, TaskScheduler.Default);
         }
 
         private async void Map_PreviewKeyDown(object sender, KeyEventArgs e) {
@@ -458,6 +475,13 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 incServiceable.Edge.Data.Distance = GeoCalculator.GetDistance(originLatLng, nodeLatLng) * 1000;
             }
 
+            _localMapRepository.Upsert(mp.Data);
+            foreach (var origin in incoming.Navigables.Select(x => x.Origin)
+                .Concat(incoming.Walkables.Select(x => x.Origin))
+                .Concat(incoming.Serviceables.Select(x => x.Origin)).Distinct()) {
+                _localMapRepository.Upsert(origin.Data);
+            }
+
             await _tqs.RunTaskAsync("Guardando nueva ubicación", async (progress, token) => {
                 if (nodeId > 0) {
                     await _tqs.RunTaskAsync("Actualizando nodo en el servidor", async (p1, t) => {
@@ -633,6 +657,7 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 }
 
                 this.Selected = mp;
+                _localMapRepository.Upsert(this.Selected.Data);
                 return;
             }
         }
@@ -769,15 +794,6 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                     );
                     var routeMarker = DrawRoute(downloaded, nav.TargetNode, navColor);
                     mp.Navigables.Add(new ManageableNavigable { Data = nav, Route = routeMarker });
-                    if (FindPointInMemory(nav.TargetNode.Id) == null) {
-                        var targetAsPoint = new Point {
-                            Id = nav.TargetNode.Id,
-                            Latitude = nav.TargetNode.Latitude,
-                            Longitude = nav.TargetNode.Longitude
-                        };
-
-                        AddOrUpdate(targetAsPoint);
-                    }
                 }
 
                 foreach (var serviceable in downloaded.ServiceableRoutes) {
@@ -786,13 +802,6 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                     var manageable = new ManageableServiceable { Data = serviceable, Route = routeMarker, Origin = mp };
                     mp.Serviceables.Add(manageable);
                     AttachServiceableSelection(manageable);
-                    if (FindPointInMemory(serviceable.TargetNode.Id) == null) {
-                        AddOrUpdate(new Point {
-                            Id = serviceable.TargetNode.Id,
-                            Latitude = serviceable.TargetNode.Latitude,
-                            Longitude = serviceable.TargetNode.Longitude
-                        });
-                    }
                 }
 
                 foreach (var nav in downloaded.WalkableRoutes) {
@@ -801,19 +810,10 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                     );
                     var routeMarker = DrawRoute(downloaded, nav.Target, navColor);
                     mp.Walkables.Add(new ManageableWalkable { Data = nav, Route = routeMarker });
-                    if (FindPointInMemory(nav.Target.Id) == null) {
-                        var targetAsPoint = new Point {
-                            Id = nav.Target.Id,
-                            Latitude = nav.Target.Latitude,
-                            Longitude = nav.Target.Longitude
-                        };
-
-                        AddOrUpdate(targetAsPoint);
-                    }
-
                 }
 
                 Points[downloaded.Id] = mp;
+                _localMapRepository.Upsert(downloaded);
 
                 mp.Marker.Shape.PreviewMouseLeftButtonDown += (sender, e) => OnPointLeftClicked(sender, e, mp);
                 
@@ -845,7 +845,6 @@ namespace Aconcagua.Views.Shared.Map.Impl {
         }
 
         public async Task DownloadPoints() {
-
             await _tqs.RunTaskAsync($"Descargando nodos", async (progress, token) => {
                 var n = _mapService.Map.ViewArea.Top;
                 var s = _mapService.Map.ViewArea.Bottom;
@@ -853,23 +852,44 @@ namespace Aconcagua.Views.Shared.Map.Impl {
                 var e = _mapService.Map.ViewArea.Right;
                 await _pointService
                 .FindInArea(n, s, w, e)
-                .Ok(async (list) => {
-                    double total = list.Count;
-                    double c = 0;
-                    await _tqs.RunTaskAsync($"Renderizando nodos", async (p, t) => {
-                        foreach (var item in list) {
-                            AddOrUpdate(item);
-                            c++;
-                            p.Report((int)Math.Round(100 * (c / (total))));
-                            await Task.Delay(1);
-                        }
-                    });
+                .Ok(list => {
+                    foreach (var item in list) {
+                        _localMapRepository.Upsert(item);
+                    }
+                    RefreshViewport();
                 })
                 .WithCancellation(token)
                 .ReportProgress(progress)
                 .RunAsync();
             });
+        }
 
+        private void RefreshViewport() {
+            if (_mapService.Map == null) return;
+
+            var area = _mapService.Map.ViewArea;
+            var visible = _localMapRepository.GetInArea(area.Top, area.Bottom, area.Left, area.Right);
+            var visibleIds = visible.Select(point => point.Id).ToHashSet();
+
+            foreach (var point in visible) {
+                AddOrUpdate(point);
+            }
+
+            foreach (var pointId in Points.Keys.Where(id => !visibleIds.Contains(id)).ToList()) {
+                if (Points.TryGetValue(pointId, out var point)) {
+                    RemovePointFromViewport(point);
+                }
+            }
+        }
+
+        private void RemovePointFromViewport(ManageablePoint point) {
+            _mapService.Map.Markers.Remove(point.Marker);
+            foreach (var nav in point.Navigables) _mapService.Map.Markers.Remove(nav.Route);
+            foreach (var walk in point.Walkables) _mapService.Map.Markers.Remove(walk.Route);
+            foreach (var serviceable in point.Serviceables) _mapService.Map.Markers.Remove(serviceable.Route);
+            Points.Remove(point.Data.Id);
+            if (Selected?.Data.Id == point.Data.Id) Selected = null;
+            if (SelectedServiceable?.Origin.Data.Id == point.Data.Id) SelectedServiceable = null;
         }
 
         public void Clear() {
@@ -1052,18 +1072,21 @@ namespace Aconcagua.Views.Shared.Map.Impl {
             if (edge.Route != null) _mapService.Map.Markers.Remove(edge.Route);
             origin.Navigables.Remove(edge);
             origin.Data.NavigableRoutes.Remove(edge.Data);
+            _localMapRepository.Upsert(origin.Data);
         }
 
         private void RemoveWalkableLocally(ManageablePoint origin, ManageableWalkable edge) {
             if (edge.Route != null) _mapService.Map.Markers.Remove(edge.Route);
             origin.Walkables.Remove(edge);
             origin.Data.WalkableRoutes.Remove(edge.Data);
+            _localMapRepository.Upsert(origin.Data);
         }
 
         private void RemoveServiceableLocally(ManageableServiceable serviceable) {
             _mapService.Map.Markers.Remove(serviceable.Route);
             serviceable.Origin.Serviceables.Remove(serviceable);
             serviceable.Origin.Data.ServiceableRoutes.Remove(serviceable.Data);
+            _localMapRepository.Upsert(serviceable.Origin.Data);
             if (SelectedServiceable == serviceable) SelectedServiceable = null;
         }
 

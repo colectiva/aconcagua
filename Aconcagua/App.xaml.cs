@@ -77,6 +77,7 @@ namespace Aconcagua {
             services.AddSingleton<MapOverlayService, MapOverlayServiceImpl>();
             services.AddSingleton<ItineraryLocalRepository>();
             services.AddSingleton<RouteLocalRepository>();
+            services.AddSingleton<LocalMapRepository>();
             services.AddSingleton<MarkerDesignRepository>();
             services.AddSingleton<NetworkStationLocalManager, NetworkStationLocalManagerImpl>();
             services.AddSingleton<BranchLocalManager, BranchLocalManagerImpl>();

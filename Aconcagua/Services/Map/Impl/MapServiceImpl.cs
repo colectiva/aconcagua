@@ -33,6 +33,7 @@ namespace Aconcagua.Services.Map.Impl {
         public event MouseEventHandler? MouseMove;
         public event KeyEventHandler? PreviewKeyDown;
         public event MapZoomChanged? MapZoomChanged;
+        public event Action<PointLatLng>? PositionChanged;
         public event MouseButtonEventHandler? PreviewMouseLeftButtonUp;
         public event MouseButtonEventHandler? PreviewMouseRightButtonUp;
 
@@ -60,6 +61,7 @@ namespace Aconcagua.Services.Map.Impl {
             Map.ContextMenuOpening += Map_ContextMenuOpening;
             Map.OnMapZoomChanged += Map_OnMapZoomChanged;
             Map.OnMapZoomChanged += Map_OnMapZoomChanged1;
+            Map.OnPositionChanged += point => PositionChanged?.Invoke(point);
 
             Map.MouseDoubleClick += Map_MouseDoubleClick;
             Map.MouseMove += Map_MouseMove;

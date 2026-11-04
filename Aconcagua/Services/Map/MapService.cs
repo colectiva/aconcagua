@@ -12,6 +12,7 @@ namespace Aconcagua.Services.Map {
         public event KeyEventHandler? PreviewKeyDown;
         event MouseEventHandler? MouseMove;
         public event MapZoomChanged? MapZoomChanged;
+        event Action<PointLatLng>? PositionChanged;
         event MouseButtonEventHandler? PreviewMouseLeftButtonUp;
         event MouseButtonEventHandler? PreviewMouseRightButtonUp;
         void Init(GMapControl map);
