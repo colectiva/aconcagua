@@ -48,6 +48,21 @@ namespace Aconcagua.Views.Shared.Map {
             return Guid.NewGuid().ToString();
         }
 
+        internal static Dictionary<long, int> BuildImportedServiceableSequences(
+            IEnumerable<TnetEdge> edges,
+            int lastSequence,
+            bool invertSequences) {
+            var orderedEdges = edges
+                .Where(e => e.Type == "serviceable")
+                .OrderBy(e => e.Sequence, invertSequences
+                    ? Comparer<int>.Create((x, y) => y.CompareTo(x))
+                    : Comparer<int>.Default);
+
+            return orderedEdges
+                .Select((edge, index) => new { edge.Id, Sequence = lastSequence + index + 1 })
+                .ToDictionary(x => x.Id, x => x.Sequence);
+        }
+
         public async Task Import(string filePath) {
             if (!File.Exists(filePath)) return;
 
@@ -96,11 +111,7 @@ namespace Aconcagua.Views.Shared.Map {
                     ? routeLocalRepository.current.Id.ToString()
                     : tnet.RouteId;
                 var importedServiceableSequences = append
-                    ? tnet.Edges
-                        .Where(e => e.Type == "serviceable")
-                        .OrderBy(e => e.Sequence, invertSequences ? Comparer<int>.Create((x, y) => y.CompareTo(x)) : Comparer<int>.Default)
-                        .Select((edge, index) => new { edge.Id, Sequence = localManager.LastSequence + index + 1 })
-                        .ToDictionary(x => x.Id, x => x.Sequence)
+                    ? BuildImportedServiceableSequences(tnet.Edges, localManager.LastSequence, invertSequences)
                     : new Dictionary<long, int>();
                 var importedNodeIds = new Dictionary<long, long>();
                 var importedEdgeIds = localManager.Points.Values
