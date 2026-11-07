@@ -1,5 +1,6 @@
 ﻿using Aconcagua.Models.Api;
 using Aconcagua.Models.Api.Queries;
+using Aconcagua.Models.Classic;
 using Aconcagua.Services.Api;
 using System;
 using System.Collections.Generic;
@@ -48,6 +49,22 @@ namespace Aconcagua.Services.Api.Impl {
                 .Json()
                 .SetPayload(request)
                 .Debug();
+        }
+
+        public ApiRequest<List<TripDto>, List<Trip>> FindCombinedTrips(TripQuery query) {
+            return api
+                .Get<List<TripDto>>($"/api/combined-trips")
+                .Query(new {
+                    origin = query.Origin,
+                    destination = query.Destination,
+                    time = query.Time.ToString("HH:mm"),
+                    date = query.Date.ToString("yyyy-MM-dd"),
+                    minTransferMinutes = query.MinTransferMinutes,
+                    maxTransfers = query.MaxTransfers,
+                    limit = query.Limit
+                })
+                .Map(x => x.ConvertAll(Trip.Mapper))
+                .Json().Debug();
         }
 
     }

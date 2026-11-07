@@ -11,6 +11,7 @@
         <local:RouteStatusConverter x:Key="RouteStatusConverter"/>
         <local:OperationStatusConverter x:Key="OperationStatusConverter"/>
         <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </Window.Resources>
     <Grid Margin="0">
         <Grid.RowDefinitions>
@@ -53,9 +54,9 @@
 
                             <TextBlock FontSize="15"
                                FontWeight="SemiBold">
-                        <Run Text="{Binding Start.Time, StringFormat={}{0:HH:mm}}"/>
+                        <Run Text="{Binding DepartureTime, Mode=OneWay, StringFormat={}{0:HH:mm}}"/>
                         <Run Text=" → "/>
-                        <Run Text="{Binding End.Time, StringFormat={}{0:HH:mm}}"/>
+                        <Run Text="{Binding ArrivalTime, Mode=OneWay, StringFormat={}{0:HH:mm}}"/>
                             </TextBlock>
 
                             <DockPanel Margin="0,3,0,0">
@@ -63,7 +64,7 @@
                                 <StackPanel Orientation="Horizontal"
                                     DockPanel.Dock="Left">
 
-                                    <TextBlock Text="{Binding Start.Dock.Name}"
+                                    <TextBlock Text="{Binding StartDockName, Mode=OneWay}"
                                        FontSize="11"
                                        Foreground="#555555"
                                        TextTrimming="CharacterEllipsis"/>
@@ -73,7 +74,7 @@
                                        Foreground="#777777"
                                        Margin="4,0"/>
 
-                                    <TextBlock Text="{Binding End.Dock.Name}"
+                                    <TextBlock Text="{Binding EndDockName, Mode=OneWay}"
                                        FontSize="11"
                                        Foreground="#555555"
                                        TextTrimming="CharacterEllipsis"/>
@@ -86,10 +87,13 @@
                                 Background="#E8E8E8"
                                 HorizontalAlignment="Left">
 
-                                    <TextBlock FontSize="10"
-                                       FontWeight="SemiBold"
-                                       Text="{Binding Status,
-                                              Converter={StaticResource RouteStatusConverter}}"/>
+                                    <TextBlock FontSize="10" FontWeight="SemiBold">
+                                        <Run Text="{Binding Duration, Mode=OneWay}"/>
+                                        <Run Text=" min"/>
+                                        <Run Text=" · "/>
+                                        <Run Text="{Binding Transfers, Mode=OneWay}"/>
+                                        <Run Text=" trasbordo(s)"/>
+                                    </TextBlock>
                                 </Border>
 
                             </DockPanel>
@@ -98,44 +102,42 @@
                             Padding="5,2"
                             Background="#F3F3F3"
                             CornerRadius="3"
-                                   Visibility="{Binding OriginalSchedule,
-                                       Converter={StaticResource NullToVisibilityConverter}}">
+                                   Visibility="{Binding ConnectionUncertain,
+                                       Converter={StaticResource BooleanToVisibilityConverter}}">
 
                                 <TextBlock FontSize="10"
                                    Foreground="#666666">
-
-                            <Run Text="{Binding OriginalSchedule.Start.Time,
-                                      StringFormat={}{0:HH:mm}}"/>
-                            <Run Text=" → "/>
-                            <Run Text="{Binding OriginalSchedule.End.Time,
-                                      StringFormat={}{0:HH:mm}}"/>
-                            <Run Text=" en condiciones normales"/>
+                            <Run Text="La conexión entre tramos puede ser incierta."/>
 
                                 </TextBlock>
 
                             </Border>
 
-                            <Border Margin="0,4,0,0"
-                            Padding="5,3"
-                            Background="#FFF3CD"
-                            CornerRadius="3"
-                            Visibility="{Binding Operation,
-                                Converter={StaticResource NullToVisibilityConverter}}">
-
-                                <TextBlock FontSize="10"
-                                   TextWrapping="Wrap">
-
-                            <Run Text="{Binding Operation.ForcedStatus,
-                                      Converter={StaticResource OperationStatusConverter}}"
-                                 FontWeight="Bold"/>
-
-                            <Run Text=". "/>
-
-                            <Run Text="{Binding Operation.ManualMessage}"/>
-
-                                </TextBlock>
-
-                            </Border>
+                            <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Legs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,4" Padding="5,4" Background="#F8F8F8" CornerRadius="3">
+                                            <StackPanel>
+                                                <DockPanel LastChildFill="True">
+                                                    <Rectangle Width="12" Height="12" Fill="{Binding ColorBrush}" RadiusX="2" RadiusY="2" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center">
+                                                        <Run Text="{Binding RouteName, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </DockPanel>
+                                                <TextBlock Margin="18,2,0,0" FontSize="10" Foreground="#555555">
+                                                    <Run Text="{Binding Leg.Start.Time, Mode=OneWay, StringFormat={}{0:HH:mm}}"/>
+                                                    <Run Text=" "/>
+                                                    <Run Text="{Binding Leg.Start.Dock.Name, Mode=OneWay}"/>
+                                                    <Run Text=" → "/>
+                                                    <Run Text="{Binding Leg.End.Time, Mode=OneWay, StringFormat={}{0:HH:mm}}"/>
+                                                    <Run Text=" "/>
+                                                    <Run Text="{Binding Leg.End.Dock.Name, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
 
                         </StackPanel>
 

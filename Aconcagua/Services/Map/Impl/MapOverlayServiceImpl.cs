@@ -83,17 +83,7 @@ namespace Aconcagua.Services.Map.Impl {
 
             ClearGroup(groupId);
             EnsureGroupExists(groupId);
-
-            var route = new GMapRoute(points.ToList()) {
-                Shape = new Path {
-                    Stroke = SystemColors.HighlightBrush,
-                    StrokeThickness = NextTripRouteThickness,
-                    IsHitTestVisible = false
-                },
-                ZIndex = 35
-            };
-
-            AddMarkerToGroup(groupId, route);
+            AddMarkerToGroup(groupId, CreateRoute(points, SystemColors.HighlightColor, false));
         }
 
         public void DrawCurvedRouteFallback(string groupId, PointLatLng origin, PointLatLng destination) {
@@ -125,17 +115,65 @@ namespace Aconcagua.Services.Map.Impl {
                     inverse * inverse * origin.Lng + 2 * inverse * t * control.Lng + t * t * destination.Lng));
             }
 
-            var route = new GMapRoute(points) {
-                Shape = new Path {
-                    Stroke = SystemColors.HighlightBrush,
-                    StrokeThickness = NextTripRouteThickness,
-                    StrokeDashArray = new DoubleCollection { 8, 5 },
+            AddMarkerToGroup(groupId, CreateRoute(points, SystemColors.HighlightColor, true));
+        }
+
+        public void DrawRouteSegment(string groupId, IReadOnlyList<PointLatLng> points, Color color) {
+            if (points == null || points.Count < 2)
+                return;
+
+            EnsureGroupExists(groupId);
+            AddMarkerToGroup(groupId, CreateRoute(points, color, false));
+        }
+
+        public void DrawCurvedRouteFallbackSegment(string groupId, PointLatLng origin, PointLatLng destination, Color color) {
+            EnsureGroupExists(groupId);
+
+            double deltaLat = destination.Lat - origin.Lat;
+            double deltaLng = destination.Lng - origin.Lng;
+            double length = Math.Sqrt(deltaLat * deltaLat + deltaLng * deltaLng);
+
+            if (length == 0) {
+                DrawRouteSegment(groupId, new[] { origin, destination }, color);
+                return;
+            }
+
+            double normalLat = -deltaLng / length;
+            double normalLng = deltaLat / length;
+            double curve = length * 0.12;
+            var control = new PointLatLng(
+                (origin.Lat + destination.Lat) / 2 + normalLat * curve,
+                (origin.Lng + destination.Lng) / 2 + normalLng * curve);
+            var points = new List<PointLatLng>();
+
+            for (int i = 0; i <= 16; i++) {
+                double t = i / 16d;
+                double inverse = 1 - t;
+                points.Add(new PointLatLng(
+                    inverse * inverse * origin.Lat + 2 * inverse * t * control.Lat + t * t * destination.Lat,
+                    inverse * inverse * origin.Lng + 2 * inverse * t * control.Lng + t * t * destination.Lng));
+            }
+
+            AddMarkerToGroup(groupId, CreateRoute(points, color, true));
+        }
+
+        public void DrawTransferDockMarker(string groupId, PointLatLng position, Color color) {
+            EnsureGroupExists(groupId);
+
+            var marker = new GMapMarker(position) {
+                Shape = new Ellipse {
+                    Width = 14,
+                    Height = 14,
+                    Fill = new SolidColorBrush(color),
+                    Stroke = Brushes.White,
+                    StrokeThickness = 2,
                     IsHitTestVisible = false
                 },
-                ZIndex = 35
+                Offset = new Point(-7, -7),
+                ZIndex = 45
             };
 
-            AddMarkerToGroup(groupId, route);
+            AddMarkerToGroup(groupId, marker);
         }
 
         /// <summary>
@@ -178,6 +216,22 @@ namespace Aconcagua.Services.Map.Impl {
             if (!_overlayGroups.ContainsKey(groupId)) {
                 _overlayGroups[groupId] = new List<GMapMarker>();
             }
+        }
+
+        private GMapRoute CreateRoute(IReadOnlyList<PointLatLng> points, Color color, bool dashed) {
+            var path = new Path {
+                Stroke = new SolidColorBrush(color),
+                StrokeThickness = NextTripRouteThickness,
+                IsHitTestVisible = false
+            };
+
+            if (dashed)
+                path.StrokeDashArray = new DoubleCollection { 8, 5 };
+
+            return new GMapRoute(points.ToList()) {
+                Shape = path,
+                ZIndex = 35
+            };
         }
 
         private Border CreateDistanceBadge(string text) {

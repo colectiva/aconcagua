@@ -54,7 +54,7 @@ namespace Aconcagua.Models.Classic {
             this.Name = dto.Name;
             this.Availability = new Availability(dto.Availability);
             this.Company = dto.Company;
-            this.DepartureDock = Dock.Create(dto.DepartureDock);
+            if(dto.DepartureDock != null) this.DepartureDock = Dock.Create(dto.DepartureDock);
             this.DepartureTime = dto.DepartureTime;
             this.CreatedAt = dto.CreatedAt;
             this.UpdatedAt = dto.UpdatedAt;
