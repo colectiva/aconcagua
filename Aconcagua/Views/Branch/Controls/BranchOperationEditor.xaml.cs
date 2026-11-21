@@ -42,5 +42,9 @@ namespace Aconcagua.Views.Branch.Controls {
         private async void BtnSave_Click(object sender, RoutedEventArgs e) {
             await viewModel.EmitOperationAsync();
         }
+
+        private async void BtnDelete_Click(object sender, RoutedEventArgs e) {
+            await viewModel.DeleteOperationAsync();
+        }
     }
 }

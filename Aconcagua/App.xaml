@@ -6,8 +6,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ui:ThemesDictionary Theme="Dark" />
-                <ui:ControlsDictionary />
+                <!--<ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />-->
                 <ResourceDictionary Source="/Resources/Theme.xaml"/>
                 <ResourceDictionary Source="/PresentationFramework.Aero2;component/themes/aero2.normalcolor.xaml" />
                 <ResourceDictionary Source="/MenuStyle.xaml" />

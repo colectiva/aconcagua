@@ -33,10 +33,10 @@ namespace Aconcagua.Views.Shared.Controls {
 
         private static void OnAuthoritiesPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) {
             if (d is AuthorityCheckBox control) {
-                if (e.OldValue is ObservableCollection<Authority> oldCollection) {
+                if (e.OldValue is ObservableCollection<Role> oldCollection) {
                     oldCollection.CollectionChanged -= control.Authorities_CollectionChanged;
                 }
-                if (e.NewValue is ObservableCollection<Authority> newCollection) {
+                if (e.NewValue is ObservableCollection<Role> newCollection) {
                     newCollection.CollectionChanged += control.Authorities_CollectionChanged;
                 }
                 control.UpdateCheckState();

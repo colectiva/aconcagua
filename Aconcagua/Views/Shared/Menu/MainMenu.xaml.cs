@@ -8,6 +8,7 @@ using Aconcagua.Views.Itinerary;
 using Aconcagua.Views.Itinerary.Windows;
 using Aconcagua.Views.Route;
 using Aconcagua.Views.Route.Panels;
+using Aconcagua.Views.Security;
 using Aconcagua.Views.Shared.Map;
 using Aconcagua.Views.Shared.Map.Impl;
 using Aconcagua.Views.Shared.Map.Panels;
@@ -240,21 +241,10 @@ namespace Aconcagua.Views.Shared.Menu {
             }
         }
 
-        private void U_ListarUsuarios_Click(object sender, RoutedEventArgs e) {
-
-        }
-
-        private async void TabControl_Selected(object sender, RoutedEventArgs e) {
-            if (e.Source is TabControl tabControl) {
-
-                if (tabControl.SelectedItem is TabItem selectedTab) {
-                    string headerText = selectedTab.Header?.ToString() ?? string.Empty;
-                    string tabName = selectedTab.Name;
-                    if (tabName.Equals("Users")) {
-                        await this.userList.Load();
-                    }
-                }
-            }
+        private async void U_ListarUsuarios_Click(object sender, RoutedEventArgs e) {
+            var userList = new UserListWindow();
+            mainTabService.OpenTab("Usuarios", userList);
+            await userList.Load();
         }
 
         private void U_CambiarCuenta_Click(object sender, RoutedEventArgs e) {

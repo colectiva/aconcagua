@@ -1,28 +1,11 @@
 ﻿using Aconcagua.Core.App;
 using Aconcagua.Models.Api.Security;
 using Aconcagua.Services.Api;
-using System.ComponentModel;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Aconcagua.Views.Security {
-    public class MockUserViewModel {
-        public List<MockUser> MockUsers { get; set; }
-
-        public MockUserViewModel() {
-            MockUsers = new List<MockUser> {
-                new MockUser { Username = "maximo_admin" },
-                new MockUser { Username = "operador_puerto" },
-                new MockUser { Username = "invitado_01" }
-            };
-        }
-    }
-
-    public class MockUser {
-        public string Username { get; set; }
-    }
-
     public partial class UserListWindow : UserControl {
 
         private readonly SecurityService securityService;
@@ -54,12 +37,22 @@ namespace Aconcagua.Views.Security {
             await this.paginator.Load();
         }
 
-        private void Userlist_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+        private async void Userlist_SelectionChanged(object sender, SelectionChangedEventArgs e) {
             if (Userlist.SelectedItem is User selected) {
-                var window = new UserWindow(selected) {
-                    Owner = Window.GetWindow(this),
-                };
-                window.Show();
+                EmptySelectionText.Visibility = Visibility.Collapsed;
+                UserDetailsPanel.Visibility = Visibility.Visible;
+                await UserDetailsPanel.LoadUser(selected);
+            }
+        }
+
+        private async void NewUser_Click(object sender, RoutedEventArgs e) {
+            var window = new UserCreationWindow {
+                Owner = Window.GetWindow(this)
+            };
+            if (window.ShowDialog() == true) {
+                paginator.Page = 1;
+                await Load();
+                Userlist.SelectedItem = paginator.Items.FirstOrDefault(user => user.Username == window.CreatedUsername);
             }
         }
     }

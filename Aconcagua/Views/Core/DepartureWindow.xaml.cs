@@ -33,8 +33,11 @@ namespace Aconcagua.Views.Core {
         }
 
         private void LstDepartures_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (LstDepartures.SelectedItem is not Departure departure)
+            if (LstDepartures.SelectedItem is not Departure departure) {
+                if (Window.GetWindow(this) is MainWindow mainWindow)
+                    mainWindow.CloseSidePanel("R0");
                 return;
+            }
 
             _viewModel.SelectedDeparture = departure;
 

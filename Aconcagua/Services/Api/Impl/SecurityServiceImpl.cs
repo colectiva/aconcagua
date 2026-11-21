@@ -47,12 +47,6 @@ namespace Aconcagua.Services.Api.Impl {
                 .Json().Debug();
         }
 
-        public ApiRequest<List<Role>, List<Role>> GetRolesFor(string username) {
-            return api
-                .Get<List<Role>>($"/api/users/{username}/permissions")
-                .Json().Debug();
-        }
-
         public ApiRequest<string, string> Grant(string username, string role) {
             return api
                 .Post<string>($"/api/users/{username}/permissions")
@@ -73,6 +67,14 @@ namespace Aconcagua.Services.Api.Impl {
                 .Delete<string>($"/api/users/{username}")
                 .ExpectNoContent()
                 .Debug();
+        }
+
+        public ApiRequest<string, string> SignUp(string username, string password) {
+            return api
+                .Post<string>($"/api/signup")
+                .SetPayload(new { username, password })
+                .Debug()
+                .ExpectNoContent();
         }
 
 

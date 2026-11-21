@@ -5,33 +5,32 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Aconcagua.Views.Security {
 
-    public partial class UserWindow : Window, INotifyPropertyChanged {
+    public partial class UserWindow : UserControl, INotifyPropertyChanged {
         private readonly SecurityService _securityService;
-        private User _currentUser;
+        private User? _currentUser;
         private readonly TaskQueueService tq = Aconcagua.App.ServiceProvider.GetService<TaskQueueService>()!;
+        private bool _loadingAuthorities;
 
         public ObservableCollection<Role> MisAuthorities { get; set; } = new ObservableCollection<Role>();
 
-        public User CurrentUser {
+        public User? CurrentUser {
             get => _currentUser;
             set {
                 _currentUser = value;
                 OnPropertyChanged();
-                LoadUserAuthorities();
             }
         }
 
-        public UserWindow(User current) {
+        public UserWindow() {
             InitializeComponent();
             _securityService = Aconcagua.App.ServiceProvider.GetService<SecurityService>()!;
-            this.CurrentUser = current;
-
             this.DataContext = this;
             MisAuthorities.CollectionChanged += async (s, e) => {
-                if (CurrentUser == null) return;
+                if (_loadingAuthorities || CurrentUser == null) return;
 
                 if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
                     await tq.RunTaskAsync("Concediendo permiso", async (p, t) => {
@@ -51,13 +50,15 @@ namespace Aconcagua.Views.Security {
             };
         }
 
-        private void LoadUserAuthorities() {
+        public Task LoadUser(User current) {
+            _loadingAuthorities = true;
+            CurrentUser = current;
             MisAuthorities.Clear();
-            if (CurrentUser?.Authorities != null) {
-                foreach (var auth in CurrentUser.Roles) {
-                    MisAuthorities.Add(auth);
-                }
+            foreach (var role in current.Roles ?? new List<Role>()) {
+                MisAuthorities.Add(role);
             }
+            _loadingAuthorities = false;
+            return Task.CompletedTask;
         }
 
         public void SaveChanges() {

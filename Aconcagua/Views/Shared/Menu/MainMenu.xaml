@@ -121,7 +121,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid Background="#F5F6F7">
-        <TabControl SelectionChanged="TabControl_Selected" Style="{StaticResource RibbonTabControlStyle}">
+        <TabControl Style="{StaticResource RibbonTabControlStyle}">
             <TabItem IsSelected="True" x:Name="HiddenTab" Visibility="Collapsed"></TabItem>
             <TabItem Header="Mapa" Style="{StaticResource OfficeTabItemStyle}">
                 <StackPanel Orientation="Horizontal" Margin="8,4">
@@ -273,7 +273,8 @@
                 <StackPanel Orientation="Horizontal" Margin="8,4">
                     <HeaderedContentControl Header="Usuarios" Style="{StaticResource RibbonGroupStyle}">
                         <StackPanel Orientation="Vertical">
-                            <Security:UserListWindow x:Name="userList" />
+                            <Button x:Name="U_ListarUsuarios" Style="{StaticResource RibbonButtonLargeStyle}"
+                                    Tag="&#xE77B;" Content="Administrar usuarios" Click="U_ListarUsuarios_Click" />
                         </StackPanel>
                     </HeaderedContentControl>
                     <HeaderedContentControl Header="Autenticación" Style="{StaticResource RibbonGroupStyle}">

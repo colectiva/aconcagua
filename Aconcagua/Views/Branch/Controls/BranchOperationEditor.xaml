@@ -6,10 +6,14 @@
              xmlns:local="clr-namespace:Aconcagua.Views.Branch.Controls"
              xmlns:Models="clr-namespace:Aconcagua.Models.Classic"
              mc:Ignorable="d" 
-            xmlns:Controls="clr-namespace:Aconcagua.Views.Route.Controls" d:Width="200">
+            xmlns:Controls="clr-namespace:Aconcagua.Views.Route.Controls" d:Width="300">
 
     <Border
-        Background="{DynamicResource PanelBackground}">
+        Background="{DynamicResource PanelBackground}"
+        BorderBrush="#E5EAF1"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="4">
 
         <Grid>
 
@@ -20,6 +24,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Título -->
@@ -27,15 +32,23 @@
 
 
 
-            <!-- Ruta -->
+            <TextBlock Grid.Row="1"
+                       Text="Definí el estado operativo de esta salida."
+                       Margin="12,0,12,10"
+                       Foreground="#6B7788"
+                       FontSize="12"
+                       TextWrapping="Wrap" />
 
+            <!-- Ruta -->
             <StackPanel
-                Grid.Row="1"
-                Margin="5">
+                Grid.Row="2"
+                Margin="12,4">
 
                 <TextBlock
-                    Text="Ruta forzada"
-                    Margin="0,0,0,5"/>
+                    Text="Ruta alternativa (opcional)"
+                    Margin="0,0,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#34445A" />
 
                 <Controls:RouteSelector x:Name="RouteSelector"
                     Branch="{Binding SelectedDeparture.Branch}"
@@ -46,20 +59,21 @@
             </StackPanel>
 
 
-            <!-- Estado -->
-
             <StackPanel
-                Grid.Row="2"
-                Margin="5">
+                Grid.Row="3"
+                Margin="12,8,12,4">
 
                 <TextBlock
-                    Text="Estado forzado"
-                    Margin="0,0,0,5"/>
+                    Text="Estado de la salida"
+                    Margin="0,0,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#34445A" />
 
                 <ComboBox
                     x:Name="CmbStatus"
                     SelectedValue="{Binding ForcedStatus, Mode=TwoWay}"
-                        SelectedValuePath="Tag">
+                    SelectedValuePath="Tag"
+                    MinHeight="34">
 
                     <ComboBoxItem Content="Sin estado forzado"
                   Tag="{x:Null}"/>
@@ -78,44 +92,68 @@
             </StackPanel>
 
 
-            <!-- Mensaje -->
-
             <StackPanel
-                Grid.Row="3"
-                Margin="5">
+                Grid.Row="4"
+                Margin="12,8">
 
                 <TextBlock
-                    Text="Mensaje"
-                    Margin="0,0,0,5"/>
+                    Text="Mensaje para pasajeros (opcional)"
+                    Margin="0,0,0,6"
+                    FontWeight="SemiBold"
+                    Foreground="#34445A" />
 
                 <TextBox
                     x:Name="TxtMessage"
                     Text="{Binding ManualMessage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     AcceptsReturn="True"
                     TextWrapping="Wrap"
-                    MinHeight="60"
+                    MinHeight="80"
+                    MaxHeight="180"
                     VerticalScrollBarVisibility="Auto"/>
 
             </StackPanel>
 
-
-            <!-- Botones -->
-
             <StackPanel
                 Grid.Row="5"
+                Margin="12,4,12,8">
+                <TextBlock Text="{Binding OperationFeedback}"
+                           TextWrapping="Wrap"
+                           FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#237A45"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOperationFeedbackError}" Value="True">
+                                    <Setter Property="Foreground" Value="#B42318"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel
+                Grid.Row="6"
                 Orientation="Horizontal"
                 HorizontalAlignment="Right"
-                Margin="5">
+                Margin="12,8">
 
                 <Button
                     x:Name="BtnDelete"
                     Content="Eliminar"
-                    Height="26" Padding="5,0" Margin="0,0,5,0"/>
+                    Height="34" Padding="12,0" Margin="0,0,6,0"
+                    IsEnabled="{Binding CanDeleteOperation}"
+                    Click="BtnDelete_Click"/>
 
                 <Button
                     Content="Guardar"
-                    Height="26" Padding="5,0" Margin="0,0,0,0"
+                    Height="34" Padding="14,0" Margin="0,0,0,0"
                     x:Name="BtnSave"
+                    IsEnabled="{Binding CanEmitOperation}"
+                    Background="#2159A6"
+                    Foreground="White"
+                    BorderThickness="0"
+                    FontWeight="SemiBold"
                     Click="BtnSave_Click"/>
 
             </StackPanel>
